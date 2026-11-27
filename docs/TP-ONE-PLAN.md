@@ -14,17 +14,17 @@
 
 ## Phase summary
 
-| Phase | Scope | Exit gate |
-|---|---|---|
-| 0 | Baseline: freeze HHYS, new `tpgroup` repo | `npm run check` + build green in new repo |
-| 1 | Rebrand to TP Group / TP One | zero HHYS strings in `src/` |
-| 2 | Scope cut to the 7 PDF modules | nav shows exactly the 7 modules; removed routes 404 |
-| 3 | TP Group seeds, masters, simplified inventory UI | TP demo data end-to-end in mock mode |
-| 4 | Backend foundation (`backend/`) | contract-test parity in `http` mode |
-| 5 | Frontend ↔ backend wiring, real login | full e2e green against PostgreSQL API |
-| 6 | Core flows end-to-end (PDF 2 §9) | reconciliation + idempotency tests pass |
-| 7 | Dashboard & reports (PDF 2 §2/§8) with PDF/Excel export | Lighthouse + axe pass; exports reconcile |
-| 8 | Hardening, UAT, deployment, cutover | client UAT sign-off; old HHYS removed |
+| Phase | Scope                                                   | Exit gate                                           |
+| ----- | ------------------------------------------------------- | --------------------------------------------------- |
+| 0     | Baseline: freeze HHYS, new `tpgroup` repo               | `npm run check` + build green in new repo           |
+| 1     | Rebrand to TP Group / TP One                            | zero HHYS strings in `src/`                         |
+| 2     | Scope cut to the 7 PDF modules                          | nav shows exactly the 7 modules; removed routes 404 |
+| 3     | TP Group seeds, masters, simplified inventory UI        | TP demo data end-to-end in mock mode                |
+| 4     | Backend foundation (`backend/`)                         | contract-test parity in `http` mode                 |
+| 5     | Frontend ↔ backend wiring, real login                   | full e2e green against PostgreSQL API               |
+| 6     | Core flows end-to-end (PDF 2 §9)                        | reconciliation + idempotency tests pass             |
+| 7     | Dashboard & reports (PDF 2 §2/§8) with PDF/Excel export | Lighthouse + axe pass; exports reconcile            |
+| 8     | Hardening, UAT, deployment, cutover                     | client UAT sign-off; old HHYS removed               |
 
 ## Open questions for the client
 
