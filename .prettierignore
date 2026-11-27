@@ -9,3 +9,4 @@ api-contract/openapi.yaml
 playwright-report
 test-results
 lighthouse-report
+backend

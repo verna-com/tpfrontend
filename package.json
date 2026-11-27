@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:contract:http": "node scripts/test-contract-http.mjs",
     "test:e2e": "playwright test",
     "test:e2e:msw": "playwright test --config playwright.msw.config.ts",
     "test:stabilize": "npm run check && npm run test:e2e",

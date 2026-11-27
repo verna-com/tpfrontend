@@ -1,0 +1,532 @@
+// TP One schema — backend for TP Group (building materials, branches KLP/SBY/CLT).
+// Mirrors api-contract/openapi.yaml (the 7 kept modules) and the Phase 3 seed fixtures.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Organisation ────────────────────────────────────────────────────────────
+
+model Company {
+  id        String   @id
+  groupId   String?
+  name      String
+  legalName String?
+  code      String?
+  state     String?
+  gstin     String?
+  currency  String   @default("INR")
+  isActive  Boolean  @default(true)
+  data      Json?
+  branches  Branch[]
+}
+
+model Branch {
+  id        String    @id
+  companyId String
+  code      String
+  name      String
+  type      String    @default("showroom") // showroom | warehouse | office
+  state     String?
+  gstin     String?
+  phone     String?
+  email     String?
+  address   Json?
+  isActive  Boolean   @default(true)
+  company   Company   @relation(fields: [companyId], references: [id])
+  locations Location[]
+
+  @@index([companyId])
+}
+
+model Location {
+  id                 String  @id
+  branchId           String
+  name               String
+  type               String  @default("shopfloor") // shopfloor | godown | yard | damaged | transit
+  allowNegativeStock Boolean @default(false)
+  isSellable         Boolean @default(true)
+  branch             Branch  @relation(fields: [branchId], references: [id])
+
+  @@index([branchId])
+}
+
+// ── Users & roles (PDF 1 §3) ────────────────────────────────────────────────
+
+model Role {
+  id          String   @id
+  name        String
+  permissions Json // string[]
+  users       User[]
+}
+
+model User {
+  id             String   @id
+  username       String   @unique
+  passwordHash   String
+  name           String
+  roleId         String
+  maxDiscountPct Float    @default(0)
+  companyAccess  Json? // string[] of company ids (empty = all)
+  branchAccess   Json? // string[] of branch ids (empty = all)
+  isActive       Boolean  @default(true)
+  role           Role     @relation(fields: [roleId], references: [id])
+
+  @@index([roleId])
+}
+
+// ── Catalog (PDF 1 §5) ──────────────────────────────────────────────────────
+
+model Category {
+  id        String     @id
+  companyId String?
+  code      String
+  name      String
+  parentId  String?
+  isActive  Boolean    @default(true)
+  products  Product[]
+
+  @@index([companyId])
+  @@index([parentId])
+}
+
+model Division {
+  id        String   @id
+  companyId String?
+  name      String
+  code      String?
+  isActive  Boolean  @default(true)
+
+  @@index([companyId])
+}
+
+model Brand {
+  id        String   @id
+  companyId String?
+  name      String
+  code      String?
+  isActive  Boolean  @default(true)
+  products  Product[]
+
+  @@index([companyId])
+}
+
+model Unit {
+  id            String  @id
+  companyId     String?
+  name          String
+  symbol        String
+  baseUnitId    String?
+  baseUnitFactor Float  @default(1)
+  isActive      Boolean @default(true)
+
+  @@index([companyId])
+}
+
+model AttributeDefinition {
+  id     String @id
+  name   String
+  values Json // string[]
+}
+
+model TaxRate {
+  id        String   @id
+  companyId String?
+  name      String
+  ratePct   Float
+  type      String   @default("GST") // GST | VAT | cess
+  isActive  Boolean  @default(true)
+
+  @@index([companyId])
+}
+
+model HSNCode {
+  code        String   @id
+  description String?
+  gstPct      Float    @default(18)
+  isActive    Boolean  @default(true)
+}
+
+model Product {
+  id           String    @id
+  companyId    String
+  name         String
+  code         String?
+  categoryId   String?
+  brandId      String?
+  divisionId   String?
+  uomId        String?
+  hsnCodeId    String?
+  taxRateId    String?
+  type         String    @default("goods") // goods | service
+  trackBatches Boolean   @default(false) // shade-lot tracking for tiles
+  isActive     Boolean   @default(true)
+  data         Json?
+  category     Category? @relation(fields: [categoryId], references: [id])
+  brand        Brand?    @relation(fields: [brandId], references: [id])
+  variants     Variant[]
+
+  @@index([companyId])
+  @@index([categoryId])
+  @@index([brandId])
+}
+
+model Variant {
+  id         String     @id
+  productId  String
+  sku        String
+  name       String
+  barcode    String?
+  attributes Json?
+  isActive   Boolean    @default(true)
+  data       Json?
+  product    Product    @relation(fields: [productId], references: [id])
+  prices     PriceEntry[]
+
+  @@index([productId])
+  @@index([sku])
+}
+
+model PriceList {
+  id        String   @id
+  companyId String?
+  name      String
+  type      String   @default("sale") // sale | purchase | mrp
+  isActive  Boolean  @default(true)
+
+  @@index([companyId])
+}
+
+model PriceEntry {
+  id           String    @id
+  variantId    String
+  priceListId  String
+  rate         Float
+  mrp          Float?
+  effectiveFrom DateTime?
+  effectiveTo   DateTime?
+  variant      Variant   @relation(fields: [variantId], references: [id])
+
+  @@unique([variantId, priceListId])
+  @@index([priceListId])
+}
+
+// ── Parties (PDF 1 §7/§8) ───────────────────────────────────────────────────
+
+model Customer {
+  id             String   @id
+  companyId      String
+  name           String
+  code           String?
+  type           String   @default("credit") // walk-in | credit
+  state          String?
+  gstin          String?
+  creditLimit    Float    @default(0)
+  creditDays     Int      @default(0)
+  openingBalance Float    @default(0)
+  phone          String?
+  email          String?
+  address        Json?
+  isActive       Boolean  @default(true)
+  invoices       Invoice[]
+
+  @@index([companyId])
+}
+
+model Supplier {
+  id             String   @id
+  companyId      String
+  name           String
+  code           String?
+  state          String?
+  gstin          String?
+  leadTimeDays   Int      @default(0)
+  paymentTermId  String?
+  openingBalance Float    @default(0)
+  phone          String?
+  email          String?
+  address        Json?
+  isActive       Boolean  @default(true)
+
+  @@index([companyId])
+}
+
+model SupplierItem {
+  id          String  @id
+  supplierId  String
+  variantId   String
+  lastRate    Float?
+  isPreferred Boolean @default(false)
+
+  @@index([supplierId])
+  @@index([variantId])
+}
+
+// ── Payment masters (PDF 1 §13) ─────────────────────────────────────────────
+
+model PaymentMode {
+  id                 String  @id
+  name               String
+  code               String
+  referenceLabel     String?
+  requiresReference  Boolean @default(false)
+  affectsBankBalance Boolean @default(false)
+  isActive           Boolean @default(true)
+}
+
+model PaymentTerm {
+  id     String @id
+  name   String
+  code   String
+  days   Int    @default(0)
+  isActive Boolean @default(true)
+}
+
+model BankAccount {
+  id             String  @id
+  companyId      String?
+  accountType    String  @default("bank") // bank | cash
+  name           String
+  bankName       String?
+  accountNo      String?
+  branchName     String?
+  ifsc           String?
+  openingBalance Float   @default(0)
+  isActive       Boolean @default(true)
+
+  @@index([companyId])
+}
+
+// ── Purchasing (PDF 2 §3) ───────────────────────────────────────────────────
+
+model PurchaseOrder {
+  id           String    @id
+  companyId    String
+  branchId     String
+  supplierId   String
+  orderNo      String
+  orderDate    DateTime  @default(now())
+  expectedDate DateTime?
+  status       String    @default("open") // open | partial | received | closed | cancelled
+  remarks      String?
+  data         Json?
+  lines        PoLine[]
+
+  @@index([companyId])
+  @@index([branchId])
+}
+
+model PoLine {
+  id              String        @id
+  purchaseOrderId String
+  variantId       String
+  quantity        Float
+  rate            Float
+  taxPct          Float         @default(0)
+  receivedQty     Float         @default(0)
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+
+  @@index([purchaseOrderId])
+  @@index([variantId])
+}
+
+model GoodsReceipt {
+  id              String        @id
+  companyId       String
+  branchId        String
+  purchaseOrderId String?
+  grnNo           String
+  receiptDate     DateTime      @default(now())
+  status          String        @default("posted")
+  remarks         String?
+  data            Json?
+  lines           GrnLine[]
+
+  @@index([companyId])
+  @@index([branchId])
+}
+
+model GrnLine {
+  id            String       @id
+  goodsReceiptId String
+  variantId     String
+  orderedQty    Float        @default(0)
+  receivedQty   Float        @default(0)
+  damagedQty    Float        @default(0)
+  rate          Float?
+  goodsReceipt  GoodsReceipt @relation(fields: [goodsReceiptId], references: [id])
+
+  @@index([goodsReceiptId])
+  @@index([variantId])
+}
+
+// ── Sales (PDF 2 §5) ────────────────────────────────────────────────────────
+
+model Invoice {
+  id            String        @id
+  companyId     String
+  branchId      String
+  customerId    String
+  invoiceNo     String
+  invoiceDate   DateTime      @default(now())
+  status        String        @default("posted") // draft | posted | cancelled
+  paymentStatus String        @default("unpaid") // unpaid | partial | paid
+  supplyType    String        @default("intra-state") // intra-state | inter-state
+  subtotal      Float         @default(0)
+  discount      Float         @default(0)
+  tax           Float         @default(0)
+  roundOff      Float         @default(0)
+  total         Float         @default(0)
+  amountReceived Float        @default(0)
+  balance       Float         @default(0)
+  data          Json?
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  lines         InvoiceLine[]
+
+  @@index([companyId])
+  @@index([branchId])
+  @@index([customerId])
+}
+
+model InvoiceLine {
+  id            String  @id
+  invoiceId     String
+  variantId     String
+  batchId       String?
+  quantity      Float
+  unit          String
+  rate          Float
+  discountType  String  @default("percent") // percent | amount
+  discountValue Float   @default(0)
+  taxPct        Float   @default(0)
+  lineTotal     Float
+  invoice       Invoice @relation(fields: [invoiceId], references: [id])
+
+  @@index([invoiceId])
+  @@index([variantId])
+}
+
+// ── Payments (PDF 2 §6) ─────────────────────────────────────────────────────
+
+model Payment {
+  id          String    @id
+  companyId   String
+  branchId    String
+  direction   String    @default("in") // in (receipt) | out (supplier payment)
+  modeId      String?
+  reference   String?
+  amount      Float
+  paymentDate DateTime  @default(now())
+  status      String    @default("posted")
+  data        Json?
+  allocations PaymentAllocation[]
+
+  @@index([companyId])
+  @@index([branchId])
+}
+
+model PaymentAllocation {
+  id        String  @id
+  paymentId String
+  targetId  String // invoice or supplier bill id
+  amount    Float
+  payment   Payment @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
+}
+
+// ── Stock (PDF 2 §4: append-only ledger) ────────────────────────────────────
+
+model Movement {
+  id              String    @id
+  companyId       String
+  branchId        String
+  variantId       String
+  batchId         String?
+  movementType    String // OPENING | RECEIPT | SALE | ISSUE | TRANSFER_IN | TRANSFER_OUT | DAMAGED | RETURN | ADJUSTMENT
+  quantity        Float
+  fromLocationId  String?
+  toLocationId    String?
+  unitCost        Float?
+  referenceType   String?
+  referenceId     String?
+  movementDate    DateTime  @default(now())
+  data            Json?
+
+  @@index([companyId])
+  @@index([branchId])
+  @@index([variantId])
+  @@index([referenceId])
+}
+
+model StockBatch {
+  id          String   @id
+  variantId   String
+  locationId  String
+  batchNo     String // shade lot for tiles, batch number for paint etc.
+  quantity    Float    @default(0)
+  unitCost    Float?
+  receivedAt  DateTime @default(now())
+
+  @@unique([variantId, locationId, batchNo])
+  @@index([variantId])
+}
+
+// ── Governance (PDF 1: audit every change) ──────────────────────────────────
+
+model ActivityLog {
+  id         String   @id
+  companyId  String?
+  actorId    String?
+  entity     String
+  entityId   String?
+  action     String // create | update | delete | post | run
+  summary    String?
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  @@index([companyId])
+  @@index([entity])
+}
+
+model IdempotencyRecord {
+  key        String   @id
+  requestId  String
+  status     Int
+  response   Json
+  createdAt  DateTime @default(now())
+}
+
+// Generic document store: one row per contract resource row. `data` holds the
+// full JSON object the API serves (exact parity with the mock seed), while the
+// scalar columns drive scope, filter and ordering queries. The typed tables
+// above hold the relational core (transactions, parties, masters) for the
+// Phase 6 flows.
+model DocRow {
+  id         String @id @default(cuid())
+  resource   String
+  key        String
+  companyId  String?
+  branchId   String?
+  divisionId String?
+  status     String?
+  seq        Int
+  data       Json
+
+  @@unique([resource, key])
+  @@index([resource, seq])
+  @@index([resource, companyId])
+  @@index([resource, branchId])
+}
+
+// Branch-prefixed document number counters, e.g. "invoice:company-tp".
+model Sequence {
+  id    String @id
+  value Int    @default(0)
+}

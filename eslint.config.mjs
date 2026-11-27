@@ -55,5 +55,7 @@ export default defineConfig([
     "coverage/**",
     "next-env.d.ts",
     "public/mockServiceWorker.js",
+    // Separate NestJS project with its own tsconfig/tooling.
+    "backend/**",
   ]),
 ]);
