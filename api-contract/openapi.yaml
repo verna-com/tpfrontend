@@ -154,6 +154,58 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/accounts/payment-modes:
+    get:
+      operationId: accounts.paymentModes.list
+      tags:
+        - Accounts
+      summary: List paymentModes
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentModeMasterPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/accounts/payment-terms:
+    get:
+      operationId: accounts.paymentTerms.list
+      tags:
+        - Accounts
+      summary: List paymentTerms
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentTermPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/accounts/payments:
     get:
       operationId: accounts.payments.list
@@ -1670,6 +1722,33 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/inventory/batches:
+    get:
+      operationId: inventory.batches.list
+      tags:
+        - Inventory
+      summary: List batches
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+        - $ref: "#/components/parameters/LocationId"
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockBatchPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/inventory/locations:
     get:
       operationId: inventory.locations.list
@@ -2285,6 +2364,34 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/sales/invoices/counter-sales:
+    post:
+      operationId: sales.invoices.counterSale
+      tags:
+        - Sales
+      summary: "Confirm a counter sale: invoice, stock OUT and payment in one step"
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a16
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CounterSaleRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesInvoice"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/sales/settings:
     get:
       operationId: sales.settings.get
@@ -2567,6 +2674,11 @@ components:
           type: string
         name:
           type: string
+        accountType:
+          type: string
+          enum:
+            - bank
+            - cash
         accountNo:
           type: string
         bankName:
@@ -2582,6 +2694,7 @@ components:
       required:
         - id
         - name
+        - accountType
         - accountNo
         - bankName
         - openingBalance
@@ -2610,6 +2723,12 @@ components:
         total:
           type: integer
           minimum: 0
+    BatchStatus:
+      type: string
+      enum:
+        - active
+        - quarantined
+        - exhausted
     BranchStockSettings:
       type: object
       properties:
@@ -2859,6 +2978,68 @@ components:
         - adjustmentApprovalThreshold
         - nearExpiryDays
       additionalProperties: false
+    CounterPaymentMode:
+      type: string
+      enum:
+        - cash
+        - upi
+        - card
+        - credit
+      description: PDF 2 §6 payment modes offered at the counter. "credit" settles later.
+    CounterSaleLineInput:
+      type: object
+      properties:
+        variantId:
+          type: string
+        batchId:
+          type: string
+          description: Shade lot; required for batch-tracked products (tiles, paints).
+        quantity:
+          type: number
+        unit:
+          type: string
+          description: Sale unit (usually the product sale unit, e.g. BOX for tiles).
+        rate:
+          $ref: "#/components/schemas/Paise"
+          description: Selling rate in paise; falls back to the customer's price list when omitted.
+        discountType:
+          type: string
+          enum:
+            - percent
+            - amount
+        discountValue:
+          type: number
+          description: Percent when discountType is "percent"; paise when it is "amount".
+      required:
+        - variantId
+        - quantity
+        - unit
+      additionalProperties: false
+    CounterSaleRequest:
+      type: object
+      properties:
+        customerId:
+          type: string
+          description: Omitted for a walk-in cash memo.
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/CounterSaleLineInput"
+        paymentMode:
+          $ref: "#/components/schemas/CounterPaymentMode"
+        reference:
+          type: string
+          description: UTR/approval reference for upi and card modes.
+        amountReceived:
+          $ref: "#/components/schemas/Paise"
+        notes:
+          type: string
+      required:
+        - lines
+        - paymentMode
+        - amountReceived
+      additionalProperties: false
+      description: One counter sale (PDF 2 §5). Confirm atomically posts the invoice, the stock OUT movements and, when money is received, the payment receipt.
     Customer:
       type: object
       properties:
@@ -3140,6 +3321,12 @@ components:
           $ref: "#/components/schemas/Paise"
         stockValue:
           $ref: "#/components/schemas/Paise"
+        lowStock:
+          type: number
+          description: Sellable stock at or below the purchase threshold (PDF 2 §4 alert).
+        outOfStock:
+          type: number
+          description: Sellable stock with zero on hand (PDF 2 §4 alert).
         chart:
           type: array
           items:
@@ -3165,6 +3352,8 @@ components:
         - receivables
         - payables
         - stockValue
+        - lowStock
+        - outOfStock
         - chart
         - activity
       additionalProperties: false
@@ -3240,6 +3429,9 @@ components:
       properties: &a67
         id:
           type: string
+        code:
+          type: string
+          description: PDF 1 §5 category code, e.g. TIL / SAN / PIP / PNT / PLY / ELE / ROF / HWD.
         name:
           type: string
         slug:
@@ -3259,6 +3451,7 @@ components:
             - inactive
       required:
         - id
+        - code
         - name
         - slug
         - sharedAcrossGroup
@@ -3818,6 +4011,55 @@ components:
         - cheque
         - pdc
         - adjustment-from-advance
+    PaymentModeMaster:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        referenceLabel:
+          type: string
+          description: Reference the clerk must capture, e.g. UTR or cheque number.
+        requiresReference:
+          type: boolean
+        affectsBankBalance:
+          type: boolean
+          description: Whether receiving in this mode moves the bank balance.
+        isActive:
+          type: boolean
+      required:
+        - id
+        - code
+        - name
+        - requiresReference
+        - affectsBankBalance
+        - isActive
+      additionalProperties: false
+      description: PDF 1 §13 payment mode master — each mode declares its reference rule.
+    PaymentModeMasterPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentModeMaster"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
     PaymentPage:
       type: object
       required:
@@ -3830,6 +4072,53 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Payment"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    PaymentTerm:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          $ref: "#/components/schemas/PaymentTermCode"
+        name:
+          type: string
+        days:
+          type: number
+          description: Credit period in days; 0 for Advance and Immediate.
+      required:
+        - id
+        - code
+        - name
+        - days
+      additionalProperties: false
+      description: "PDF 1 §13 payment terms master: Advance / Immediate / Net 15 / Net 30."
+    PaymentTermCode:
+      type: string
+      enum:
+        - ADVANCE
+        - IMMEDIATE
+        - NET15
+        - NET30
+    PaymentTermPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentTerm"
         page:
           type: integer
           minimum: 1
@@ -4917,6 +5206,15 @@ components:
           type: string
         onHand:
           type: number
+        inQty:
+          type: number
+          description: "PDF 2 §4 simplified view: quantity that came in (OPENING/RECEIPT/...)."
+        outQty:
+          type: number
+          description: "PDF 2 §4 simplified view: quantity that went out (SALE/ISSUE/...)."
+        purchaseThreshold:
+          type: number
+          description: Purchase threshold from the reorder rule; drives the In/Low/Out status.
         reserved:
           type: number
         available:
@@ -4931,6 +5229,8 @@ components:
         - variantId
         - locationId
         - onHand
+        - inQty
+        - outQty
         - reserved
         - available
         - inTransit
@@ -4948,6 +5248,62 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StockBalance"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    StockBatch:
+      type: object
+      properties:
+        id:
+          type: string
+        variantId:
+          type: string
+        batchNo:
+          type: string
+        shadeCode:
+          type: string
+        lotNo:
+          type: string
+        manufactureDate:
+          type: string
+        expiryDate:
+          type:
+            - string
+            - "null"
+        receivedDate:
+          type: string
+        supplierRef:
+          type: string
+        costPerBaseUnit:
+          $ref: "#/components/schemas/Paise"
+        status:
+          $ref: "#/components/schemas/BatchStatus"
+      required:
+        - id
+        - variantId
+        - batchNo
+        - receivedDate
+        - costPerBaseUnit
+        - status
+      additionalProperties: false
+    StockBatchPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/StockBatch"
         page:
           type: integer
           minimum: 1

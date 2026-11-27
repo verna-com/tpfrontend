@@ -9,6 +9,8 @@ import type {
   LedgerEntry,
   OpenItem,
   Payment,
+  PaymentModeMaster,
+  PaymentTerm,
   Receipt,
   Reminder,
 } from "@/types/accounts";
@@ -137,14 +139,91 @@ const settings: AccountsSettings = {
   chequeBounceCharge: 50000,
   pdcAlertDays: 7,
 };
+/** PDF 1 §13 payment mode master: UPI/bank transfers and cheques must carry a reference. */
+const paymentModes: PaymentModeMaster[] = [
+  {
+    id: "mode-cash",
+    code: "CASH",
+    name: "Cash",
+    requiresReference: false,
+    affectsBankBalance: false,
+    isActive: true,
+  },
+  {
+    id: "mode-upi",
+    code: "UPI",
+    name: "UPI",
+    referenceLabel: "UTR number",
+    requiresReference: true,
+    affectsBankBalance: true,
+    isActive: true,
+  },
+  {
+    id: "mode-card",
+    code: "CARD",
+    name: "Card",
+    referenceLabel: "Approval code",
+    requiresReference: true,
+    affectsBankBalance: true,
+    isActive: true,
+  },
+  {
+    id: "mode-bank-transfer",
+    code: "NEFT",
+    name: "Bank transfer (NEFT/RTGS/IMPS)",
+    referenceLabel: "UTR number",
+    requiresReference: true,
+    affectsBankBalance: true,
+    isActive: true,
+  },
+  {
+    id: "mode-cheque",
+    code: "CHEQUE",
+    name: "Cheque",
+    referenceLabel: "Cheque number",
+    requiresReference: true,
+    affectsBankBalance: true,
+    isActive: true,
+  },
+  {
+    id: "mode-pdc",
+    code: "PDC",
+    name: "Post-dated cheque",
+    referenceLabel: "Cheque number",
+    requiresReference: true,
+    affectsBankBalance: false,
+    isActive: true,
+  },
+];
+
+/** PDF 1 §13 payment terms master. */
+const paymentTerms: PaymentTerm[] = [
+  { id: "term-advance", code: "ADVANCE", name: "Advance", days: 0 },
+  { id: "term-immediate", code: "IMMEDIATE", name: "Immediate", days: 0 },
+  { id: "term-net15", code: "NET15", name: "Net 15", days: 15 },
+  { id: "term-net30", code: "NET30", name: "Net 30", days: 30 },
+];
+
 const bankAccounts: BankAccount[] = [
   {
     id: "bank-1",
     name: "Operating account",
+    accountType: "bank",
     accountNo: "XXXXXX4582",
     bankName: "HDFC Bank",
     openingBalance: 1250000000,
     currentBalance: 1435000000,
+    companyId,
+    branchId,
+  },
+  {
+    id: "cash-1",
+    name: "Cash in hand — KLP",
+    accountType: "cash",
+    accountNo: "—",
+    bankName: "Cash",
+    openingBalance: 25000000,
+    currentBalance: 25000000,
     companyId,
     branchId,
   },
@@ -166,6 +245,12 @@ export const chequeService = { list: (p: Params) => list(cheques, p) };
 export const reminderService = { list: (p: Params) => list(reminders, p) };
 export const bankAccountService = {
   list: (p: Params) => list(bankAccounts, p),
+};
+export const paymentModeService = {
+  list: (p: Params) => list(paymentModes, p),
+};
+export const paymentTermService = {
+  list: (p: Params) => list(paymentTerms, p),
 };
 export const accountsSettingsService = { get: async () => settings };
 export { customers, openItems, receipts, payments, cheques, ledger, settings };

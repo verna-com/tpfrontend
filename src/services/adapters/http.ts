@@ -164,6 +164,7 @@ export const httpServices: Services = {
   },
   inventory: {
     balances: listHttp(inventory.balances),
+    batches: listHttp(inventory.batches),
     movements: {
       ...listHttp(inventory.movements),
       post: (request, scope) =>
@@ -174,7 +175,11 @@ export const httpServices: Services = {
   },
   sales: {
     customers: readHttp(sales.customers),
-    invoices: readHttp(sales.invoices),
+    invoices: {
+      ...readHttp(sales.invoices),
+      create: (request, scope) =>
+        action("sales.invoices.counterSale", scope, { body: request }),
+    },
     settings: { get: (scope) => action("sales.settings.get", scope) },
   },
   purchasing: {
@@ -194,6 +199,8 @@ export const httpServices: Services = {
     receipts: listHttp(accounts.receipts),
     payments: listHttp(accounts.payments),
     bankAccounts: listHttp(accounts.bankAccounts),
+    paymentModes: listHttp(accounts.paymentModes),
+    paymentTerms: listHttp(accounts.paymentTerms),
     settings: { get: (scope) => action("accounts.settings.get", scope) },
   },
   reporting: {

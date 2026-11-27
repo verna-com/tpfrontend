@@ -12,17 +12,27 @@ import { StatCard } from "@/components/shared/stat-card";
 import { formatINR } from "@/lib/formatters";
 import {
   useAccountsSettings,
+  useBankAccounts,
   useCustomers,
   useOpenItems,
+  usePaymentModes,
   usePayments,
+  usePaymentTerms,
   useReceipts,
 } from "@/hooks/use-accounts";
-type Mode = "receivables" | "customers" | "receipts" | "payments" | "settings";
+type Mode =
+  | "receivables"
+  | "customers"
+  | "receipts"
+  | "payments"
+  | "payment-masters"
+  | "settings";
 const titles: Record<Mode, string> = {
   receivables: "Receivables overview",
   customers: "Customers",
   receipts: "Customer receipts",
   payments: "Supplier payments",
+  "payment-masters": "Payment masters",
   settings: "Accounts settings",
 };
 function Screen({
@@ -44,6 +54,7 @@ export function AccountsPage({ mode }: { mode: Mode }) {
   if (mode === "customers") return <Customers />;
   if (mode === "receipts") return <Receipts />;
   if (mode === "payments") return <Payments />;
+  if (mode === "payment-masters") return <PaymentMasters />;
   if (mode === "settings") return <Settings />;
   return <Overview />;
 }
@@ -210,6 +221,110 @@ function Overview() {
               },
             ]}
             total={items.data?.total}
+          />
+        </CardContent>
+      </Card>
+    </Screen>
+  );
+}
+/** PDF 1 §13: payment modes with reference rules, terms, and bank/cash accounts. */
+function PaymentMasters() {
+  const modes = usePaymentModes({ pageSize: 100 });
+  const terms = usePaymentTerms({ pageSize: 100 });
+  const banks = useBankAccounts({ pageSize: 100 });
+  const loading = modes.isLoading || terms.isLoading || banks.isLoading;
+  const error = modes.isError || terms.isError || banks.isError;
+  return (
+    <Screen
+      mode="payment-masters"
+      loading={loading}
+      error={error}
+      onRetry={() => {
+        void modes.refetch();
+        void terms.refetch();
+        void banks.refetch();
+      }}
+    >
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment modes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResourceTable
+              rows={(modes.data?.rows ?? []).map((mode) => ({
+                mode: mode.name,
+                code: mode.code,
+                reference: mode.requiresReference
+                  ? `Required — ${mode.referenceLabel ?? "reference"}`
+                  : "Not required",
+                bank: mode.affectsBankBalance ? "Updates bank balance" : "—",
+              }))}
+              columns={[
+                { key: "mode", label: "Mode" },
+                { key: "code", label: "Code" },
+                { key: "reference", label: "Reference" },
+                { key: "bank", label: "Bank effect" },
+              ]}
+              total={modes.data?.total}
+            />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment terms</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResourceTable
+              rows={(terms.data?.rows ?? []).map((term) => ({
+                term: term.name,
+                code: term.code,
+                days:
+                  term.days === 0
+                    ? "Due immediately"
+                    : `${term.days} days credit`,
+              }))}
+              columns={[
+                { key: "term", label: "Term" },
+                { key: "code", label: "Code" },
+                { key: "days", label: "Credit period" },
+              ]}
+              total={terms.data?.total}
+            />
+          </CardContent>
+        </Card>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Bank & cash accounts</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResourceTable
+            rows={(banks.data?.rows ?? []).map((account) => ({
+              name: account.name,
+              type: account.accountType === "cash" ? "Cash" : "Bank",
+              bank: account.bankName,
+              account: account.accountNo,
+              opening: account.openingBalance,
+              current: account.currentBalance,
+            }))}
+            columns={[
+              { key: "name", label: "Account" },
+              { key: "type", label: "Type" },
+              { key: "bank", label: "Bank" },
+              { key: "account", label: "Account no." },
+              {
+                key: "opening",
+                label: "Opening balance",
+                render: (v) => formatINR(Number(v)),
+              },
+              {
+                key: "current",
+                label: "Current balance",
+                render: (v) => formatINR(Number(v)),
+              },
+            ]}
+            total={banks.data?.total}
           />
         </CardContent>
       </Card>

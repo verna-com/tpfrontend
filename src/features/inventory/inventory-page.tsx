@@ -1,26 +1,41 @@
 "use client";
-import { useMemo } from "react";
 import { columns, moneyColumn } from "@/components/shared/columns";
 import { DataTable } from "@/components/shared/data-table";
 import { ModuleScreen, listPage } from "@/components/shared/module-screen";
 import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import {
+  Badge,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/primitives";
-import { useStockBalances, useStockLedger } from "@/hooks/use-inventory";
+import {
+  useLocations,
+  useStockBalances,
+  useStockLedger,
+} from "@/hooks/use-inventory";
 import { usePermission } from "@/components/shared/can";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 import { countWhere, sumBy } from "@/lib/collections";
-import { formatINR, formatQty } from "@/lib/formatters";
+import { formatCount, formatDate, formatINR } from "@/lib/formatters";
 import type { StockBalance, StockMovement } from "@/types/inventory";
+
+type StockStatus = "in-stock" | "low" | "out-of-stock";
+const statusMeta: Record<
+  StockStatus,
+  { label: string; variant: "success" | "warning" | "danger" }
+> = {
+  "in-stock": { label: "In", variant: "success" },
+  low: { label: "Low", variant: "warning" },
+  "out-of-stock": { label: "Out", variant: "danger" },
+};
 
 type InventoryRow = StockBalance & {
   sku: string;
   name: string;
   location: string;
+  status: StockStatus;
 };
 type Mode = "overview" | "ledger" | "alerts" | "reports";
 const titles: Record<Mode, string> = {
@@ -30,54 +45,106 @@ const titles: Record<Mode, string> = {
   reports: "Stock reports",
 };
 
-const stockStatus = (onHand: number) =>
-  onHand <= 0 ? "out-of-stock" : onHand < 30 ? "low" : "in-stock";
+/** PDF 2 §4: the purchase threshold drives the status — In / Low / Out. */
+const stockStatus = (
+  onHand: number,
+  purchaseThreshold?: number,
+): StockStatus =>
+  onHand <= 0
+    ? "out-of-stock"
+    : purchaseThreshold !== undefined && onHand <= purchaseThreshold
+      ? "low"
+      : "in-stock";
+
+/** Only sellable locations (main store) — damaged/transit bays stay in the ledger. */
+function sellableLocationIds(
+  rows: { id: string; isSellable: boolean }[],
+): Set<string> {
+  return new Set(rows.filter((item) => item.isSellable).map((item) => item.id));
+}
+
+/**
+ * PDF 2 §4 simplified balances: sellable locations only, one row per variant ×
+ * location with In qty / Out qty / purchase threshold / last updated and the
+ * derived In/Low/Out status. Current stock = In − Out.
+ */
+function useSimplifiedBalances() {
+  const balances = useStockBalances({
+    pageSize: 5000,
+    filters: { includeZero: true },
+  });
+  const locations = useLocations({ pageSize: 500 });
+  const sellable = sellableLocationIds(locations.data?.rows ?? []);
+  const rows: InventoryRow[] = (balances.data?.rows ?? [])
+    .filter(
+      (balance) => Boolean(locations.data) && sellable.has(balance.locationId),
+    )
+    .map((balance) => ({
+      ...balance,
+      sku: balance.sku ?? balance.variantId,
+      name: balance.productName ?? "Unknown variant",
+      location: balance.locationId,
+      status: stockStatus(balance.onHand, balance.purchaseThreshold),
+    }));
+  return { balances, rows };
+}
+
 const balanceColumns = columns<InventoryRow>(
   ["sku", "SKU"],
   ["name", "Product"],
   ["location", "Location"],
   {
+    accessorKey: "inQty",
+    header: "In qty",
+    cell: ({ row }) => formatCount(row.original.inQty),
+  },
+  {
+    accessorKey: "outQty",
+    header: "Out qty",
+    cell: ({ row }) => formatCount(row.original.outQty),
+  },
+  {
     accessorKey: "onHand",
-    header: "On hand",
-    cell: ({ row }) => formatQty(row.original.onHand, "base"),
+    header: "Current stock",
+    cell: ({ row }) => formatCount(row.original.onHand),
+  },
+  {
+    accessorKey: "purchaseThreshold",
+    header: "Purchase threshold",
+    cell: ({ row }) =>
+      row.original.purchaseThreshold === undefined
+        ? "—"
+        : formatCount(row.original.purchaseThreshold),
+  },
+  {
+    accessorKey: "lastMovementAt",
+    header: "Last updated",
+    cell: ({ row }) =>
+      row.original.lastMovementAt
+        ? formatDate(row.original.lastMovementAt)
+        : "—",
   },
   {
     id: "status",
     header: "Status",
-    accessorFn: (row) => stockStatus(row.onHand),
+    accessorFn: (row) => row.status,
+    cell: ({ row }) => {
+      const meta = statusMeta[row.original.status];
+      return <Badge variant={meta.variant}>{meta.label}</Badge>;
+    },
   },
 );
-const valueColumn = moneyColumn<InventoryRow>("valueAtCost", "Value at cost");
 
 function Overview() {
-  const balances = useStockBalances({
-    pageSize: 5000,
-    filters: { includeZero: true },
-  });
+  const { balances, rows } = useSimplifiedBalances();
   const canViewValue = usePermission("stock:viewValue");
-  const rows = useMemo<InventoryRow[]>(
-    () =>
-      (balances.data?.rows ?? []).map((balance) => ({
-        ...balance,
-        sku: balance.sku ?? balance.variantId,
-        name: balance.productName ?? "Unknown variant",
-        location: balance.locationId,
-      })),
-    [balances.data?.rows],
-  );
-  const shown = useMemo(
-    () =>
-      canViewValue
-        ? [...balanceColumns.slice(0, -1), valueColumn, balanceColumns.at(-1)!]
-        : balanceColumns,
-    [canViewValue],
-  );
   const inStock = countWhere(rows, (row) => row.onHand > 0);
-  const lowStock = countWhere(rows, (row) => row.onHand > 0 && row.onHand < 30);
+  const lowStock = countWhere(rows, (row) => row.status === "low");
+  const outOfStock = countWhere(rows, (row) => row.status === "out-of-stock");
   return (
     <ModuleScreen
       title={titles.overview}
-      description="Derived stock balances across your scoped locations."
+      description="Current stock = In − Out. Status follows the purchase threshold: In / Low / Out."
       query={balances}
     >
       <StatGrid>
@@ -89,7 +156,7 @@ function Overview() {
               : "Restricted"
           }
           delta="Ledger derived"
-          detail="Current scope"
+          detail="Sellable locations"
           icon="CircleDollarSign"
           featured={canViewValue}
         />
@@ -104,15 +171,15 @@ function Overview() {
           label="Low-stock items"
           value={String(lowStock)}
           delta="Needs attention"
-          detail="Below purchase threshold"
+          detail="At or below purchase threshold"
           icon="AlertTriangle"
           tone="warning"
         />
         <StatCard
           label="Out-of-stock items"
-          value={String(rows.length - inStock)}
+          value={String(outOfStock)}
           delta="Zero on hand"
-          detail="Current scope"
+          detail="Sellable locations"
           icon="Package"
           tone="neutral"
         />
@@ -125,7 +192,7 @@ function Overview() {
           {/* Every balance is on the client for the totals above: page it
               here, and long pages render only the rows in view. */}
           <DataTable
-            columns={shown}
+            columns={balanceColumns}
             data={rows}
             getRowId={(row) => `${row.variantId}-${row.locationId}`}
             initialPageSize={100}
@@ -153,19 +220,8 @@ const Ledger = listPage({
 });
 
 function Alerts() {
-  const balances = useStockBalances({ pageSize: 5000 });
-  const rows = useMemo<InventoryRow[]>(
-    () =>
-      (balances.data?.rows ?? [])
-        .filter((balance) => balance.onHand < 30)
-        .map((balance) => ({
-          ...balance,
-          sku: balance.sku ?? balance.variantId,
-          name: balance.productName ?? "Unknown variant",
-          location: balance.locationId,
-        })),
-    [balances.data?.rows],
-  );
+  const { balances, rows } = useSimplifiedBalances();
+  const alerts = rows.filter((row) => row.status !== "in-stock");
   return (
     <ModuleScreen
       title={titles.alerts}
@@ -179,7 +235,7 @@ function Alerts() {
         <CardContent>
           <DataTable
             columns={balanceColumns}
-            data={rows}
+            data={alerts}
             getRowId={(row) => `${row.variantId}-${row.locationId}`}
             initialPageSize={100}
           />

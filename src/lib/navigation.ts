@@ -180,6 +180,13 @@ export const sections: NavSection[] = [
         "/payments",
         "supplierPayments:view",
       ),
+      single(
+        "payment-masters",
+        p.paymentMasters,
+        "Landmark",
+        "/payments/masters",
+        "payments:view",
+      ),
     ],
   },
   {

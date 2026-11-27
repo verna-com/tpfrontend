@@ -1,8 +1,19 @@
 import { scopedPage, type MockListParams } from "@/services/mock-list";
 import { mockDelay } from "@/services/mock-latency";
-import { companies, divisions, seedOrg } from "@/mocks/seed";
+import { branches, companies, divisions, seedOrg } from "@/mocks/seed";
 import { productMasterSeed } from "@/mocks/product-master-seed";
+import {
+  accessibleBranchesFor,
+  resolveDemoIdentity,
+} from "@/services/demo-session";
+import {
+  convertInventoryQuantity,
+  StockPostingService,
+} from "@/services/inventory-services";
+import type { Scope } from "@/services/ports";
+import { useAppStore } from "@/store/use-app-store";
 import type {
+  CounterSaleRequest,
   CustomerLite,
   DeliveryChallan,
   DebitNote,
@@ -14,7 +25,11 @@ import type {
   SalesReturn,
   SalesSeedData,
 } from "@/types/sales";
-import { calculateDocument, calculateLine } from "@/services/sales-tax";
+import {
+  calculateDocument,
+  calculateLine,
+  determineSupplyType,
+} from "@/services/sales-tax";
 
 const wait = () => mockDelay(220, 220);
 const clone = <T>(value: T): T => structuredClone(value);
@@ -57,25 +72,43 @@ function line(index: number): SalesLine {
   );
 }
 function customers(): CustomerLite[] {
-  return Array.from({ length: 180 }, (_, index) => ({
-    id: `customer-${index + 1}`,
-    code: `CUS-${String(index + 1).padStart(4, "0")}`,
-    name: `${customerTypes[index % customerTypes.length]!.replace(/^./, (letter) => letter.toUpperCase())} Demo Customer ${index + 1}`,
-    type: customerTypes[index % customerTypes.length]!,
-    phone: `+91 90000 ${String(10000 + index).slice(-5)}`,
-    email: `customer${index + 1}@demo.tpgroup.in`,
-    ...(index % 3 === 0
-      ? { gstin: `32DEMO${String(index + 1).padStart(4, "0")}1Z5` }
-      : {}),
-    billingAddress: `${index + 1}, Demo Market, Kerala`,
-    shippingAddresses: [`${index + 1}, Demo Site, Kerala`],
-    state: index % 4 === 0 ? "Tamil Nadu" : "Kerala",
-    stateCode: index % 4 === 0 ? "33" : "32",
+  const walkIn: CustomerLite = {
+    id: "customer-walk-in",
+    code: "WALK-IN",
+    name: "Walk-in Customer",
+    type: "retail",
+    phone: "N/A",
+    billingAddress: "Counter sale",
+    shippingAddresses: [],
+    state: "Kerala",
+    stateCode: "32",
     priceListId: priceList,
-    creditLimit: index % 5 === 0 ? 50000000 : 10000000,
-    creditDays: index % 5 === 0 ? 30 : 0,
+    creditLimit: 0,
+    creditDays: 0,
     status: "active",
-  }));
+  };
+  return [
+    walkIn,
+    ...Array.from({ length: 180 }, (_, index): CustomerLite => ({
+      id: `customer-${index + 1}`,
+      code: `CUS-${String(index + 1).padStart(4, "0")}`,
+      name: `${customerTypes[index % customerTypes.length]!.replace(/^./, (letter) => letter.toUpperCase())} Demo Customer ${index + 1}`,
+      type: customerTypes[index % customerTypes.length]!,
+      phone: `+91 90000 ${String(10000 + index).slice(-5)}`,
+      email: `customer${index + 1}@demo.tpgroup.in`,
+      ...(index % 3 === 0
+        ? { gstin: `32DEMO${String(index + 1).padStart(4, "0")}1Z5` }
+        : {}),
+      billingAddress: `${index + 1}, Demo Market, Kerala`,
+      shippingAddresses: [`${index + 1}, Demo Site, Kerala`],
+      state: index % 4 === 0 ? "Tamil Nadu" : "Kerala",
+      stateCode: index % 4 === 0 ? "33" : "32",
+      priceListId: priceList,
+      creditLimit: index % 5 === 0 ? 50000000 : 10000000,
+      creditDays: index % 5 === 0 ? 30 : 0,
+      status: "active",
+    })),
+  ];
 }
 
 function seed(): SalesSeedData {
@@ -328,3 +361,224 @@ export const numberSeriesService = {
 export function salesDivisions() {
   return clone(divisions);
 }
+
+/**
+ * Counter sale (PDF 2 §5): confirms one atomic POS sale — posts the invoice,
+ * the stock OUT movements and, when money is received, the payment receipt.
+ * Discounts are hard-capped at the acting user's maxDiscount% (PDF 1 §3).
+ */
+export const counterSaleService = {
+  async create(
+    request: CounterSaleRequest,
+    scope: Scope,
+  ): Promise<SalesInvoice> {
+    await wait();
+    const companyId = scope.companyId;
+    const branchId = scope.branchId;
+    if (!companyId || !branchId)
+      throw new Error("Select a company and branch to bill");
+    const identity = resolveDemoIdentity(useAppStore.getState());
+    const user = identity.user;
+    if (!user) throw new Error("Sign in to bill at the counter");
+    const permittedBranchIds = accessibleBranchesFor(identity, companyId).map(
+      (branch) => branch.id,
+    );
+    if (!permittedBranchIds.includes(branchId))
+      throw new Error(
+        "Outside the current organization scope: branch not permitted",
+      );
+    if (!request.lines.length)
+      throw new Error("Add at least one line to the bill");
+    const branch = branches.find((item) => item.id === branchId);
+    const company = companies.find((item) => item.id === companyId);
+    if (!branch || !company) throw new Error("Branch or company not found");
+    const customer = request.customerId
+      ? salesSeed.customers.find((item) => item.id === request.customerId)
+      : salesSeed.customers.find((item) => item.id === "customer-walk-in");
+    if (!customer) throw new Error("Customer not found");
+
+    // PDF 1 §3: per-user discount cap. Undefined = no cap (owner).
+    const maxDiscountPct = user.maxDiscountPct;
+    const cap = maxDiscountPct ?? Infinity;
+    const companyStateCode = company.gstin?.slice(0, 2) ?? "32";
+    const supplyType = determineSupplyType(
+      companyStateCode,
+      customer.stateCode,
+    );
+
+    const rows = request.lines.map((input) => {
+      if (input.quantity <= 0) throw new Error("Quantity must be positive");
+      const variant = productMasterSeed.variants.find(
+        (item) => item.id === input.variantId,
+      );
+      if (!variant) throw new Error(`Variant not found: ${input.variantId}`);
+      const product = productMasterSeed.products.find(
+        (item) => item.id === variant.productId,
+      );
+      if (!product) throw new Error(`Product not found for ${input.variantId}`);
+      if (product.trackBatch && !input.batchId)
+        throw new Error(`A shade batch is required for ${product.name}`);
+      const discountType = input.discountType ?? "percent";
+      const discountValue = input.discountValue ?? 0;
+      if (discountType === "percent" && discountValue > cap)
+        throw new Error(`Discount exceeds your ${maxDiscountPct}% limit`);
+      const entry =
+        productMasterSeed.priceEntries.find(
+          (item) =>
+            item.variantId === variant.id &&
+            item.priceListId === customer.priceListId,
+        ) ??
+        productMasterSeed.priceEntries.find(
+          (item) =>
+            item.variantId === variant.id && item.priceListId === priceList,
+        );
+      const rate = input.rate ?? entry?.price;
+      if (rate === undefined)
+        throw new Error(`No price entry for ${product.name}`);
+      const taxRate = productMasterSeed.taxRates.find(
+        (item) => item.id === product.taxId,
+      );
+      if (!taxRate) throw new Error(`Tax rate not found for ${product.name}`);
+      const priceListRow = productMasterSeed.priceLists.find(
+        (item) => item.id === customer.priceListId,
+      );
+      const unit = input.unit || product.saleUnit;
+      const stockBase = product.unitConversions[0]?.baseUnit ?? unit;
+      const baseQuantity = convertInventoryQuantity(
+        input.quantity,
+        unit,
+        stockBase,
+        product.unitConversions,
+      );
+      const line = calculateLine(
+        {
+          variantId: variant.id,
+          description: product.name,
+          hsnCode: product.hsnCode,
+          quantity: input.quantity,
+          unit,
+          baseQuantity,
+          rate,
+          priceListSource: customer.priceListId,
+          discountType,
+          discountValue,
+          taxRate,
+          taxInclusive: priceListRow?.taxInclusive ?? false,
+          taxId: product.taxId,
+          costAtSale: variant.costPrice,
+        },
+        supplyType,
+      );
+      return { input, variant, product, line };
+    });
+    const lines = rows.map((row) => row.line);
+    const totals = calculateDocument(lines);
+
+    const mode = request.paymentMode;
+    const received = request.amountReceived;
+    if (mode === "credit" && received !== 0)
+      throw new Error("A credit sale cannot receive payment at the counter");
+    if (!request.customerId && mode === "credit")
+      throw new Error("Walk-in sales must be paid in full");
+    if (received > totals.grandTotal)
+      throw new Error("Amount received exceeds the bill total");
+    if (
+      (mode === "upi" || mode === "card") &&
+      received > 0 &&
+      !request.reference?.trim()
+    )
+      throw new Error(
+        "A UTR or approval reference is required for this payment mode",
+      );
+
+    const series = salesSeed.numberSeries.find(
+      (item) => item.companyId === companyId && item.documentType === "invoice",
+    );
+    if (!series) throw new Error("Invoice number series not configured");
+    const invoiceNo = `${series.prefix}/${series.financialYear}/${String(
+      series.nextSequence,
+    ).padStart(series.padding, "0")}`;
+
+    const paidAmount = Math.min(received, totals.grandTotal);
+    const balanceAmount = totals.grandTotal - paidAmount;
+    if (!request.customerId && paidAmount < totals.grandTotal)
+      throw new Error("Walk-in sales must be paid in full");
+    const invoice: SalesInvoice = {
+      id: `invoice-counter-${Date.now()}-${salesSeed.invoices.length}`,
+      invoiceNo,
+      companyId,
+      branchId,
+      customerId: customer.id,
+      challanIds: [],
+      invoiceType: request.customerId ? "tax-invoice" : "cash-memo",
+      supplyType,
+      placeOfSupply: customer.stateCode,
+      status: "posted",
+      paymentStatus:
+        paidAmount >= totals.grandTotal
+          ? "paid"
+          : paidAmount > 0
+            ? "partial"
+            : "unpaid",
+      dueDate: new Date(
+        Date.now() + customer.creditDays * 86400000,
+      ).toISOString(),
+      lines,
+      totals,
+      paidAmount,
+      balanceAmount,
+      einvoice: { status: "not-applicable" },
+      ewayBill: { status: "not-applicable" },
+      terms:
+        mode === "credit"
+          ? `Credit sale — payment due in ${customer.creditDays} days`
+          : "Counter sale",
+      notes: request.notes,
+      createdBy: user.id,
+      postedAt: new Date().toISOString(),
+    };
+
+    // Stock OUT per line from the branch's main (sellable) location. Posting
+    // happens before any state is written, so a blocked sale (e.g. negative
+    // stock) leaves no half-created invoice behind.
+    const posting = new StockPostingService();
+    for (const { input, variant, product, line: salesLine } of rows) {
+      await posting.post({
+        movement: {
+          movementType: "SALE",
+          variantId: variant.id,
+          ...(input.batchId ? { batchId: input.batchId } : {}),
+          fromLocationId: `${branchId}-main`,
+          quantityBase: salesLine.baseQuantity,
+          enteredQuantity: input.quantity,
+          enteredUnit: input.unit || product.saleUnit,
+          unitCost: variant.costPrice,
+          referenceType: "invoice",
+          referenceId: invoice.id,
+          notes: `Counter sale ${invoiceNo}`,
+          createdBy: user.id,
+          companyId,
+          branchId,
+        },
+        conversion: product.unitConversions,
+        trackBatch: product.trackBatch,
+        trackSerial: product.trackSerial,
+      });
+    }
+
+    series.nextSequence += 1;
+    salesSeed.invoices.unshift(invoice);
+
+    if (paidAmount > 0) {
+      salesSeed.payments.push({
+        id: `payment-counter-${Date.now()}`,
+        invoiceId: invoice.id,
+        amount: paidAmount,
+        mode: mode === "credit" ? "cash" : mode,
+        ...(request.reference ? { reference: request.reference } : {}),
+        receivedAt: new Date().toISOString(),
+      });
+    }
+    return clone(invoice);
+  },
+};

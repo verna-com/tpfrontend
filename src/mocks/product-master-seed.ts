@@ -42,25 +42,27 @@ type UnitPreset = {
   conversions: UnitConversion[];
 };
 
+/** One catalogue entry: the variant axis below rotates the shaded values. */
+type DivisionSpec = {
+  name: string;
+  variantAxis: string;
+  variantValues: string[];
+  variantCount: number;
+  categoryOffset: number;
+};
+
 type DivisionPlan = {
   id: DivisionId;
-  productCount: number;
-  variantCount: number;
   brandId: string;
-  productPrefix: string;
   taxId: string;
   hsnCode: string;
   unitPreset: UnitPreset;
-  axisDefinitions: string[];
-  axisValues: string[][];
+  specs: DivisionSpec[];
 };
 
 const companyIds = new Set(companies.map((company) => company.id));
 const branchIds = new Set(branches.map((branch) => branch.id));
 const divisionIds = new Set(divisions.map((division) => division.id));
-
-const asRecord = (entries: Array<[string, string]>): Record<string, string> =>
-  Object.fromEntries(entries);
 
 const slugify = (value: string): string =>
   value
@@ -81,21 +83,24 @@ const getDivision = (divisionId: DivisionId) => {
   return division;
 };
 
+/**
+ * PDF 1 §7 UOM codes: BOX, PCS, SQFT, SQM, MTR, KG, BAG, BDL, LTR.
+ * Decimal allowed for SQFT / SQM / MTR / KG, not for PCS (PDF 1 §7).
+ */
 const units: Unit[] = [
-  { id: "unit-pcs", name: "Pieces", symbol: "pcs", type: "count" },
-  { id: "unit-piece", name: "Piece", symbol: "pc", type: "count" },
-  { id: "unit-kg", name: "Kilogram", symbol: "kg", type: "weight" },
-  { id: "unit-tonne", name: "Tonne", symbol: "t", type: "weight" },
-  { id: "unit-mm", name: "Millimetre", symbol: "mm", type: "length" },
-  { id: "unit-m", name: "Metre", symbol: "m", type: "length" },
-  { id: "unit-sqft", name: "Square foot", symbol: "sq.ft", type: "area" },
-  { id: "unit-sqm", name: "Square metre", symbol: "sq.m", type: "area" },
-  { id: "unit-litre", name: "Litre", symbol: "L", type: "volume" },
-  { id: "unit-box", name: "Box", symbol: "box", type: "pack" },
-  { id: "unit-bag", name: "Bag", symbol: "bag", type: "pack" },
-  { id: "unit-pack", name: "Pack", symbol: "pack", type: "pack" },
+  { id: "unit-box", name: "Box", symbol: "BOX", type: "pack" },
+  { id: "unit-pcs", name: "Pieces", symbol: "PCS", type: "count" },
+  { id: "unit-piece", name: "Piece", symbol: "PCS", type: "count" },
+  { id: "unit-sqft", name: "Square Feet", symbol: "SQFT", type: "area" },
+  { id: "unit-sqm", name: "Square Metre", symbol: "SQM", type: "area" },
+  { id: "unit-m", name: "Metre", symbol: "MTR", type: "length" },
+  { id: "unit-kg", name: "Kilogram", symbol: "KG", type: "weight" },
+  { id: "unit-bag", name: "Bag", symbol: "BAG", type: "pack" },
+  { id: "unit-bdl", name: "Bundle", symbol: "BDL", type: "pack" },
+  { id: "unit-litre", name: "Litre", symbol: "LTR", type: "volume" },
 ];
 
+/** PDF 1 §7 conversions: 1 BOX = 4 PCS; 1 BOX = 15.5 SQFT. */
 const unitPresets: Record<DivisionId, UnitPreset> = {
   tiles: {
     saleUnit: "unit-box",
@@ -104,95 +109,91 @@ const unitPresets: Record<DivisionId, UnitPreset> = {
     conversions: [
       {
         baseUnit: "unit-pcs",
-        alternateUnits: [{ unit: "unit-box", factorToBase: 8 }],
+        alternateUnits: [{ unit: "unit-box", factorToBase: 4 }],
       },
       {
         baseUnit: "unit-sqft",
-        alternateUnits: [{ unit: "unit-box", factorToBase: 10.5 }],
-      },
-      {
-        baseUnit: "unit-sqm",
-        alternateUnits: [{ unit: "unit-box", factorToBase: 0.97548 }],
-      },
-    ],
-  },
-  hardware: {
-    saleUnit: "unit-piece",
-    purchaseUnit: "unit-pcs",
-    stockUnit: "unit-piece",
-    conversions: [
-      {
-        baseUnit: "unit-piece",
-        alternateUnits: [{ unit: "unit-pcs", factorToBase: 1 }],
-      },
-    ],
-  },
-  pipes: {
-    saleUnit: "unit-bag",
-    purchaseUnit: "unit-bag",
-    stockUnit: "unit-kg",
-    conversions: [
-      {
-        baseUnit: "unit-kg",
-        alternateUnits: [{ unit: "unit-bag", factorToBase: 50 }],
-      },
-    ],
-  },
-  roofing: {
-    saleUnit: "unit-piece",
-    purchaseUnit: "unit-piece",
-    stockUnit: "unit-piece",
-    conversions: [
-      {
-        baseUnit: "unit-piece",
-        alternateUnits: [{ unit: "unit-pcs", factorToBase: 1 }],
-      },
-    ],
-  },
-  paints: {
-    saleUnit: "unit-pack",
-    purchaseUnit: "unit-pack",
-    stockUnit: "unit-litre",
-    conversions: [
-      {
-        baseUnit: "unit-litre",
         alternateUnits: [
-          { unit: "unit-pack", factorToBase: 4 },
-          { unit: "unit-litre", factorToBase: 1 },
+          { unit: "unit-box", factorToBase: 15.5 },
+          { unit: "unit-sqm", factorToBase: 10.7639 },
         ],
       },
     ],
   },
-  sanitary: {
-    saleUnit: "unit-piece",
-    purchaseUnit: "unit-piece",
-    stockUnit: "unit-piece",
+  hardware: {
+    saleUnit: "unit-pcs",
+    purchaseUnit: "unit-pcs",
+    stockUnit: "unit-pcs",
     conversions: [
       {
-        baseUnit: "unit-piece",
-        alternateUnits: [{ unit: "unit-pcs", factorToBase: 1 }],
+        baseUnit: "unit-pcs",
+        alternateUnits: [{ unit: "unit-box", factorToBase: 100 }],
+      },
+    ],
+  },
+  pipes: {
+    saleUnit: "unit-m",
+    purchaseUnit: "unit-m",
+    stockUnit: "unit-m",
+    conversions: [
+      {
+        baseUnit: "unit-m",
+        alternateUnits: [{ unit: "unit-bdl", factorToBase: 30 }],
+      },
+    ],
+  },
+  roofing: {
+    saleUnit: "unit-m",
+    purchaseUnit: "unit-m",
+    stockUnit: "unit-m",
+    conversions: [
+      {
+        baseUnit: "unit-m",
+        alternateUnits: [{ unit: "unit-bdl", factorToBase: 30 }],
+      },
+    ],
+  },
+  paints: {
+    saleUnit: "unit-litre",
+    purchaseUnit: "unit-litre",
+    stockUnit: "unit-litre",
+    conversions: [
+      {
+        baseUnit: "unit-litre",
+        alternateUnits: [{ unit: "unit-piece", factorToBase: 1 }],
+      },
+    ],
+  },
+  sanitary: {
+    saleUnit: "unit-pcs",
+    purchaseUnit: "unit-pcs",
+    stockUnit: "unit-pcs",
+    conversions: [
+      {
+        baseUnit: "unit-pcs",
+        alternateUnits: [{ unit: "unit-piece", factorToBase: 1 }],
       },
     ],
   },
   electrical: {
-    saleUnit: "unit-piece",
-    purchaseUnit: "unit-piece",
-    stockUnit: "unit-piece",
+    saleUnit: "unit-pcs",
+    purchaseUnit: "unit-pcs",
+    stockUnit: "unit-pcs",
     conversions: [
       {
-        baseUnit: "unit-piece",
-        alternateUnits: [{ unit: "unit-pcs", factorToBase: 1 }],
+        baseUnit: "unit-pcs",
+        alternateUnits: [{ unit: "unit-piece", factorToBase: 1 }],
       },
     ],
   },
   plywood: {
-    saleUnit: "unit-piece",
-    purchaseUnit: "unit-piece",
-    stockUnit: "unit-piece",
+    saleUnit: "unit-pcs",
+    purchaseUnit: "unit-pcs",
+    stockUnit: "unit-pcs",
     conversions: [
       {
-        baseUnit: "unit-piece",
-        alternateUnits: [{ unit: "unit-pcs", factorToBase: 1 }],
+        baseUnit: "unit-pcs",
+        alternateUnits: [{ unit: "unit-piece", factorToBase: 1 }],
       },
     ],
   },
@@ -236,31 +237,53 @@ const taxRates: TaxRate[] = [
   },
 ];
 
+/**
+ * PDF 1 §8 HSN table. Codes follow the standard building-material chapters
+ * and are flagged for confirmation with the accountant before go-live.
+ */
 const hsnCodes: HSNCode[] = [
   {
-    code: "DEMO-HSN-001",
-    description: "Synthetic demo code for construction materials",
-    defaultTaxId: "tax-gst-5",
-  },
-  {
-    code: "DEMO-HSN-002",
-    description: "Synthetic demo code for surface finishes",
-    defaultTaxId: "tax-gst-12",
-  },
-  {
-    code: "DEMO-HSN-003",
-    description: "Synthetic demo code for fittings and fixtures",
+    code: "6907",
+    description: "Ceramic & vitrified tiles — confirm with accountant",
     defaultTaxId: "tax-gst-18",
   },
   {
-    code: "DEMO-HSN-004",
-    description: "Synthetic demo code for electrical goods",
-    defaultTaxId: "tax-gst-28",
+    code: "6910",
+    description: "Sanitaryware of ceramic — confirm with accountant",
+    defaultTaxId: "tax-gst-18",
   },
   {
-    code: "DEMO-HSN-005",
-    description: "Synthetic demo code for exempt sample items",
-    defaultTaxId: "tax-gst-0",
+    code: "3917",
+    description: "PVC/CPVC pipes, tubes and fittings — confirm with accountant",
+    defaultTaxId: "tax-gst-18",
+  },
+  {
+    code: "3208",
+    description: "Paints and varnishes — confirm with accountant",
+    defaultTaxId: "tax-gst-18",
+  },
+  {
+    code: "4412",
+    description: "Plywood and veneered panels — confirm with accountant",
+    defaultTaxId: "tax-gst-18",
+  },
+  {
+    code: "8536",
+    description:
+      "Switches, sockets and electrical apparatus — confirm with accountant",
+    defaultTaxId: "tax-gst-18",
+  },
+  {
+    code: "7210",
+    description:
+      "Flat-rolled coated steel (roofing sheets) — confirm with accountant",
+    defaultTaxId: "tax-gst-18",
+  },
+  {
+    code: "7318",
+    description:
+      "Screws, bolts and fasteners of iron/steel — confirm with accountant",
+    defaultTaxId: "tax-gst-18",
   },
 ];
 
@@ -309,52 +332,52 @@ const brandSeeds: Array<{
   warranty: number;
 }> = [
   {
-    id: "brand-boltcraft",
-    name: "Boltcraft",
-    divisionIds: ["hardware"],
-    warranty: 12,
-  },
-  {
-    id: "brand-stoneharbor",
-    name: "Stoneharbor",
-    divisionIds: ["pipes"],
-    warranty: 12,
-  },
-  {
-    id: "brand-rainstead",
-    name: "Rainstead",
-    divisionIds: ["roofing"],
-    warranty: 24,
-  },
-  {
-    id: "brand-colourloom",
-    name: "Colourloom",
-    divisionIds: ["paints"],
-    warranty: 24,
-  },
-  {
-    id: "brand-aquarise",
-    name: "Aquarise",
-    divisionIds: ["sanitary"],
-    warranty: 36,
-  },
-  {
-    id: "brand-lumicrest",
-    name: "Lumicrest",
-    divisionIds: ["electrical"],
-    warranty: 24,
-  },
-  {
-    id: "brand-pixelterra",
-    name: "Pixelterra",
+    id: "brand-kajaria",
+    name: "Kajaria",
     divisionIds: ["tiles"],
     warranty: 12,
   },
   {
-    id: "brand-cabinetryx",
-    name: "CabinetryX",
+    id: "brand-cera",
+    name: "Cera",
+    divisionIds: ["sanitary"],
+    warranty: 36,
+  },
+  {
+    id: "brand-astral",
+    name: "Astral",
+    divisionIds: ["pipes"],
+    warranty: 24,
+  },
+  {
+    id: "brand-asian-paints",
+    name: "Asian Paints",
+    divisionIds: ["paints"],
+    warranty: 24,
+  },
+  {
+    id: "brand-centuryply",
+    name: "CenturyPly",
     divisionIds: ["plywood"],
     warranty: 24,
+  },
+  {
+    id: "brand-anchor",
+    name: "Anchor by Panasonic",
+    divisionIds: ["electrical"],
+    warranty: 24,
+  },
+  {
+    id: "brand-jsw",
+    name: "JSW Steel",
+    divisionIds: ["roofing"],
+    warranty: 24,
+  },
+  {
+    id: "brand-hafele",
+    name: "HAFELE",
+    divisionIds: ["hardware"],
+    warranty: 12,
   },
 ];
 
@@ -364,12 +387,13 @@ const brands: Brand[] = brandSeeds.map(
       id: brand.id,
       name: brand.name,
       divisionIds: brand.divisionIds,
-      isAuthorizedDealer: false,
+      isAuthorizedDealer: true,
       defaultWarrantyMonths: brand.warranty,
       status: "active",
     }) as Brand,
 );
 
+/** Two root categories per division, each with a sub-category and two leaves. */
 const categoryNames: Record<
   DivisionId,
   [string, string, string, string, string, string]
@@ -377,66 +401,66 @@ const categoryNames: Record<
   tiles: [
     "Floor Tiles",
     "Wall Tiles",
-    "Indoor Surfaces",
-    "Outdoor Surfaces",
-    "Porcelain Range",
-    "Ceramic Range",
-  ],
-  hardware: [
-    "Fasteners",
-    "Hand Tools",
-    "Fixing Systems",
-    "Workshop Tools",
-    "Anchor Range",
-    "Driver Range",
-  ],
-  pipes: [
-    "Cement",
-    "Binding Materials",
-    "Bagged Cement",
-    "Repair Mixes",
-    "OPC Range",
-    "PPC Range",
-  ],
-  roofing: [
-    "Roof Sheets",
-    "Structural Roofing",
-    "Profile Sheets",
-    "Roof Accessories",
-    "Coated Sheets",
-    "Plain Sheets",
-  ],
-  paints: [
-    "Decorative Paint",
-    "Protective Coatings",
-    "Interior Finish",
-    "Exterior Finish",
-    "Emulsion Range",
-    "Primer Range",
+    "Vitrified Tiles",
+    "Ceramic Tiles",
+    "Polished Vitrified",
+    "Glazed Vitrified",
   ],
   sanitary: [
-    "Sanitaryware",
-    "Bath Accessories",
+    "Water Closets",
     "Wash Basins",
-    "Cisterns",
+    "One-Piece WCs",
+    "Wall-Hung WCs",
     "Counter Basins",
-    "Wall Cisterns",
+    "Pedestal Basins",
   ],
-  electrical: [
-    "Lighting",
-    "Wiring Devices",
-    "LED Fixtures",
-    "Switchgear",
-    "Downlights",
-    "Modular Switches",
+  pipes: [
+    "Pipes",
+    "Fittings",
+    "CPVC Pipes",
+    "UPVC Pipes",
+    "Couplers",
+    "Elbows & Tees",
+  ],
+  paints: [
+    "Interior Paints",
+    "Exterior Paints",
+    "Emulsions",
+    "Weatherproof Coatings",
+    "Primers",
+    "Finishes",
   ],
   plywood: [
     "Plywood",
     "Boards & Panels",
-    "Block Boards",
-    "Marine Ply",
     "Commercial Ply",
-    "Interior Panels",
+    "Marine Ply",
+    "Block Boards",
+    "MDF & HDF",
+  ],
+  electrical: [
+    "Wiring Devices",
+    "Lighting",
+    "Switches & Sockets",
+    "LED Fixtures",
+    "MCBs",
+    "Distribution Boards",
+  ],
+  roofing: [
+    "Roofing Sheets",
+    "Roof Accessories",
+    "Colour-Coated Sheets",
+    "Galvanised Sheets",
+    "Ridge & Flashings",
+    "Gutters",
+  ],
+  hardware: [
+    "Door Hardware",
+    "Fasteners",
+    "Locks & Handles",
+    "Screws & Anchors",
+    "Hinges & Slides",
+    "Bathroom Accessories",
   ],
 };
 
@@ -514,6 +538,7 @@ for (const division of divisions) {
   leafCategoryIds[divisionId] = [leafA, leafB];
 }
 
+/** The variant axis per division, matching the PDF product fields (shade, size, colour…). */
 const attributeSeeds: Array<{
   id: string;
   name: string;
@@ -524,147 +549,21 @@ const attributeSeeds: Array<{
   isVariantAxis: boolean;
 }> = [
   {
-    id: "attr-tile-size",
-    name: "Size mm",
-    type: "select",
-    options: ["300x300", "600x600", "600x1200"],
-    unit: "mm",
-    divisionIds: ["tiles"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-tile-finish",
-    name: "Finish",
-    type: "select",
-    options: ["Matt", "Gloss", "Grip"],
-    unit: "",
-    divisionIds: ["tiles"],
-    isVariantAxis: true,
-  },
-  {
     id: "attr-tile-shade",
     name: "Shade/colour",
     type: "colour",
-    options: ["Sand", "Cloud", "Slate"],
+    options: ["Grey", "Beige", "Ivory", "Slate"],
     unit: "",
     divisionIds: ["tiles"],
     isVariantAxis: true,
   },
   {
-    id: "attr-tile-surface",
-    name: "Surface",
+    id: "attr-pipe-diameter",
+    name: "Diameter",
     type: "select",
-    options: ["Indoor", "Outdoor", "Bathroom"],
-    unit: "",
-    divisionIds: ["tiles"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-tile-thickness",
-    name: "Thickness",
-    type: "number",
-    options: ["8", "10", "12"],
+    options: ["15mm", "20mm", "25mm", "40mm", "50mm", "75mm"],
     unit: "mm",
-    divisionIds: ["tiles"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-tile-pieces",
-    name: "Pieces per box",
-    type: "number",
-    options: ["4", "6", "8"],
-    unit: "pcs",
-    divisionIds: ["tiles"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-tile-coverage",
-    name: "Coverage per box",
-    type: "number",
-    options: ["8.5", "10.5", "12.0"],
-    unit: "sq.ft",
-    divisionIds: ["tiles"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-tile-series",
-    name: "Design series",
-    type: "text",
-    options: [],
-    unit: "",
-    divisionIds: ["tiles"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-cement-grade",
-    name: "OPC/PPC grade",
-    type: "select",
-    options: ["OPC 43", "OPC 53", "PPC"],
-    unit: "",
     divisionIds: ["pipes"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-cement-bag-weight",
-    name: "Bag weight",
-    type: "number",
-    options: ["50"],
-    unit: "kg",
-    divisionIds: ["pipes"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-roof-thickness",
-    name: "Sheet thickness",
-    type: "number",
-    options: ["0.35", "0.45", "0.50"],
-    unit: "mm",
-    divisionIds: ["roofing"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-roof-length",
-    name: "Length",
-    type: "number",
-    options: ["2.4", "3.0", "3.6"],
-    unit: "m",
-    divisionIds: ["roofing"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-roof-coating",
-    name: "Coating",
-    type: "select",
-    options: ["AZ Coated", "Colour Coated", "Galvanised"],
-    unit: "",
-    divisionIds: ["roofing"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-roof-colour",
-    name: "Colour",
-    type: "colour",
-    options: ["Terracotta", "Mist", "Graphite"],
-    unit: "",
-    divisionIds: ["roofing"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-paint-shade",
-    name: "Shade code",
-    type: "text",
-    options: ["CL-101", "CL-202", "CL-303"],
-    unit: "",
-    divisionIds: ["paints"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-paint-base",
-    name: "Base",
-    type: "select",
-    options: ["A Base", "B Base", "C Base"],
-    unit: "",
-    divisionIds: ["paints"],
     isVariantAxis: true,
   },
   {
@@ -677,138 +576,48 @@ const attributeSeeds: Array<{
     isVariantAxis: true,
   },
   {
-    id: "attr-paint-finish",
-    name: "Finish",
-    type: "select",
-    options: ["Matt", "Sheen", "Gloss"],
-    unit: "",
-    divisionIds: ["paints"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-sanitary-collection",
-    name: "Collection",
-    type: "select",
-    options: ["Arc", "Contour", "Harbour"],
-    unit: "",
-    divisionIds: ["sanitary"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-sanitary-model",
-    name: "Dummy model number",
-    type: "text",
-    options: ["SAMPLE-01", "SAMPLE-02", "SAMPLE-03"],
-    unit: "",
-    divisionIds: ["sanitary"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-sanitary-colour",
-    name: "Colour",
-    type: "colour",
-    options: ["White", "Biscuit", "Stone"],
-    unit: "",
-    divisionIds: ["sanitary"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-sanitary-warranty",
-    name: "Warranty",
+    id: "attr-ply-thickness",
+    name: "Thickness",
     type: "number",
-    options: ["24", "36", "60"],
-    unit: "months",
-    divisionIds: ["sanitary"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-electrical-wattage",
-    name: "Wattage",
-    type: "number",
-    options: ["9", "12", "18"],
-    unit: "W",
-    divisionIds: ["electrical"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-electrical-voltage",
-    name: "Voltage",
-    type: "number",
-    options: ["12", "24", "230"],
-    unit: "V",
-    divisionIds: ["electrical"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-electrical-temperature",
-    name: "Colour temperature",
-    type: "select",
-    options: ["3000K", "4000K", "6500K"],
-    unit: "K",
-    divisionIds: ["electrical"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-electrical-warranty",
-    name: "Warranty",
-    type: "number",
-    options: ["12", "24", "36"],
-    unit: "months",
-    divisionIds: ["electrical"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-hardware-material",
-    name: "Material",
-    type: "select",
-    options: ["Zinc", "Brass", "Nylon"],
-    unit: "",
-    divisionIds: ["hardware"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-hardware-size",
-    name: "Size",
-    type: "select",
-    options: ["M6", "M8", "M10"],
-    unit: "",
-    divisionIds: ["hardware"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-hardware-finish",
-    name: "Finish",
-    type: "select",
-    options: ["Bright", "Black", "Satin"],
-    unit: "",
-    divisionIds: ["hardware"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-kitchen-module",
-    name: "Module type",
-    type: "select",
-    options: ["Base", "Wall", "Tall"],
-    unit: "",
-    divisionIds: ["plywood"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-kitchen-material",
-    name: "Material",
-    type: "select",
-    options: ["Laminate", "Acrylic", "Veneer"],
-    unit: "",
-    divisionIds: ["plywood"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-kitchen-dimensions",
-    name: "Dimensions",
-    type: "text",
-    options: ["600x560x720", "800x560x720", "900x560x720"],
+    options: ["6", "8", "12", "18", "19", "32"],
     unit: "mm",
     divisionIds: ["plywood"],
+    isVariantAxis: true,
+  },
+  {
+    id: "attr-elec-rating",
+    name: "Rating",
+    type: "select",
+    options: ["6A", "16A", "32A", "9W", "12W", "18W"],
+    unit: "",
+    divisionIds: ["electrical"],
+    isVariantAxis: true,
+  },
+  {
+    id: "attr-roof-coating",
+    name: "Coating",
+    type: "select",
+    options: ["Colour-Coated", "Galvanised", "AZ Coated"],
+    unit: "",
+    divisionIds: ["roofing"],
+    isVariantAxis: true,
+  },
+  {
+    id: "attr-hw-finish",
+    name: "Finish",
+    type: "select",
+    options: ["Bright", "Satin", "Black"],
+    unit: "",
+    divisionIds: ["hardware"],
+    isVariantAxis: true,
+  },
+  {
+    id: "attr-sani-colour",
+    name: "Colour",
+    type: "colour",
+    options: ["White", "Ivory"],
+    unit: "",
+    divisionIds: ["sanitary"],
     isVariantAxis: true,
   },
 ];
@@ -820,133 +629,431 @@ const attributeDefinitions: AttributeDefinition[] = attributeSeeds.map(
 const plans: DivisionPlan[] = [
   {
     id: "tiles",
-    productCount: 70,
-    variantCount: 5,
-    brandId: "brand-pixelterra",
-    productPrefix: "Tile",
-    taxId: "tax-gst-12",
-    hsnCode: "DEMO-HSN-002",
+    brandId: "brand-kajaria",
+    taxId: "tax-gst-18",
+    hsnCode: "6907",
     unitPreset: unitPresets.tiles,
-    axisDefinitions: ["attr-tile-size", "attr-tile-finish", "attr-tile-shade"],
-    axisValues: [
-      ["300x300", "600x600", "600x1200"],
-      ["Matt", "Gloss", "Grip"],
-      ["Sand", "Cloud", "Slate"],
-    ],
-  },
-  {
-    id: "hardware",
-    productCount: 70,
-    variantCount: 5,
-    brandId: "brand-boltcraft",
-    productPrefix: "Hardware",
-    taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-003",
-    unitPreset: unitPresets.hardware,
-    axisDefinitions: [
-      "attr-hardware-material",
-      "attr-hardware-size",
-      "attr-hardware-finish",
-    ],
-    axisValues: [
-      ["Zinc", "Brass", "Nylon"],
-      ["M6", "M8", "M10"],
-      ["Bright", "Black", "Satin"],
-    ],
-  },
-
-  {
-    id: "pipes",
-    productCount: 52,
-    variantCount: 2,
-    brandId: "brand-stoneharbor",
-    productPrefix: "Pipes",
-    taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-001",
-    unitPreset: unitPresets.pipes,
-    axisDefinitions: ["attr-cement-grade", "attr-cement-bag-weight"],
-    axisValues: [["OPC 43", "OPC 53", "PPC"], ["50"]],
-  },
-  {
-    id: "roofing",
-    productCount: 51,
-    variantCount: 2,
-    brandId: "brand-rainstead",
-    productPrefix: "Roofing",
-    taxId: "tax-gst-12",
-    hsnCode: "DEMO-HSN-001",
-    unitPreset: unitPresets.roofing,
-    axisDefinitions: ["attr-roof-coating", "attr-roof-colour"],
-    axisValues: [
-      ["AZ Coated", "Colour Coated", "Galvanised"],
-      ["Terracotta", "Mist", "Graphite"],
-    ],
-  },
-  {
-    id: "paints",
-    productCount: 51,
-    variantCount: 2,
-    brandId: "brand-colourloom",
-    productPrefix: "Paint",
-    taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-002",
-    unitPreset: unitPresets.paints,
-    axisDefinitions: ["attr-paint-shade", "attr-paint-base"],
-    axisValues: [
-      ["CL-101", "CL-202", "CL-303"],
-      ["A Base", "B Base", "C Base"],
+    specs: [
+      {
+        name: "Kajaria Vitrified Tile 600x600 Gloss",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Grey", "Beige", "Ivory"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Kajaria Vitrified Tile 600x600 Matt",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Grey", "Beige", "Slate"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Kajaria Vitrified Tile 600x1200 Gloss",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Grey", "Ivory"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Kajaria Vitrified Tile 800x800 Polished",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Grey", "Beige"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Kajaria Porcelain Tile 600x600 Grip",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Slate", "Grey"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Kajaria Ceramic Wall Tile 300x600 Gloss",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Ivory", "Beige"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Kajaria Ceramic Floor Tile 300x300 Matt",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Grey", "Ivory"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Kajaria Bathroom Wall Tile 300x450 Gloss",
+        variantAxis: "attr-tile-shade",
+        variantValues: ["Ivory", "Beige"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
     ],
   },
   {
     id: "sanitary",
-    productCount: 51,
-    variantCount: 2,
-    brandId: "brand-aquarise",
-    productPrefix: "Sanitary",
+    brandId: "brand-cera",
     taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-003",
+    hsnCode: "6910",
     unitPreset: unitPresets.sanitary,
-    axisDefinitions: ["attr-sanitary-collection", "attr-sanitary-colour"],
-    axisValues: [
-      ["Arc", "Contour", "Harbour"],
-      ["White", "Biscuit", "Stone"],
+    specs: [
+      {
+        name: "Cera One-Piece WC",
+        variantAxis: "attr-sani-colour",
+        variantValues: ["White", "Ivory"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Cera Wall-Hung WC",
+        variantAxis: "attr-sani-colour",
+        variantValues: ["White", "Ivory"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Cera Concealed Cistern",
+        variantAxis: "attr-sani-colour",
+        variantValues: ["White", "Ivory"],
+        variantCount: 1,
+        categoryOffset: 0,
+      },
+      {
+        name: "Cera Counter-Top Wash Basin 600mm",
+        variantAxis: "attr-sani-colour",
+        variantValues: ["White", "Ivory"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Cera Pedestal Wash Basin",
+        variantAxis: "attr-sani-colour",
+        variantValues: ["White", "Ivory"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Cera Corner Wash Basin",
+        variantAxis: "attr-sani-colour",
+        variantValues: ["White", "Ivory"],
+        variantCount: 1,
+        categoryOffset: 1,
+      },
     ],
   },
   {
-    id: "electrical",
-    productCount: 51,
-    variantCount: 2,
-    brandId: "brand-lumicrest",
-    productPrefix: "Electrical",
-    taxId: "tax-gst-28",
-    hsnCode: "DEMO-HSN-004",
-    unitPreset: unitPresets.electrical,
-    axisDefinitions: ["attr-electrical-wattage", "attr-electrical-temperature"],
-    axisValues: [
-      ["9", "12", "18"],
-      ["3000K", "4000K", "6500K"],
+    id: "pipes",
+    brandId: "brand-astral",
+    taxId: "tax-gst-18",
+    hsnCode: "3917",
+    unitPreset: unitPresets.pipes,
+    specs: [
+      {
+        name: "Astral CPVC Pipe SDR 11",
+        variantAxis: "attr-pipe-diameter",
+        variantValues: ["15mm", "20mm", "25mm"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Astral UPVC Pipe SWR",
+        variantAxis: "attr-pipe-diameter",
+        variantValues: ["40mm", "50mm", "75mm"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Astral CPVC Coupler",
+        variantAxis: "attr-pipe-diameter",
+        variantValues: ["15mm", "20mm", "25mm"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Astral CPVC Elbow 90°",
+        variantAxis: "attr-pipe-diameter",
+        variantValues: ["15mm", "20mm", "25mm"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Astral CPVC Tee",
+        variantAxis: "attr-pipe-diameter",
+        variantValues: ["15mm", "20mm", "25mm"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Astral CPVC Ball Valve",
+        variantAxis: "attr-pipe-diameter",
+        variantValues: ["15mm", "20mm"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+    ],
+  },
+  {
+    id: "paints",
+    brandId: "brand-asian-paints",
+    taxId: "tax-gst-18",
+    hsnCode: "3208",
+    unitPreset: unitPresets.paints,
+    specs: [
+      {
+        name: "Asian Paints Royale Luxury Emulsion",
+        variantAxis: "attr-paint-pack",
+        variantValues: ["1", "4", "10"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Asian Paints Tractor Emulsion",
+        variantAxis: "attr-paint-pack",
+        variantValues: ["4", "10"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Asian Paints Royale Shyne",
+        variantAxis: "attr-paint-pack",
+        variantValues: ["1", "4"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Asian Paints Apex Ultima Weatherproof",
+        variantAxis: "attr-paint-pack",
+        variantValues: ["4", "10"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Asian Paints Apex Weatherproof",
+        variantAxis: "attr-paint-pack",
+        variantValues: ["4", "10"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Asian Paints Decoprime Wall Primer",
+        variantAxis: "attr-paint-pack",
+        variantValues: ["4", "10"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
     ],
   },
   {
     id: "plywood",
-    productCount: 50,
-    variantCount: 2,
-    brandId: "brand-cabinetryx",
-    productPrefix: "Plywood",
+    brandId: "brand-centuryply",
     taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-003",
+    hsnCode: "4412",
     unitPreset: unitPresets.plywood,
-    axisDefinitions: ["attr-kitchen-module", "attr-kitchen-material"],
-    axisValues: [
-      ["Base", "Wall", "Tall"],
-      ["Laminate", "Acrylic", "Veneer"],
+    specs: [
+      {
+        name: "CenturyPly Commercial Plywood",
+        variantAxis: "attr-ply-thickness",
+        variantValues: ["6", "12", "18"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "CenturyPly Marine Grade Plywood",
+        variantAxis: "attr-ply-thickness",
+        variantValues: ["12", "18"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "CenturyPly Boiling Waterproof Ply",
+        variantAxis: "attr-ply-thickness",
+        variantValues: ["18", "19"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "CenturyPly Block Board",
+        variantAxis: "attr-ply-thickness",
+        variantValues: ["18", "19"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "CenturyPly MDF Board",
+        variantAxis: "attr-ply-thickness",
+        variantValues: ["8", "12"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "CenturyPly Shuttering Ply",
+        variantAxis: "attr-ply-thickness",
+        variantValues: ["12", "18"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+    ],
+  },
+  {
+    id: "electrical",
+    brandId: "brand-anchor",
+    taxId: "tax-gst-18",
+    hsnCode: "8536",
+    unitPreset: unitPresets.electrical,
+    specs: [
+      {
+        name: "Anchor Roma Modular Switch",
+        variantAxis: "attr-elec-rating",
+        variantValues: ["6A", "16A"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Anchor Roma Socket",
+        variantAxis: "attr-elec-rating",
+        variantValues: ["6A", "16A"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Anchor MCB Single Pole",
+        variantAxis: "attr-elec-rating",
+        variantValues: ["16A", "32A"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "Anchor LED Panel Light",
+        variantAxis: "attr-elec-rating",
+        variantValues: ["9W", "12W", "18W"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Anchor LED Downlight",
+        variantAxis: "attr-elec-rating",
+        variantValues: ["9W", "12W"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "Anchor LED Bulb",
+        variantAxis: "attr-elec-rating",
+        variantValues: ["9W", "12W"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+    ],
+  },
+  {
+    id: "roofing",
+    brandId: "brand-jsw",
+    taxId: "tax-gst-18",
+    hsnCode: "7210",
+    unitPreset: unitPresets.roofing,
+    specs: [
+      {
+        name: "JSW Colour-Coated Roofing Sheet",
+        variantAxis: "attr-roof-coating",
+        variantValues: ["Colour-Coated"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "JSW Galvanised Roofing Sheet",
+        variantAxis: "attr-roof-coating",
+        variantValues: ["Galvanised"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "JSW Profile Sheet 3m",
+        variantAxis: "attr-roof-coating",
+        variantValues: ["Colour-Coated", "Galvanised"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "JSW Ridge Sheet",
+        variantAxis: "attr-roof-coating",
+        variantValues: ["Colour-Coated", "Galvanised"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "JSW Eave Flashing",
+        variantAxis: "attr-roof-coating",
+        variantValues: ["Colour-Coated", "Galvanised"],
+        variantCount: 1,
+        categoryOffset: 1,
+      },
+      {
+        name: "JSW Gutter Profile",
+        variantAxis: "attr-roof-coating",
+        variantValues: ["Galvanised"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+    ],
+  },
+  {
+    id: "hardware",
+    brandId: "brand-hafele",
+    taxId: "tax-gst-18",
+    hsnCode: "7318",
+    unitPreset: unitPresets.hardware,
+    specs: [
+      {
+        name: "HAFELE Mortise Door Lock",
+        variantAxis: "attr-hw-finish",
+        variantValues: ["Satin", "Bright"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "HAFELE Cylindrical Lock",
+        variantAxis: "attr-hw-finish",
+        variantValues: ["Satin", "Bright"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "HAFELE Door Handle",
+        variantAxis: "attr-hw-finish",
+        variantValues: ["Satin", "Black"],
+        variantCount: 2,
+        categoryOffset: 0,
+      },
+      {
+        name: "HAFELE Cabinet Hinge",
+        variantAxis: "attr-hw-finish",
+        variantValues: ["Satin", "Bright"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "HAFELE Drawer Channel 450mm",
+        variantAxis: "attr-hw-finish",
+        variantValues: ["Satin"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
+      {
+        name: "HAFELE Tower Bolt",
+        variantAxis: "attr-hw-finish",
+        variantValues: ["Satin", "Bright"],
+        variantCount: 2,
+        categoryOffset: 1,
+      },
     ],
   },
 ];
 
 const makeProduct = (
   plan: DivisionPlan,
-  index: number,
+  specIndex: number,
   categoryId: string,
 ): Product => {
   const division = getDivision(plan.id);
@@ -962,12 +1069,11 @@ const makeProduct = (
       throw new Error(`Missing seeded branch: ${branchId}`);
     }
   }
-  const productId = `prod-${plan.id}-${String(index + 1).padStart(3, "0")}`;
-  const isDraft = index % 23 === 0;
+  const productId = `prod-${plan.id}-${String(specIndex + 1).padStart(3, "0")}`;
   return {
     id: productId,
-    name: `${plan.productPrefix} ${String(index + 1).padStart(2, "0")}`,
-    description: `Synthetic ${division.name} catalogue item ${String(index + 1).padStart(2, "0")} for deterministic demo workflows.`,
+    name: plan.specs[specIndex]!.name,
+    description: `${division.name} · ${division.code} range for TP Group demo workflows.`,
     divisionId: plan.id,
     categoryId,
     brandId: plan.brandId,
@@ -975,14 +1081,15 @@ const makeProduct = (
     catalogScope,
     ownerCompanyId,
     availableBranchIds: [...division.branchIds],
-    status: isDraft ? "draft" : "active",
+    status: "active",
     images: [],
     documents: [],
     tags: [DEMO_TAG, division.slug],
     hsnCode: plan.hsnCode,
     taxId: plan.taxId,
+    // PDF 2 §4 keeps shade/lot batches for tiles (and paint shades); serials are cut.
     trackBatch: plan.id === "tiles" || plan.id === "paints",
-    trackSerial: plan.id === "electrical",
+    trackSerial: false,
     warrantyMonths: 24,
     saleUnit: plan.unitPreset.saleUnit,
     purchaseUnit: plan.unitPreset.purchaseUnit,
@@ -993,47 +1100,38 @@ const makeProduct = (
   } as Product;
 };
 
-const makeAttributeValues = (
-  plan: DivisionPlan,
-  variantIndex: number,
-): Record<string, string> => {
-  const values: Array<[string, string]> = [];
-  plan.axisDefinitions.forEach((attributeId, axisIndex) => {
-    const axis = plan.axisValues[axisIndex] ?? [];
-    const value = axis[(variantIndex + axisIndex) % axis.length] ?? "Sample";
-    values.push([attributeId, value]);
-  });
-  return asRecord(values);
-};
-
 const makeVariant = (
   plan: DivisionPlan,
   product: Product,
-  productIndex: number,
+  specIndex: number,
   variantIndex: number,
 ): Variant => {
-  const variantId = `var-${plan.id}-${String(productIndex + 1).padStart(3, "0")}-${String(variantIndex + 1).padStart(2, "0")}`;
-  const baseCost = 180 + ((productIndex * 37 + variantIndex * 83) % 4200);
+  const spec = plan.specs[specIndex]!;
+  const variantId = `var-${plan.id}-${String(specIndex + 1).padStart(3, "0")}-${String(variantIndex + 1).padStart(2, "0")}`;
+  const baseCost = 180 + ((specIndex * 137 + variantIndex * 83) % 4200);
   const costPrice = paise(baseCost);
   const saleUnit = plan.unitPreset.saleUnit;
+  const division = getDivision(plan.id);
   return {
     id: variantId,
     productId: product.id,
-    sku: `${plan.id.toUpperCase().replace(/-/g, "")}-${String(productIndex + 1).padStart(3, "0")}-${String(variantIndex + 1).padStart(2, "0")}`,
-    barcode: `890700${String(productIndex + 1).padStart(4, "0")}${String(variantIndex + 1).padStart(2, "0")}`,
-    attributeValues: makeAttributeValues(plan, variantIndex),
+    sku: `${division.code}-${String(specIndex + 1).padStart(3, "0")}-${String(variantIndex + 1).padStart(2, "0")}`,
+    barcode: `890700${String(specIndex + 1).padStart(4, "0")}${String(variantIndex + 1).padStart(2, "0")}`,
+    attributeValues: {
+      [spec.variantAxis]:
+        spec.variantValues[variantIndex] ?? spec.variantValues[0]!,
+    },
     unitOverrides: {
       saleUnit,
       purchaseUnit: plan.unitPreset.purchaseUnit,
       stockUnit: plan.unitPreset.stockUnit,
     },
     images: [],
-    status:
-      variantIndex === 0 && product.status === "draft" ? "draft" : "active",
+    status: "active",
     stockSettings: Object.fromEntries(
       product.availableBranchIds.map((branchId) => [
         branchId,
-        { reorderLevel: 12 + variantIndex, minStock: 4 + variantIndex },
+        { reorderLevel: 10 + variantIndex, minStock: 2 + variantIndex },
       ]),
     ) as Record<string, { reorderLevel: number; minStock: number }>,
     costPrice,
@@ -1048,23 +1146,19 @@ for (const plan of plans) {
   if (!divisionIds.has(plan.id)) {
     throw new Error(`Missing seeded division: ${plan.id}`);
   }
-  for (
-    let productIndex = 0;
-    productIndex < plan.productCount;
-    productIndex += 1
-  ) {
-    const categoryId = leafCategoryIds[plan.id]?.[productIndex % 2];
+  plan.specs.forEach((spec, specIndex) => {
+    const categoryId = leafCategoryIds[plan.id]?.[spec.categoryOffset];
     if (!categoryId) {
       throw new Error(`Missing leaf category for ${plan.id}`);
     }
-    const product = makeProduct(plan, productIndex, categoryId);
+    const product = makeProduct(plan, specIndex, categoryId);
     products.push(product);
     for (
       let variantIndex = 0;
-      variantIndex < plan.variantCount;
+      variantIndex < spec.variantCount;
       variantIndex += 1
     ) {
-      const variant = makeVariant(plan, product, productIndex, variantIndex);
+      const variant = makeVariant(plan, product, specIndex, variantIndex);
       variants.push(variant);
       const costPrice = variant.costPrice;
       const retailPrice = markup(costPrice, 1.55);
@@ -1073,15 +1167,11 @@ for (const plan of plans) {
       const mrpPrice = markup(costPrice, 1.8);
       const projectPrice = markup(costPrice, 1.12);
       const entries: Array<[string, number, string]> = [
-        ["price-mrp", mrpPrice, "Synthetic MRP benchmark"],
-        ["price-retail", retailPrice, "Synthetic retail list price"],
-        ["price-dealer", dealerPrice, "Synthetic dealer tier price"],
-        [
-          "price-contractor",
-          contractorPrice,
-          "Synthetic contractor tier price",
-        ],
-        ["price-project", projectPrice, "Synthetic project negotiation floor"],
+        ["price-mrp", mrpPrice, "MRP benchmark"],
+        ["price-retail", retailPrice, "Retail list price"],
+        ["price-dealer", dealerPrice, "Dealer tier price"],
+        ["price-contractor", contractorPrice, "Contractor tier price"],
+        ["price-project", projectPrice, "Project negotiation floor"],
       ];
       entries.forEach(([priceListId, price, reason]) => {
         priceEntries.push({
@@ -1096,17 +1186,16 @@ for (const plan of plans) {
         } as PriceEntry);
       });
     }
-  }
+  });
 }
 
 products.push({
   id: "prod-demo-incomplete-price-hsn",
-  name: "Draft — missing price and HSN",
-  description:
-    "Synthetic draft record reserved for catalog data-quality demos.",
+  name: "Draft — awaiting HSN and price",
+  description: "Draft record reserved for catalog data-quality demos.",
   divisionId: "tiles",
   categoryId: leafCategoryIds.tiles?.[0] ?? "cat-tiles-21",
-  brandId: "brand-pixelterra",
+  brandId: "brand-kajaria",
   productType: "variant",
   catalogScope: "group",
   ownerCompanyId: null,

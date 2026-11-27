@@ -150,12 +150,36 @@ export interface Cheque {
 export interface BankAccount {
   id: string;
   name: string;
+  accountType: "bank" | "cash";
   accountNo: string;
   bankName: string;
   openingBalance: Paise;
   currentBalance: Paise;
   companyId: string;
   branchId: string;
+}
+
+/** PDF 1 §13 payment mode master — each mode declares its reference rule. */
+export interface PaymentModeMaster {
+  id: string;
+  code: string;
+  name: string;
+  /** Reference the clerk must capture, e.g. UTR or cheque number. */
+  referenceLabel?: string;
+  requiresReference: boolean;
+  /** Whether receiving in this mode moves the bank balance. */
+  affectsBankBalance: boolean;
+  isActive: boolean;
+}
+
+export type PaymentTermCode = "ADVANCE" | "IMMEDIATE" | "NET15" | "NET30";
+/** PDF 1 §13 payment terms master: Advance / Immediate / Net 15 / Net 30. */
+export interface PaymentTerm {
+  id: string;
+  code: PaymentTermCode;
+  name: string;
+  /** Credit period in days; 0 for Advance and Immediate. */
+  days: number;
 }
 export interface Reminder {
   id: string;

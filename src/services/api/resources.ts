@@ -74,6 +74,7 @@ export const resources = {
   },
   inventory: {
     balances: inventory("balances", "StockBalance"),
+    batches: inventory("batches", "StockBatch"),
     movements: inventory("movements", "StockMovement"),
     locations: inventory("locations", "Location"),
   },
@@ -141,6 +142,16 @@ export const resources = {
       schema: "BankAccount",
       ops: list,
     },
+    paymentModes: {
+      path: "/v1/accounts/payment-modes",
+      schema: "PaymentModeMaster",
+      ops: list,
+    },
+    paymentTerms: {
+      path: "/v1/accounts/payment-terms",
+      schema: "PaymentTerm",
+      ops: list,
+    },
   },
   dashboard: {
     showcaseProducts: {
@@ -195,6 +206,14 @@ export const actions = {
     path: "/v1/sales/settings",
     summary: "Sales settings for the selected company",
     response: "SalesSettings",
+  },
+  "sales.invoices.counterSale": {
+    method: "post",
+    path: "/v1/sales/invoices/counter-sales",
+    summary:
+      "Confirm a counter sale: invoice, stock OUT and payment in one step",
+    request: "CounterSaleRequest",
+    response: "SalesInvoice",
   },
   "purchasing.settings.get": {
     method: "get",

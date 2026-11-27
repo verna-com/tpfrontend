@@ -24,14 +24,22 @@ export interface Company {
 export interface Branch {
   id: string;
   companyId: string;
+  /** PDF 1 §2: short branch code used on documents, e.g. KLP / SBY / CLT. */
+  code: string;
   name: string;
   type: BranchType;
   address: string;
+  /** GSTIN placeholder — legal registration numbers to be confirmed with the client. */
+  gstin?: string;
+  /** State decides CGST+SGST vs IGST on billing (PDF 1 §14). */
+  state?: string;
   phones: string[];
 }
 
 export interface Division {
   id: string;
+  /** PDF 1 §5 category code, e.g. TIL / SAN / PIP / PNT / PLY / ELE / ROF / HWD. */
+  code: string;
   name: string;
   slug: string;
   sharedAcrossGroup: boolean;
@@ -53,6 +61,8 @@ export interface User {
   roleId: string;
   companyAccess: string[];
   branchAccess: string[];
+  /** PDF 1 §4: hard cap on discount % this user may enter in billing. */
+  maxDiscountPct?: number;
 }
 
 export interface LocaleSettings {
@@ -116,6 +126,10 @@ export interface DashboardSnapshot {
   receivables: Paise;
   payables: Paise;
   stockValue: Paise;
+  /** Sellable stock at or below the purchase threshold (PDF 2 §4 alert). */
+  lowStock: number;
+  /** Sellable stock with zero on hand (PDF 2 §4 alert). */
+  outOfStock: number;
   chart: Array<{ month: string; income: Paise; expense: Paise }>;
   activity: DashboardActivity[];
 }

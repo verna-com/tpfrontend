@@ -20,6 +20,10 @@ export const usePayments = (o: ListOptions = {}) =>
   useListQuery("accounts", "payments", accounts.payments, o);
 export const useBankAccounts = (o: ListOptions = {}) =>
   useListQuery("accounts", "bank-accounts", accounts.bankAccounts, o);
+export const usePaymentModes = (o: ListOptions = {}) =>
+  useListQuery("accounts", "payment-modes", accounts.paymentModes, o);
+export const usePaymentTerms = (o: ListOptions = {}) =>
+  useListQuery("accounts", "payment-terms", accounts.paymentTerms, o);
 export function useAccountsSettings() {
   const { scope, key } = useQueryScope();
   return useQuery({

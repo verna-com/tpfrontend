@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   convertInventoryQuantity,
   inventorySeed,
+  stockAlertSummary,
   StockPostingService,
   stockService,
 } from "@/services/inventory-services";
@@ -165,5 +166,41 @@ describe("stock balances list", () => {
         stockService.balanceFor(row.variantId, row.locationId),
       );
     }
+  });
+});
+
+describe("simplified stock view (PDF 2 §4)", () => {
+  it("derives current stock as In − Out on every balance row", async () => {
+    const companyId = inventorySeed.settings[0]!.companyId;
+    const result = await stockService.balances({
+      companyId,
+      page: 1,
+      pageSize: 100_000,
+      filters: { includeZero: true },
+    });
+    expect(result.rows.length).toBeGreaterThan(0);
+    for (const row of result.rows)
+      expect(row.onHand).toBe(row.inQty - row.outQty);
+  });
+
+  it("attaches the purchase threshold to sellable balances", async () => {
+    const companyId = inventorySeed.settings[0]!.companyId;
+    const result = await stockService.balances({
+      companyId,
+      page: 1,
+      pageSize: 100_000,
+    });
+    const mainRows = result.rows.filter((row) =>
+      row.locationId.endsWith("-main"),
+    );
+    expect(mainRows.length).toBeGreaterThan(0);
+    for (const row of mainRows)
+      expect(row.purchaseThreshold).toBeGreaterThanOrEqual(30);
+  });
+
+  it("counts low and out-of-stock items for the dashboard alert", () => {
+    const summary = stockAlertSummary("company-tp", "branch-klp");
+    expect(summary.low).toBeGreaterThan(0);
+    expect(summary.out).toBeGreaterThanOrEqual(0);
   });
 });

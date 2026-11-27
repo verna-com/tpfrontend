@@ -130,6 +130,7 @@ export const mockServices: Services = {
     balances: {
       list: (query) => inventory.stockService.balances(withGrants(query)),
     },
+    batches: inventoryList(inventory.batchService),
     movements: {
       list: (query) => inventory.stockService.ledger(withGrants(query)),
       post: (request) => inventory.stockService.post(request),
@@ -144,7 +145,11 @@ export const mockServices: Services = {
   },
   sales: {
     customers: readOf(sales.customerService),
-    invoices: readOf(sales.invoiceService),
+    invoices: {
+      ...readOf(sales.invoiceService),
+      create: (request, scope) =>
+        sales.counterSaleService.create(request, withGrants(scope)),
+    },
     settings: {
       get: (scope) => sales.salesSettingsService.get(companyOf(scope)),
     },
@@ -168,6 +173,8 @@ export const mockServices: Services = {
     receipts: listOf(accounts.receiptService),
     payments: listOf(accounts.paymentService),
     bankAccounts: listOf(accounts.bankAccountService),
+    paymentModes: listOf(accounts.paymentModeService),
+    paymentTerms: listOf(accounts.paymentTermService),
     settings: { get: () => accounts.accountsSettingsService.get() },
   },
   reporting: {

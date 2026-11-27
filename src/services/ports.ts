@@ -17,6 +17,8 @@ import type {
   LedgerEntry,
   OpenItem,
   Payment,
+  PaymentModeMaster,
+  PaymentTerm,
   Receipt,
 } from "@/types/accounts";
 import type {
@@ -29,6 +31,7 @@ import type {
   CostingSettings,
   Location,
   StockBalance,
+  StockBatch,
   StockMovement,
   StockPostingRequest,
 } from "@/types/inventory";
@@ -60,7 +63,12 @@ import type {
   SupplierPaymentLite,
 } from "@/types/purchasing";
 import type { ReportParams, ReportResult } from "@/types/reporting";
-import type { CustomerLite, SalesInvoice, SalesSettings } from "@/types/sales";
+import type {
+  CounterSaleRequest,
+  CustomerLite,
+  SalesInvoice,
+  SalesSettings,
+} from "@/types/sales";
 
 /** Organization scope selected in the switchers. Sent as X-Scope-* headers. */
 export interface Scope {
@@ -153,6 +161,8 @@ export interface CatalogPort {
 
 export interface InventoryPort {
   balances: ListPort<StockBalance, InventoryQuery>;
+  /** Shade lots and other batches, filterable by variantId. */
+  batches: ListPort<StockBatch, InventoryQuery>;
   movements: ListPort<StockMovement, InventoryQuery> & {
     post(request: StockPostingRequest, scope: Scope): Promise<StockMovement>;
   };
@@ -162,7 +172,14 @@ export interface InventoryPort {
 
 export interface SalesPort {
   customers: ReadPort<CustomerLite>;
-  invoices: ReadPort<SalesInvoice>;
+  invoices: ReadPort<SalesInvoice> & {
+    /**
+     * Confirm a counter sale (PDF 2 §5): posts the invoice, the stock OUT
+     * movements and, when money is received, the payment receipt atomically.
+     * Discounts are capped at the signed-in user's maxDiscount% (PDF 1 §3).
+     */
+    create(request: CounterSaleRequest, scope: Scope): Promise<SalesInvoice>;
+  };
   settings: SettingsPort<SalesSettings>;
 }
 
@@ -184,6 +201,10 @@ export interface AccountsPort {
   receipts: ListPort<Receipt>;
   payments: ListPort<Payment>;
   bankAccounts: ListPort<BankAccount>;
+  /** PDF 1 §13 payment mode master with UTR/cheque reference rules. */
+  paymentModes: ListPort<PaymentModeMaster>;
+  /** PDF 1 §13 payment terms master: Advance / Immediate / Net 15 / Net 30. */
+  paymentTerms: ListPort<PaymentTerm>;
   settings: SettingsPort<AccountsSettings>;
 }
 

@@ -87,6 +87,12 @@ export interface StockBalance {
   batchId?: string;
   locationId: string;
   onHand: number;
+  /** PDF 2 §4 simplified view: quantity that came in (OPENING/RECEIPT/...). */
+  inQty: number;
+  /** PDF 2 §4 simplified view: quantity that went out (SALE/ISSUE/...). */
+  outQty: number;
+  /** Purchase threshold from the reorder rule; drives the In/Low/Out status. */
+  purchaseThreshold?: number;
   reserved: number;
   available: number;
   inTransit: number;

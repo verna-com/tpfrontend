@@ -40,25 +40,37 @@ export const branches: Branch[] = [
   {
     id: "branch-klp",
     companyId: "company-tp",
-    name: "Kalpetta",
+    code: "KLP",
+    name: "Kalpetta Showroom",
     type: "showroom",
-    address: "Kalpetta, Wayanad, Kerala",
+    address: "Main Road, Kalpetta, Wayanad, Kerala 673121",
+    // Placeholder GSTIN — legal registration to be confirmed with the client.
+    gstin: "32AAAAA0000A1Z5",
+    state: "Kerala",
     phones: ["+91 4936 000 101"],
   },
   {
     id: "branch-sby",
     companyId: "company-tp",
+    code: "SBY",
     name: "Sulthan Bathery",
     type: "showroom",
-    address: "Sulthan Bathery, Wayanad, Kerala",
+    address: "NH 766, Sulthan Bathery, Wayanad, Kerala 673592",
+    // Placeholder GSTIN — legal registration to be confirmed with the client.
+    gstin: "32AAAAA0000B1Z6",
+    state: "Kerala",
     phones: ["+91 4936 000 102"],
   },
   {
     id: "branch-clt",
     companyId: "company-tp",
+    code: "CLT",
     name: "Calicut",
     type: "warehouse",
-    address: "Calicut, Kerala",
+    address: "Mini Bypass Road, Calicut, Kerala 673004",
+    // Placeholder GSTIN — legal registration to be confirmed with the client.
+    gstin: "32AAAAA0000C1Z7",
+    state: "Kerala",
     phones: ["+91 495 000 103"],
   },
 ];
@@ -72,6 +84,7 @@ const allBranches = branches.map((branch) => branch.id);
 export const divisions: Division[] = [
   {
     id: "tiles",
+    code: "TIL",
     name: "Tiles",
     slug: "tiles",
     sharedAcrossGroup: true,
@@ -79,6 +92,7 @@ export const divisions: Division[] = [
   },
   {
     id: "sanitary",
+    code: "SAN",
     name: "Sanitaryware",
     slug: "sanitary",
     sharedAcrossGroup: true,
@@ -86,6 +100,7 @@ export const divisions: Division[] = [
   },
   {
     id: "pipes",
+    code: "PIP",
     name: "Pipes & Fittings",
     slug: "pipes-fittings",
     sharedAcrossGroup: true,
@@ -93,6 +108,7 @@ export const divisions: Division[] = [
   },
   {
     id: "paints",
+    code: "PNT",
     name: "Paints",
     slug: "paints",
     sharedAcrossGroup: true,
@@ -100,6 +116,7 @@ export const divisions: Division[] = [
   },
   {
     id: "plywood",
+    code: "PLY",
     name: "Plywood & Boards",
     slug: "plywood-boards",
     sharedAcrossGroup: true,
@@ -107,6 +124,7 @@ export const divisions: Division[] = [
   },
   {
     id: "electrical",
+    code: "ELE",
     name: "Electricals",
     slug: "electrical",
     sharedAcrossGroup: true,
@@ -114,6 +132,7 @@ export const divisions: Division[] = [
   },
   {
     id: "roofing",
+    code: "ROF",
     name: "Roofing",
     slug: "roofing",
     sharedAcrossGroup: true,
@@ -121,6 +140,7 @@ export const divisions: Division[] = [
   },
   {
     id: "hardware",
+    code: "HWD",
     name: "Hardware",
     slug: "hardware",
     sharedAcrossGroup: true,
@@ -136,6 +156,7 @@ export const demoUsers: User[] = [
     roleId: "owner-admin",
     companyAccess: companies.map((company) => company.id),
     branchAccess: allBranches,
+    // Owner has no discount cap (undefined = unlimited).
   },
   {
     id: "user-02",
@@ -144,6 +165,7 @@ export const demoUsers: User[] = [
     roleId: "company-manager",
     companyAccess: ["company-tp"],
     branchAccess: allBranches,
+    maxDiscountPct: 25,
   },
   {
     id: "user-03",
@@ -152,6 +174,7 @@ export const demoUsers: User[] = [
     roleId: "sales-executive",
     companyAccess: ["company-tp"],
     branchAccess: ["branch-klp"],
+    maxDiscountPct: 10,
   },
   {
     id: "user-04",
@@ -160,6 +183,7 @@ export const demoUsers: User[] = [
     roleId: "sales-executive",
     companyAccess: ["company-tp"],
     branchAccess: ["branch-sby"],
+    maxDiscountPct: 10,
   },
   {
     id: "user-05",
@@ -168,6 +192,7 @@ export const demoUsers: User[] = [
     roleId: "billing-clerk",
     companyAccess: ["company-tp"],
     branchAccess: ["branch-klp"],
+    maxDiscountPct: 5,
   },
   {
     id: "user-06",
@@ -176,6 +201,7 @@ export const demoUsers: User[] = [
     roleId: "warehouse-staff",
     companyAccess: ["company-tp"],
     branchAccess: allBranches,
+    maxDiscountPct: 0,
   },
   {
     id: "user-07",
@@ -184,6 +210,7 @@ export const demoUsers: User[] = [
     roleId: "accountant",
     companyAccess: ["company-tp"],
     branchAccess: allBranches,
+    maxDiscountPct: 0,
   },
 ];
 
@@ -193,5 +220,9 @@ export const demoUsers: User[] = [
  */
 export function seedOrg(index: number) {
   const branch = branches[index % branches.length]!;
-  return { companyId: branch.companyId, branchId: branch.id };
+  return {
+    companyId: branch.companyId,
+    branchId: branch.id,
+    branchCode: branch.code,
+  };
 }

@@ -15,6 +15,8 @@ type InventoryOptions = ListOptions &
 const { inventory } = services;
 export const useStockBalances = (options: InventoryOptions = {}) =>
   useListQuery("inventory", "balances", inventory.balances, options);
+export const useBatches = (options: InventoryOptions = {}) =>
+  useListQuery("inventory", "batches", inventory.batches, options);
 export const useStockLedger = (options: InventoryOptions = {}) =>
   useListQuery("inventory", "ledger", inventory.movements, options);
 export const useLocations = (options: InventoryOptions = {}) =>

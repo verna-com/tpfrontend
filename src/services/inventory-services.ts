@@ -12,7 +12,6 @@ import type {
   StockBatch,
   StockMovement,
   StockPostingRequest,
-  StockSerial,
 } from "@/types/inventory";
 
 const wait = () => mockDelay(220, 220);
@@ -61,7 +60,6 @@ function seedData(): InventorySeedData {
   );
   const movements: StockMovement[] = [];
   const batches: StockBatch[] = [];
-  const serials: StockSerial[] = [];
   const costByVariant = new Map(
     productMasterSeed.variants.map((variant) => [
       variant.id,
@@ -69,15 +67,22 @@ function seedData(): InventorySeedData {
     ]),
   );
   productMasterSeed.variants.forEach((variant, index) => {
-    const location = mainLocations[index % mainLocations.length]!;
-    const quantity = 20 + (index % 180);
-    const batchId = index % 4 === 0 ? `batch-${variant.id}-a` : undefined;
+    // One shade lot per batch-tracked variant (tiles, paints). Serials are cut
+    // from the TP One scope (PDF 2 §4); shade/batch tracking stays for tiles.
+    const batchProduct = productMasterSeed.products.find(
+      (item) => item.id === variant.productId,
+    );
+    const batchId =
+      batchProduct?.trackBatch === true ? `batch-${variant.id}-a` : undefined;
     if (batchId)
       batches.push({
         id: batchId,
         variantId: variant.id,
         batchNo: `B-${String(index + 1).padStart(5, "0")}`,
-        shadeCode: variant.attributeValues.shade as string | undefined,
+        shadeCode:
+          typeof variant.attributeValues["attr-tile-shade"] === "string"
+            ? (variant.attributeValues["attr-tile-shade"] as string)
+            : undefined,
         lotNo: `LOT-${index % 30}`,
         receivedDate: new Date(
           today.getTime() - (index % 100) * 86400000,
@@ -90,80 +95,75 @@ function seedData(): InventorySeedData {
         costPerBaseUnit: costByVariant.get(variant.id) ?? 0,
         status: "active",
       });
-    movements.push({
-      id: `movement-opening-${index}`,
-      movementNo: `OP-${String(index + 1).padStart(6, "0")}`,
-      movementType: "OPENING",
-      variantId: variant.id,
-      ...(batchId ? { batchId } : {}),
-      toLocationId: location.id,
-      quantityBase: quantity,
-      enteredQuantity: quantity,
-      enteredUnit: "pcs",
-      unitCost: costByVariant.get(variant.id) ?? 0,
-      value: multiplyPaise(costByVariant.get(variant.id) ?? 0, quantity),
-      createdBy: "user-01",
-      createdAt: new Date(
-        today.getTime() - 90 * 86400000 + (index % 90) * 86400000,
-      ).toISOString(),
-      companyId: location.companyId,
-      branchId: location.branchId,
-      status: "posted",
+    // Every branch keeps stock of every variant, so the counter in any branch
+    // (KLP/SBY/CLT) can demo a sale without an inter-branch transfer first.
+    mainLocations.forEach((location, locationIndex) => {
+      const quantity = 20 + ((index + locationIndex) % 180);
+      movements.push({
+        id: `movement-opening-${index}-${locationIndex}`,
+        movementNo: `OP-${String(index * mainLocations.length + locationIndex + 1).padStart(6, "0")}`,
+        movementType: "OPENING",
+        variantId: variant.id,
+        ...(batchId ? { batchId } : {}),
+        toLocationId: location.id,
+        quantityBase: quantity,
+        enteredQuantity: quantity,
+        enteredUnit: "pcs",
+        unitCost: costByVariant.get(variant.id) ?? 0,
+        value: multiplyPaise(costByVariant.get(variant.id) ?? 0, quantity),
+        createdBy: "user-01",
+        createdAt: new Date(
+          today.getTime() - 90 * 86400000 + (index % 90) * 86400000,
+        ).toISOString(),
+        companyId: location.companyId,
+        branchId: location.branchId,
+        status: "posted",
+      });
+      movements.push({
+        id: `movement-receipt-${index}-${locationIndex}`,
+        movementNo: `RC-${String(index * mainLocations.length + locationIndex + 1).padStart(6, "0")}`,
+        movementType: "RECEIPT",
+        variantId: variant.id,
+        ...(batchId ? { batchId } : {}),
+        toLocationId: location.id,
+        quantityBase: 10,
+        enteredQuantity: 10,
+        enteredUnit: "pcs",
+        unitCost: costByVariant.get(variant.id) ?? 0,
+        value: multiplyPaise(costByVariant.get(variant.id) ?? 0, 10),
+        createdBy: "user-02",
+        createdAt: new Date(
+          today.getTime() - 30 * 86400000 + (index % 30) * 86400000,
+        ).toISOString(),
+        companyId: location.companyId,
+        branchId: location.branchId,
+        status: "posted",
+      });
     });
-    movements.push({
-      id: `movement-receipt-${index}`,
-      movementNo: `RC-${String(index + 1).padStart(6, "0")}`,
-      movementType: "RECEIPT",
-      variantId: variant.id,
-      ...(batchId ? { batchId } : {}),
-      toLocationId: location.id,
-      quantityBase: 10,
-      enteredQuantity: 10,
-      enteredUnit: "pcs",
-      unitCost: costByVariant.get(variant.id) ?? 0,
-      value: multiplyPaise(costByVariant.get(variant.id) ?? 0, 10),
-      createdBy: "user-02",
-      createdAt: new Date(
-        today.getTime() - 30 * 86400000 + (index % 30) * 86400000,
-      ).toISOString(),
-      companyId: location.companyId,
-      branchId: location.branchId,
-      status: "posted",
-    });
-    if (index < 40)
-      for (let serialIndex = 0; serialIndex < 2; serialIndex++)
-        serials.push({
-          id: `serial-${variant.id}-${serialIndex}`,
-          variantId: variant.id,
-          serialNo: `TP-${index + 1}-${serialIndex + 1}`,
-          locationId: location.id,
-          status: "in-stock",
-          warrantyStart: today.toISOString(),
-          warrantyEnd: new Date(today.getTime() + 365 * 86400000).toISOString(),
-        });
   });
   return {
     locations: seededLocations,
     batches,
-    serials,
+    serials: [],
     movements,
     reservations: [],
     transfers: [],
     adjustments: [],
     counts: [],
-    reorderRules: productMasterSeed.variants
-      .slice(0, 300)
-      .map((variant, index) => ({
-        id: `reorder-${variant.id}`,
+    reorderRules: productMasterSeed.variants.flatMap((variant, index) =>
+      mainLocations.map((location, locationIndex) => ({
+        id: `reorder-${variant.id}-${location.id}`,
         variantId: variant.id,
-        locationId: mainLocations[index % mainLocations.length]!.id,
-        branchId: mainLocations[index % mainLocations.length]!.branchId,
+        locationId: location.id,
+        branchId: location.branchId,
         minQty: 10,
-        reorderLevel: 30,
+        // Varied thresholds so the demo shows a realistic In/Low mix (PDF 2 §4).
+        reorderLevel: 30 + ((index + locationIndex) % 4) * 10,
         maxQty: 120,
         leadTimeDays: 7,
         preferredSupplier: "Demo Supplier",
       })),
+    ),
     settings: companies.map((company) => ({
       companyId: company.id,
       method: "weighted-average" as const,
@@ -175,6 +175,45 @@ function seedData(): InventorySeedData {
 }
 
 export const inventorySeed: InventorySeedData = seedData();
+
+/** Purchase threshold (PDF 2 §4) per variant × location, from the reorder rules. */
+const thresholdByVariantLocation = new Map(
+  inventorySeed.reorderRules.map((rule) => [
+    `${rule.variantId}|${rule.locationId}`,
+    rule.reorderLevel,
+  ]),
+);
+
+export function purchaseThresholdFor(
+  variantId: string,
+  locationId?: string,
+): number | undefined {
+  return thresholdByVariantLocation.get(`${variantId}|${locationId ?? ""}`);
+}
+
+/** Low/out counts for sellable locations in scope — the dashboard stock alert. */
+export function stockAlertSummary(
+  companyId: string | null,
+  branchId: string | null,
+): { low: number; out: number } {
+  const totals = ledgerTotals();
+  let low = 0;
+  let out = 0;
+  for (const location of inventorySeed.locations) {
+    if (!location.isSellable) continue;
+    if (companyId && location.companyId !== companyId) continue;
+    if (branchId && location.branchId !== branchId) continue;
+    for (const variant of productMasterSeed.variants) {
+      const onHand = totals.get(`${variant.id}|${location.id}`)?.onHand ?? 0;
+      if (onHand <= 0) out += 1;
+      else if (
+        onHand <= (purchaseThresholdFor(variant.id, location.id) ?? Infinity)
+      )
+        low += 1;
+    }
+  }
+  return { low, out };
+}
 
 export function convertInventoryQuantity(
   quantity: number,
@@ -226,12 +265,25 @@ const paginate = <T extends object>(rows: T[], params: InventoryListParams) =>
 function ledgerTotals() {
   const totals = new Map<
     string,
-    { onHand: number; value: number; lastMovementAt?: string }
+    {
+      onHand: number;
+      inQty: number;
+      outQty: number;
+      value: number;
+      lastMovementAt?: string;
+    }
   >();
   const add = (movement: StockMovement, locationId: string, sign: 1 | -1) => {
     const key = `${movement.variantId}|${locationId}`;
-    const total = totals.get(key) ?? { onHand: 0, value: 0 };
+    const total = totals.get(key) ?? {
+      onHand: 0,
+      inQty: 0,
+      outQty: 0,
+      value: 0,
+    };
     total.onHand += sign * movement.quantityBase;
+    if (sign === 1) total.inQty += movement.quantityBase;
+    else total.outQty += movement.quantityBase;
     total.value += sign * movement.value;
     total.lastMovementAt = movement.createdAt;
     totals.set(key, total);
@@ -389,12 +441,21 @@ export const stockService = {
       (total, movement) => total + direction(movement) * movement.quantityBase,
       0,
     );
+    const inQty = movements
+      .filter((movement) => direction(movement) > 0)
+      .reduce((total, movement) => total + movement.quantityBase, 0);
+    const outQty = movements
+      .filter((movement) => direction(movement) < 0)
+      .reduce((total, movement) => total + movement.quantityBase, 0);
     const latest = movements.at(-1);
     return {
       variantId,
       ...(batchId ? { batchId } : {}),
       locationId: locationId ?? "all",
       onHand,
+      inQty,
+      outQty,
+      purchaseThreshold: purchaseThresholdFor(variantId, locationId),
       reserved: 0,
       available: onHand,
       inTransit: 0,
@@ -426,6 +487,9 @@ export const stockService = {
             variantId: variant.id,
             locationId: location.id,
             onHand,
+            inQty: total?.inQty ?? 0,
+            outQty: total?.outQty ?? 0,
+            purchaseThreshold: purchaseThresholdFor(variant.id, location.id),
             reserved: 0,
             available: onHand,
             inTransit: 0,
@@ -472,7 +536,13 @@ export const locationService = {
 export const batchService = {
   async list(params: InventoryListParams) {
     await wait();
-    return paginate(inventorySeed.batches, params);
+    const variantId = params.filters?.variantId;
+    return paginate(
+      inventorySeed.batches.filter(
+        (batch) => !variantId || batch.variantId === variantId,
+      ),
+      params,
+    );
   },
 };
 export const serialService = {

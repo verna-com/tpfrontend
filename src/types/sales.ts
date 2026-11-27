@@ -197,6 +197,35 @@ export interface PaymentReceiptLite {
   reference?: string;
   receivedAt: string;
 }
+/** PDF 2 §6 payment modes offered at the counter. "credit" settles later. */
+export type CounterPaymentMode = "cash" | "upi" | "card" | "credit";
+export interface CounterSaleLineInput {
+  variantId: string;
+  /** Shade lot; required for batch-tracked products (tiles, paints). */
+  batchId?: string;
+  quantity: number;
+  /** Sale unit (usually the product sale unit, e.g. BOX for tiles). */
+  unit: string;
+  /** Selling rate in paise; falls back to the customer's price list when omitted. */
+  rate?: Paise;
+  discountType?: "percent" | "amount";
+  /** Percent when discountType is "percent"; paise when it is "amount". */
+  discountValue?: number;
+}
+/**
+ * One counter sale (PDF 2 §5). Confirm atomically posts the invoice, the
+ * stock OUT movements and, when money is received, the payment receipt.
+ */
+export interface CounterSaleRequest {
+  /** Omitted for a walk-in cash memo. */
+  customerId?: string;
+  lines: CounterSaleLineInput[];
+  paymentMode: CounterPaymentMode;
+  /** UTR/approval reference for upi and card modes. */
+  reference?: string;
+  amountReceived: Paise;
+  notes?: string;
+}
 export interface NumberSeries {
   id: string;
   companyId: string;

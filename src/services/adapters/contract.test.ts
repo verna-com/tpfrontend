@@ -7,7 +7,9 @@ import { httpServices } from "@/services/adapters/http";
 import { mockServices } from "@/services/adapters/mock";
 import { actions, resources } from "@/services/api/resources";
 import { mockAuthService } from "@/services/mock-auth-service";
+import { inventorySeed } from "@/services/inventory-services";
 import { setMockLatency } from "@/services/mock-latency";
+import type { CounterSaleRequest } from "@/types/sales";
 import type { ListQuery, Scope } from "@/services/ports";
 import { useAppStore } from "@/store/use-app-store";
 
@@ -79,7 +81,7 @@ describe("list and get return the same data over HTTP", () => {
 
   it("covers every resource in the table", () => {
     // Exact count: growing the table must update the contract expectations.
-    expect(resourceCases.length).toBe(31);
+    expect(resourceCases.length).toBe(34);
   });
 });
 
@@ -135,7 +137,52 @@ describe("actions return the same data over HTTP", () => {
   });
 
   it("has a mock handler and spec entry for every action", () => {
-    expect(Object.keys(actions).length).toBe(9);
+    expect(Object.keys(actions).length).toBe(10);
+  });
+});
+
+describe("counter sale (PDF 2 §5)", () => {
+  const scope = { companyId: "company-tp", branchId: "branch-klp" };
+  const sale = (discountValue = 0): CounterSaleRequest => ({
+    customerId: "customer-2",
+    lines: [
+      {
+        variantId: "var-tiles-001-01",
+        batchId: "batch-var-tiles-001-01-a",
+        quantity: 1,
+        unit: "unit-box",
+        discountType: "percent",
+        discountValue,
+      },
+    ],
+    paymentMode: "credit",
+    amountReceived: 0,
+  });
+
+  it("creates the invoice, stock OUT and payment over HTTP exactly as in memory", async () => {
+    const created = await httpServices.sales.invoices.create(sale(), scope);
+    expect(await mockServices.sales.invoices.get(created.id, scope)).toEqual(
+      created,
+    );
+    expect(created.invoiceNo).toMatch(/^TP\/26-27\/\d{5}$/);
+    expect(created.status).toBe("posted");
+    expect(created.paymentStatus).toBe("unpaid");
+    expect(created.supplyType).toBe("intra-state");
+    const saleMovement =
+      inventorySeed.movements[inventorySeed.movements.length - 1];
+    expect(saleMovement?.movementType).toBe("SALE");
+    expect(saleMovement?.referenceId).toBe(created.id);
+    expect(saleMovement?.fromLocationId).toBe("branch-klp-main");
+  });
+
+  it("caps discounts at the signed-in user's maxDiscount% over HTTP", async () => {
+    signInAs("billing-clerk");
+    const error = await httpServices.sales.invoices
+      .create(sale(6), scope)
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).problem.status).toBe(422);
+    expect((error as ApiError).message).toBe("Discount exceeds your 5% limit");
   });
 });
 

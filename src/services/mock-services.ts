@@ -1,4 +1,5 @@
 import { mockDelay } from "@/services/mock-latency";
+import { stockAlertSummary } from "@/services/inventory-services";
 import type {
   DashboardSnapshot,
   ListParams,
@@ -162,11 +163,17 @@ export const dashboardService: DashboardService & MockServiceControls = {
     const months = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr"];
     // Whole-rupee demo figures, stored as paise.
     const rupees = (value: number) => Math.round(value * factor) * 100;
+    const { low: lowStock, out: outOfStock } = stockAlertSummary(
+      companyId,
+      branchId,
+    );
     return {
       sales: rupees(1842500),
       receivables: rupees(968400),
       payables: rupees(642800),
       stockValue: rupees(8235000),
+      lowStock,
+      outOfStock,
       chart: months.map((month, index) => ({
         month,
         income: rupees(1260000 + index * 112000 + (hash % 37000)),

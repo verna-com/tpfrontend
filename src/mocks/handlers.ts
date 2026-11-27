@@ -199,6 +199,8 @@ function actionHandlers(
       inventory.movements.post(c.body as never, c.scope),
     "inventory.settings.get": (c) => inventory.settings.get(c.scope),
     "sales.settings.get": (c) => sales.settings.get(c.scope),
+    "sales.invoices.counterSale": (c) =>
+      sales.invoices.create(c.body as never, c.scope),
     "purchasing.settings.get": (c) => purchasing.settings.get(c.scope),
     "accounts.settings.get": (c) => accounts.settings.get(c.scope),
     "reporting.run": (c) =>

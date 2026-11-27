@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { HomeHeader, TabbedPanel } from "@/features/home/home-widgets";
 import { LatestInvoicesList } from "@/features/home/management-panels";
 import { StatCard } from "@/components/shared/stat-card";
@@ -18,6 +19,7 @@ import { ChartContainer } from "@/components/ui/chart";
 import { useCan } from "@/components/shared/can";
 import { useBranch, useCompany, useDivision } from "@/hooks/use-org-context";
 import { useDashboardSnapshot } from "@/hooks/use-erp-queries";
+import { icons } from "@/lib/icons";
 import { formatINR } from "@/lib/formatters";
 import { messages } from "@/lib/messages";
 import { useLocaleSettings } from "@/hooks/use-locale-settings";
@@ -142,6 +144,45 @@ export function ManagementHome() {
           </>
         )}
       </section>
+
+      {data &&
+      can("stock:view") &&
+      (data.lowStock > 0 || data.outOfStock > 0) ? (
+        <Card
+          role="alert"
+          className="border-warning/40 bg-warning/5 mt-4 flex flex-wrap items-center justify-between gap-3 p-4"
+        >
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <icons.AlertTriangle
+              className="text-warning size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>
+              {messages.dashboard.lowStockAlert}
+              {": "}
+              <span className="font-semibold tabular-nums">
+                {data.lowStock}
+              </span>{" "}
+              {messages.dashboard.lowStockItems}
+              {data.outOfStock > 0 ? (
+                <>
+                  {" · "}
+                  <span className="font-semibold tabular-nums">
+                    {data.outOfStock}
+                  </span>{" "}
+                  {messages.dashboard.outOfStockItems}
+                </>
+              ) : null}
+            </span>
+          </div>
+          <Link
+            href="/stock/alerts"
+            className="bg-primary text-primary-foreground inline-flex items-center rounded-full px-3.5 py-2 text-xs font-semibold transition-colors hover:opacity-90"
+          >
+            {messages.dashboard.reviewStock}
+          </Link>
+        </Card>
+      ) : null}
 
       <section className="mt-4 grid gap-4 xl:grid-cols-3">
         <Card className="surface-lift min-w-0 xl:col-span-2">
