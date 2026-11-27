@@ -1,6 +1,5 @@
 import { salesSeed } from "@/services/sales-services";
 import { openItems, receipts } from "@/services/accounts-services";
-import { transactions } from "@/services/group-services";
 import { reportDefinitions } from "@/lib/report-definitions";
 import type { ReportParams, ReportResult } from "@/types/reporting";
 
@@ -38,26 +37,6 @@ export function runReport(
         amount: x.amount,
         mode: x.mode,
       }));
-  if (def.dataset === "interCompanyTransactions")
-    rows = transactions
-      .filter(
-        (x) => !params.eliminateInterCompany || x.type !== "SALE_PURCHASE",
-      )
-      .map((x) => ({
-        icNo: x.icNo,
-        fromCompanyId: x.fromCompanyId,
-        toCompanyId: x.toCompanyId,
-        totalAmount: x.totalAmount,
-      }));
-  if (def.dataset === "products")
-    rows = [
-      { check: "Products missing HSN or cost", count: 7, severity: "review" },
-      {
-        check: "Unallocated receipts older than 30 days",
-        count: 11,
-        severity: "warning",
-      },
-    ];
   if (params.search)
     rows = rows.filter((x) =>
       JSON.stringify(x).toLowerCase().includes(params.search!.toLowerCase()),

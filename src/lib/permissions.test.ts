@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  canViewGroup,
-  getEffectiveRole,
-  hasPermission,
-} from "@/lib/permissions";
+import { getEffectiveRole, hasPermission } from "@/lib/permissions";
 import type { User } from "@/types/domain";
 
 function user(roleId: string): User {
@@ -20,7 +16,6 @@ function user(roleId: string): User {
 describe("permissions", () => {
   it("grants everything to the owner wildcard role", () => {
     expect(hasPermission(user("owner-admin"), "products:viewCost")).toBe(true);
-    expect(canViewGroup(user("owner-admin"))).toBe(true);
   });
 
   it("hides cost data from cashiers", () => {

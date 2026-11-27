@@ -41,12 +41,10 @@ const ProductImportDialog = dynamic(() =>
 function ProductBulkActions({
   rows,
   canEdit,
-  canManagePricing,
   canViewCost,
 }: {
   rows: ProductRow[];
   canEdit: boolean;
-  canManagePricing: boolean;
   canViewCost: boolean;
 }) {
   return (
@@ -56,9 +54,6 @@ function ProductBulkActions({
       </Button>
       <Button size="sm" variant="outline" disabled={!canEdit}>
         {messages.productMaster.changeStatus}
-      </Button>
-      <Button size="sm" variant="outline" disabled={!canManagePricing}>
-        {messages.productMaster.updatePrice}
       </Button>
       <Button
         size="sm"
@@ -76,7 +71,6 @@ export function ProductList() {
   const canCreate = hasPermission(user, "products:create");
   const canEdit = hasPermission(user, "products:edit");
   const canImport = hasPermission(user, "products:import");
-  const canManagePricing = hasPermission(user, "products:managePricing");
   const canViewCost = hasPermission(user, "products:viewCost");
   const searchInputRef = useRef<HTMLInputElement>(null);
   // productSearchHref asks for the search box (also when already on this page).
@@ -201,7 +195,6 @@ export function ProductList() {
             <ProductBulkActions
               rows={selectedRows}
               canEdit={canEdit}
-              canManagePricing={canManagePricing}
               canViewCost={canViewCost}
             />
           )}

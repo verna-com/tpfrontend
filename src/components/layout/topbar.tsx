@@ -3,111 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
 } from "@/components/ui/primitives";
 import { ScopePill } from "@/components/layout/scope-switchers";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { UserMenu } from "@/components/layout/user-menu";
 import { icons } from "@/lib/icons";
 import { locate, visibleSections } from "@/lib/navigation";
-import { hasPermission } from "@/lib/permissions";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
-
-function NotificationBell() {
-  const { user } = useEffectiveDemoUser();
-  if (!hasPermission(user, "notifications:viewOwn")) return null;
-  const canApprove = hasPermission(user, "approvals:view");
-  return (
-    <Popover>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={messages.notifications.buttonLabel}
-              className="relative"
-            >
-              <icons.Bell className="size-4" aria-hidden="true" />
-              <span
-                className="bg-accent ring-card absolute top-1 right-1 size-2 rounded-full ring-2"
-                aria-hidden="true"
-              />
-            </Button>
-          </PopoverTrigger>
-        </TooltipTrigger>
-        <TooltipContent>{messages.notifications.title}</TooltipContent>
-      </Tooltip>
-      <PopoverContent align="end" className="w-80">
-        <div className="flex items-start justify-between">
-          <div>
-            <h2 className="text-sm font-semibold">
-              {messages.notifications.title}
-            </h2>
-            <p className="text-muted-foreground mt-1 text-xs">
-              {messages.notifications.updates}
-            </p>
-          </div>
-          <span className="bg-accent/10 text-foreground rounded-full px-2 py-1 text-[10px] font-semibold">
-            {messages.notifications.newCount}
-          </span>
-        </div>
-        <div className="mt-4 space-y-3">
-          {canApprove ? (
-            <div className="bg-muted/70 flex gap-3 rounded-xl p-3">
-              <span className="bg-warning/10 text-warning grid size-8 shrink-0 place-items-center rounded-full">
-                <icons.Clock className="size-4" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-xs font-medium">
-                  {messages.notifications.approvals}
-                </p>
-                <p className="text-muted-foreground mt-1 text-[11px]">
-                  {messages.notifications.approvalsDescription}
-                </p>
-              </div>
-            </div>
-          ) : null}
-          <div className="bg-muted/70 flex gap-3 rounded-xl p-3">
-            <span className="bg-info/10 text-info grid size-8 shrink-0 place-items-center rounded-full">
-              <icons.CalendarClock className="size-4" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-xs font-medium">
-                {messages.notifications.followUp}
-              </p>
-              <p className="text-muted-foreground mt-1 text-[11px]">
-                {messages.notifications.followUpDescription}
-              </p>
-            </div>
-          </div>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mt-3 w-full"
-          onClick={() => toast.info(messages.notifications.demoAction)}
-        >
-          {messages.notifications.viewAll}
-        </Button>
-      </PopoverContent>
-    </Popover>
-  );
-}
 
 const tabClass = (active: boolean) =>
   `rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors 2xl:px-4 ${active ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-muted hover:text-foreground"}`;
@@ -235,31 +145,6 @@ function SectionNav() {
   );
 }
 
-function ApprovalsInboxLink() {
-  const { user } = useEffectiveDemoUser();
-  const pathname = usePathname();
-  if (!hasPermission(user, "approvals:view")) return null;
-  const active =
-    pathname === "/approvals" || pathname.startsWith("/approvals/mine");
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          asChild
-          variant={active ? "default" : "ghost"}
-          size="icon-sm"
-          className="rounded-full"
-        >
-          <Link href="/approvals" aria-label={messages.sections.approvalsInbox}>
-            <icons.Inbox className="size-4" aria-hidden="true" />
-          </Link>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{messages.sections.approvalsInbox}</TooltipContent>
-    </Tooltip>
-  );
-}
-
 /** Top pill bar: brand, sections, utilities, working scope and account. */
 export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   return (
@@ -290,8 +175,6 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       <div className="ml-auto flex shrink-0 items-center gap-2 lg:gap-3">
         <div className="bg-card flex h-14 items-center gap-1 rounded-full px-2 shadow-[var(--shadow-soft)]">
           <CommandPalette />
-          <NotificationBell />
-          <ApprovalsInboxLink />
         </div>
         <ScopePill />
         <UserMenu />

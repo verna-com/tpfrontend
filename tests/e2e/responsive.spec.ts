@@ -5,7 +5,12 @@ import { expect, test, type Page } from "@playwright/test";
  * are common 1920-wide screens at 125% and 120% browser zoom.
  */
 const widths = [390, 768, 1024, 1280, 1536, 1600, 1920];
-const routes = ["/dashboard", "/invoices", "/masters/categories", "/group"];
+const routes = [
+  "/dashboard",
+  "/invoices",
+  "/masters/categories",
+  "/receivables",
+];
 
 async function layoutProblems(page: Page) {
   return page.evaluate(() => {
@@ -47,7 +52,8 @@ test.describe("responsive layout", () => {
     await page
       .getByRole("button", { name: "Sign in to demo workspace" })
       .click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    // The first sign-in also compiles the dashboard on the dev server.
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
     for (const width of widths) {
       await page.setViewportSize({ width, height: width < 700 ? 844 : 900 });
       for (const route of routes) {

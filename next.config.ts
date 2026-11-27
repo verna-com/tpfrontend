@@ -47,13 +47,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // The default bottom-left spot covers the page rail's Sign out button.
   devIndicators: { position: "bottom-right" },
-  // Duplicate placeholder pages merged during the role-based redesign.
+  // Legacy placeholder routes pointing at their renamed counterparts.
   async redirects() {
     return [
       ["/goods-received", "/goods-receipt"],
-      ["/audit-log", "/audit"],
-      ["/inter-company", "/group/inter-company"],
-      ["/companies-branches", "/group/companies"],
       ["/payments-ledger", "/receipts"],
     ].map(([source, destination]) => ({
       source: source!,

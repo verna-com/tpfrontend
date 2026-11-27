@@ -1,11 +1,4 @@
-export type ReportCategory =
-  | "sales"
-  | "inventory"
-  | "purchase"
-  | "receivables"
-  | "crm"
-  | "group"
-  | "quality";
+export type ReportCategory = "sales" | "inventory" | "purchase" | "receivables";
 export interface ReportDefinition {
   id: string;
   name: string;
@@ -28,7 +21,6 @@ export interface ReportParams {
   companyId?: string;
   branchId?: string;
   period?: "today" | "this-month" | "this-fy" | "custom";
-  eliminateInterCompany?: boolean;
   groupBy?: string;
   search?: string;
 }

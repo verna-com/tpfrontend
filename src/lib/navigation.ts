@@ -31,7 +31,6 @@ export type SectionId =
   | "procurement"
   | "finance"
   | "reports"
-  | "group"
   | "admin";
 
 export interface NavSection {
@@ -76,13 +75,6 @@ export const sections: NavSection[] = [
     icon: "ShoppingCart",
     pages: [
       single(
-        "sales-overview",
-        p.overview,
-        "LayoutDashboard",
-        "/sales",
-        "sales:view",
-      ),
-      single(
         "customers",
         p.customers,
         "Users",
@@ -90,27 +82,7 @@ export const sections: NavSection[] = [
         "customers:view",
         [{ prefix: "/customers/", permission: "customers:view" }],
       ),
-      page("crm", p.crm, "Kanban", [
-        tab(p.leads, "/crm/leads", "crm:view"),
-        tab(p.pipeline, "/crm/pipeline", "crm:view"),
-        tab(p.followUps, "/crm/follow-ups", "crm:view"),
-      ]),
-      single(
-        "quotations",
-        p.quotations,
-        "FileText",
-        "/quotations",
-        "quotations:view",
-      ),
-      page("orders", p.orders, "ClipboardList", [
-        tab(p.salesOrders, "/sales-orders", "salesOrders:view"),
-        tab(p.challans, "/challans", "challans:view"),
-      ]),
-      page("invoices", p.invoices, "Receipt", [
-        tab(p.invoices, "/invoices", "invoices:view"),
-        tab(p.creditNotes, "/returns", "returns:view"),
-        tab(p.debitNotes, "/debit-notes", "debitNotes:view"),
-      ]),
+      single("invoices", p.invoices, "Receipt", "/invoices", "invoices:view"),
       single(
         "counter",
         p.counterBilling,
@@ -126,34 +98,16 @@ export const sections: NavSection[] = [
     icon: "Boxes",
     pages: [
       single("stock", p.stock, "LayoutDashboard", "/stock", "stock:view"),
-      page(
-        "products",
-        p.products,
-        "Package",
-        [
-          tab(p.products, "/products", "products:view"),
-          tab(p.pricing, "/products/pricing", "products:managePricing"),
-        ],
-        [
-          { prefix: "/products/new", permission: "products:create" },
-          { prefix: "/products/", permission: "products:view" },
-        ],
-      ),
-      page("movements", p.movements, "ArrowLeftRight", [
-        tab(p.stockLedger, "/stock/ledger", "stock:view"),
-        tab(p.transfers, "/transfers", "transfers:view"),
-        tab(p.adjustments, "/adjustments", "adjustments:view"),
-      ]),
-      page("batches", p.batchesSerials, "Layers3", [
-        tab(p.batches, "/stock/batches", "batches:view"),
-        tab(p.serials, "/stock/serials", "serials:view"),
+      single("products", p.products, "Package", "/products", "products:view", [
+        { prefix: "/products/new", permission: "products:create" },
+        { prefix: "/products/", permission: "products:view" },
       ]),
       single(
-        "counts",
-        p.stockCounts,
-        "ListChecks",
-        "/stock/counts",
-        "counts:view",
+        "stock-ledger",
+        p.stockLedger,
+        "ArrowLeftRight",
+        "/stock/ledger",
+        "stock:view",
       ),
       single(
         "alerts",
@@ -170,26 +124,11 @@ export const sections: NavSection[] = [
     icon: "Truck",
     pages: [
       single(
-        "purchase-overview",
-        p.overview,
-        "LayoutDashboard",
-        "/purchase",
-        "purchase:view",
-      ),
-      page("suppliers", p.suppliers, "Contact", [
-        tab(p.suppliers, "/suppliers", "suppliers:view"),
-        tab(
-          p.supplierPrices,
-          "/suppliers/price-lists",
-          "supplierPrices:manage",
-        ),
-      ]),
-      single(
-        "requisitions",
-        p.requisitions,
-        "FilePen",
-        "/requisitions",
-        "requisitions:view",
+        "suppliers",
+        p.suppliers,
+        "Contact",
+        "/suppliers",
+        "suppliers:view",
       ),
       single(
         "purchase-orders",
@@ -219,13 +158,6 @@ export const sections: NavSection[] = [
         "/purchase-returns",
         "purchaseReturns:view",
       ),
-      single(
-        "reorder",
-        p.reorder,
-        "Repeat",
-        "/purchase/reorder",
-        "reorder:view",
-      ),
     ],
   },
   {
@@ -233,24 +165,21 @@ export const sections: NavSection[] = [
     label: messages.sections.finance,
     icon: "Wallet",
     pages: [
-      page("receivables", p.receivables, "CircleDollarSign", [
-        tab(p.openItems, "/receivables", "receivables:view"),
-        tab(p.ageing, "/receivables/ageing", "receivables:view"),
-        tab(p.credit, "/receivables/credit", "creditControl:view"),
-        tab(p.collections, "/receivables/collections", "receivables:view"),
-        tab(p.statements, "/receivables/statements", "receivables:view"),
-      ]),
-      page("receipts", p.receipts, "HandCoins", [
-        tab(p.receipts, "/receipts", "receipts:view"),
-        tab(p.advances, "/receivables/advances", "receipts:view"),
-        tab(p.cheques, "/cheques", "cheques:view"),
-        tab(p.settlements, "/receivables/settlements", "receipts:view"),
-      ]),
-      page("payables", p.payables, "Banknote", [
-        tab(p.billsDue, "/payables", "payables:view"),
-        tab(p.supplierPayments, "/payments", "supplierPayments:view"),
-      ]),
-      single("books", p.books, "Landmark", "/finance/books", "books:view"),
+      single(
+        "receivables",
+        p.receivables,
+        "CircleDollarSign",
+        "/receivables",
+        "receivables:view",
+      ),
+      single("receipts", p.receipts, "HandCoins", "/receipts", "receipts:view"),
+      single(
+        "payments",
+        p.supplierPayments,
+        "Banknote",
+        "/payments",
+        "supplierPayments:view",
+      ),
     ],
   },
   {
@@ -258,95 +187,15 @@ export const sections: NavSection[] = [
     label: messages.sections.reports,
     icon: "BarChart3",
     pages: [
-      single(
-        "catalogue",
-        p.catalogue,
-        "BarChart3",
-        "/reports",
-        "reports:view",
-        [{ prefix: "/reports/", permission: "reports:view" }],
-      ),
+      single("reports", p.catalogue, "BarChart3", "/reports", "reports:view", [
+        { prefix: "/reports/", permission: "reports:view" },
+      ]),
       single(
         "stock-reports",
         p.stockReports,
         "Boxes",
         "/stock/reports",
         "stockReports:view",
-      ),
-      single("kpis", p.kpis, "Gauge", "/reports/kpis", "kpis:view"),
-      single(
-        "builder",
-        p.builder,
-        "Wand2",
-        "/reports/builder",
-        "reports:builder",
-      ),
-      page("saved", p.savedScheduled, "CalendarClock", [
-        tab(p.saved, "/reports/saved", "reports:view"),
-        tab(p.schedules, "/reports/schedules", "reports:schedule"),
-      ]),
-      single(
-        "data-quality",
-        p.dataQuality,
-        "CheckCircle2",
-        "/reports/data-quality",
-        "reports:dataQuality",
-      ),
-      single(
-        "reconciliation",
-        p.reconciliation,
-        "Scale",
-        "/reports/reconciliation",
-        "reports:reconcile",
-      ),
-    ],
-  },
-  {
-    id: "group",
-    label: messages.sections.group,
-    icon: "Building2",
-    pages: [
-      single(
-        "group-overview",
-        p.groupOverview,
-        "LayoutDashboard",
-        "/group",
-        "group:view",
-      ),
-      page("companies", p.companiesBranches, "Building2", [
-        tab(p.companies, "/group/companies", "companies:view"),
-        tab(p.branches, "/group/branches", "companies:view"),
-      ]),
-      page("inter-company", p.interCompany, "ArrowLeftRight", [
-        tab(p.matrix, "/group/inter-company", "interCompany:view"),
-        tab(
-          p.transactions,
-          "/group/inter-company/transactions",
-          "interCompany:view",
-        ),
-        tab(
-          p.relationships,
-          "/group/inter-company/relationships",
-          "interCompany:view",
-        ),
-        tab(
-          p.settlements,
-          "/group/inter-company/settlements",
-          "interCompany:view",
-        ),
-      ]),
-      page("consolidated", p.consolidated, "Layers3", [
-        tab(p.receivables, "/group/receivables", "group:viewReceivables"),
-        tab(p.payables, "/group/payables", "group:viewPayables"),
-        tab(p.stock, "/group/stock", "group:viewStock"),
-        tab(p.performance, "/group/performance", "group:viewPerformance"),
-      ]),
-      single(
-        "shared-masters",
-        p.sharedMasters,
-        "Tags",
-        "/group/shared-masters",
-        "sharedMasters:manage",
       ),
     ],
   },
@@ -365,16 +214,6 @@ export const sections: NavSection[] = [
         tab(p.divisions, "/masters/divisions", "masters:manage"),
       ]),
       single("users", p.usersRoles, "UserCog", "/users-roles", "users:view"),
-      page("approval-rules", p.approvalRules, "Workflow", [
-        tab(p.policies, "/approvals/policies", "policies:view"),
-        tab(p.delegation, "/approvals/delegation", "delegation:manageAll"),
-        tab(p.insights, "/approvals/insights", "approvals:viewAll"),
-      ]),
-      page("automation", p.automation, "Wrench", [
-        tab(p.rules, "/automation", "automation:view"),
-        tab(p.runs, "/automation/runs", "automation:viewLogs"),
-      ]),
-      single("audit", p.auditLog, "History", "/audit", "audit:view"),
       page(
         "settings",
         p.settings,
@@ -382,19 +221,7 @@ export const sections: NavSection[] = [
         [
           tab(p.general, "/settings", "settings:view"),
           tab(p.accounts, "/settings/accounts", "settings:view"),
-          tab(p.workflow, "/settings/workflow", "workflowSettings:manage"),
-          tab(
-            messages.sections.group,
-            "/settings/group",
-            "groupSettings:manage",
-          ),
           tab(p.data, "/settings/data", "settings:view"),
-          tab(
-            p.notificationHealth,
-            "/settings/notifications/health",
-            "settings:view",
-          ),
-          tab(p.system, "/settings/system/config", "settings:view"),
         ],
         [{ prefix: "/settings/", permission: "settings:view" }],
       ),
@@ -404,8 +231,6 @@ export const sections: NavSection[] = [
 
 /** Routes outside the sections. `null` means any signed-in user. */
 const globalRoutes: { prefix: string; permission: Permission | null }[] = [
-  { prefix: "/approvals", permission: "approvals:view" },
-  { prefix: "/notifications", permission: "notifications:viewOwn" },
   { prefix: "/profile", permission: null },
   { prefix: "/help", permission: null },
   { prefix: "/403", permission: null },

@@ -7,45 +7,15 @@ import { messages } from "@/lib/messages";
  * permissions decide what it can do there.
  */
 
-const inbox: Permission[] = [
-  "approvals:view",
-  "approvals:request",
-  "approvals:approve",
-  "approvals:withdrawOwn",
-  "delegation:manageOwn",
-  "notifications:viewOwn",
-  "notifications:managePreferences",
-];
-
 const salesFull: Permission[] = [
   "sales:view",
   "customers:view",
   "customers:edit",
-  "crm:view",
-  "crm:create",
-  "crm:edit",
-  "quotations:view",
-  "quotations:create",
-  "quotations:edit",
-  "quotations:send",
-  "quotations:approve",
-  "salesOrders:view",
-  "salesOrders:create",
-  "orders:create",
-  "orders:confirm",
-  "orders:cancel",
-  "challans:view",
-  "challans:create",
-  "challans:dispatch",
   "invoices:view",
   "invoices:create",
   "invoices:post",
   "invoices:cancel",
   "invoices:approve",
-  "returns:view",
-  "returns:create",
-  "returns:post",
-  "debitNotes:view",
   "pos:use",
   "discounts:apply",
   "sales:viewCost",
@@ -64,32 +34,16 @@ const inventoryOperations: Permission[] = [
   "stock:view",
   "stock:post",
   "stock:adjust",
-  "transfers:view",
-  "transfers:create",
-  "transfers:dispatch",
-  "transfers:receive",
-  "adjustments:view",
-  "adjustments:create",
-  "batches:view",
-  "serials:view",
-  "counts:view",
-  "counts:create",
-  "counts:post",
 ];
 const inventoryValue: Permission[] = [
   "products:viewCost",
   "stock:viewValue",
   "stock:reverse",
-  "transfers:approve",
-  "adjustments:approve",
-  "batches:manage",
-  "reorder:manage",
 ];
 const catalogueControls: Permission[] = [
   "products:create",
   "products:edit",
   "products:import",
-  "products:managePricing",
   "inventorySettings:manage",
 ];
 
@@ -99,9 +53,6 @@ const procurementFull: Permission[] = [
   "suppliers:edit",
   "suppliers:viewBank",
   "supplierPrices:manage",
-  "requisitions:view",
-  "requisitions:create",
-  "requisitions:approve",
   "purchaseOrders:view",
   "purchaseOrders:create",
   "po:view",
@@ -121,7 +72,6 @@ const procurementFull: Permission[] = [
   "purchaseReturns:view",
   "purchaseReturns:create",
   "purchaseReturns:post",
-  "reorder:view",
   "purchase:viewCost",
   "purchaseSettings:manage",
 ];
@@ -129,31 +79,20 @@ const procurementFull: Permission[] = [
 const financeFull: Permission[] = [
   "payments:view",
   "receivables:view",
-  "creditControl:view",
   "receipts:view",
-  "cheques:view",
   "payables:view",
   "supplierPayments:view",
   "supplierPayments:record",
-  "books:view",
 ];
 
 const reportsFull: Permission[] = [
   "reports:view",
   "stockReports:view",
-  "kpis:view",
-  "reports:builder",
-  "reports:schedule",
-  "reports:dataQuality",
-  "reports:reconcile",
   "reports:export",
-  "reports:manageShared",
   "reports:viewFinancial",
   "reports:viewCost",
   "reports:viewMargin",
   "reports:viewTax",
-  "reports:viewCrmTeam",
-  "reports:viewPerformanceLeaderboard",
   "dashboards:view",
   "dashboards:customise",
 ];
@@ -163,20 +102,6 @@ const companyAdmin: Permission[] = [
   "settings:view",
   "masters:manage",
   "taxes:manage",
-  "policies:view",
-  "policies:manage",
-  "policies:test",
-  "workflowSettings:manage",
-  "automation:view",
-  "automation:manage",
-  "automation:runTest",
-  "automation:viewLogs",
-  "audit:view",
-  "audit:export",
-  "approvals:viewAll",
-  "approvals:reassign",
-  "approvals:bulkApprove",
-  "delegation:manageAll",
 ];
 
 export const roles: Role[] = [
@@ -186,7 +111,6 @@ export const roles: Role[] = [
     name: messages.roles.companyManager,
     permissions: [
       "dashboard:view",
-      ...inbox,
       ...salesFull,
       ...salesCompanyControls,
       ...inventoryOperations,
@@ -203,22 +127,9 @@ export const roles: Role[] = [
     name: messages.roles.salesExecutive,
     permissions: [
       "dashboard:view",
-      "notifications:viewOwn",
       "sales:view",
       "customers:view",
       "customers:edit",
-      "crm:view",
-      "crm:create",
-      "crm:edit",
-      "quotations:view",
-      "quotations:create",
-      "quotations:edit",
-      "quotations:send",
-      "salesOrders:view",
-      "salesOrders:create",
-      "orders:create",
-      "orders:confirm",
-      "challans:view",
       "discounts:apply",
       "products:view",
       "stock:view",
@@ -231,7 +142,6 @@ export const roles: Role[] = [
     name: messages.roles.billingClerk,
     permissions: [
       "dashboard:view",
-      "notifications:viewOwn",
       "pos:use",
       "invoices:view",
       "invoices:create",
@@ -242,7 +152,6 @@ export const roles: Role[] = [
       "stock:view",
       "payments:view",
       "receipts:view",
-      "cheques:view",
     ],
   },
   {
@@ -251,7 +160,6 @@ export const roles: Role[] = [
     name: messages.roles.warehouseStaff,
     permissions: [
       "dashboard:view",
-      "notifications:viewOwn",
       ...inventoryOperations,
       "goodsReceived:view",
       "grn:create",
@@ -264,13 +172,9 @@ export const roles: Role[] = [
     name: messages.roles.accountant,
     permissions: [
       "dashboard:view",
-      "notifications:viewOwn",
       "invoices:view",
       "invoices:approve",
       "invoices:cancel",
-      "returns:view",
-      "returns:post",
-      "debitNotes:view",
       "sales:viewCost",
       "sales:viewMargin",
       "customers:view",
@@ -288,11 +192,7 @@ export const roles: Role[] = [
       "purchase:viewCost",
       ...financeFull,
       ...reportsFull,
-      "reports:viewGroup",
-      "group:viewReceivables",
-      "group:viewPayables",
       "taxes:manage",
-      "audit:view",
     ],
   },
 ];
@@ -312,8 +212,4 @@ export function hasPermission(
     effectiveRole.permissions.includes("*") ||
     effectiveRole.permissions.includes(permission)
   );
-}
-
-export function canViewGroup(user: User | null): boolean {
-  return hasPermission(user, "reports:viewGroup");
 }

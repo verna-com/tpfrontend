@@ -18,7 +18,7 @@ import {
 type Schema = Record<string, unknown>;
 const outputPath = "api-contract/openapi.yaml";
 const typeFiles =
-  "src/types/{accounts,audit,domain,group,inventory,money,product-master,purchasing,reporting,sales,workflow}.ts";
+  "src/types/{accounts,domain,inventory,money,product-master,purchasing,reporting,sales}.ts";
 
 const resourceList = Object.entries(resources).flatMap(([module, members]) =>
   Object.entries(members).map(

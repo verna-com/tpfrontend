@@ -1,65 +1,32 @@
 "use client";
-import Link from "next/link";
 import { useMemo } from "react";
 import { columns, moneyColumn } from "@/components/shared/columns";
 import { DataTable } from "@/components/shared/data-table";
 import { ModuleScreen, listPage } from "@/components/shared/module-screen";
 import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/primitives";
-import {
-  useBatches,
-  useSerials,
-  useStockBalances,
-  useStockCounts,
-  useStockLedger,
-  useTransfers,
-  useReorderRules,
-} from "@/hooks/use-inventory";
-import { useCan, useCanOpen, usePermission } from "@/components/shared/can";
+import { useStockBalances, useStockLedger } from "@/hooks/use-inventory";
+import { usePermission } from "@/components/shared/can";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 import { countWhere, sumBy } from "@/lib/collections";
 import { formatINR, formatQty } from "@/lib/formatters";
-import type {
-  StockBalance,
-  StockMovement,
-  StockBatch,
-  StockSerial,
-  StockTransfer,
-  StockCount,
-  ReorderRule,
-} from "@/types/inventory";
-import type { Permission } from "@/types/domain";
+import type { StockBalance, StockMovement } from "@/types/inventory";
 
 type InventoryRow = StockBalance & {
   sku: string;
   name: string;
   location: string;
 };
-type Mode =
-  | "overview"
-  | "ledger"
-  | "batches"
-  | "serials"
-  | "transfers"
-  | "adjustments"
-  | "counts"
-  | "alerts"
-  | "reports";
+type Mode = "overview" | "ledger" | "alerts" | "reports";
 const titles: Record<Mode, string> = {
   overview: "Stock overview",
   ledger: "Stock ledger",
-  batches: "Batches and shades",
-  serials: "Serials and warranty",
-  transfers: "Transfers",
-  adjustments: "Adjustments",
-  counts: "Stock counts",
-  alerts: "Reorder and alerts",
+  alerts: "Low-stock alerts",
   reports: "Stock reports",
 };
 
@@ -74,9 +41,6 @@ const balanceColumns = columns<InventoryRow>(
     header: "On hand",
     cell: ({ row }) => formatQty(row.original.onHand, "base"),
   },
-  ["reserved", "Reserved"],
-  ["available", "Available"],
-  ["inTransit", "In transit"],
   {
     id: "status",
     header: "Status",
@@ -85,34 +49,12 @@ const balanceColumns = columns<InventoryRow>(
 );
 const valueColumn = moneyColumn<InventoryRow>("valueAtCost", "Value at cost");
 
-/** Shown only to roles that can both create the document and open its page. */
-const stockActions: { href: string; label: string; permission: Permission }[] =
-  [
-    {
-      href: "/transfers",
-      label: "New transfer",
-      permission: "transfers:create",
-    },
-    {
-      href: "/adjustments",
-      label: "New adjustment",
-      permission: "adjustments:create",
-    },
-    {
-      href: "/stock/counts",
-      label: "Start count",
-      permission: "counts:create",
-    },
-  ];
-
 function Overview() {
   const balances = useStockBalances({
     pageSize: 5000,
     filters: { includeZero: true },
   });
   const canViewValue = usePermission("stock:viewValue");
-  const can = useCan();
-  const canOpen = useCanOpen();
   const rows = useMemo<InventoryRow[]>(
     () =>
       (balances.data?.rows ?? []).map((balance) => ({
@@ -137,17 +79,6 @@ function Overview() {
       title={titles.overview}
       description="Derived stock balances across your scoped locations."
       query={balances}
-      actions={stockActions
-        .filter((item) => can(item.permission) && canOpen(item.href))
-        .map((item, index) => (
-          <Button
-            key={item.href}
-            variant={index === 0 ? "default" : "secondary"}
-            asChild
-          >
-            <Link href={item.href}>{item.label}</Link>
-          </Button>
-        ))}
     >
       <StatGrid>
         <StatCard
@@ -173,7 +104,7 @@ function Overview() {
           label="Low-stock items"
           value={String(lowStock)}
           delta="Needs attention"
-          detail="Below reorder rule"
+          detail="Below purchase threshold"
           icon="AlertTriangle"
           tone="warning"
         />
@@ -220,93 +151,44 @@ const Ledger = listPage({
     ["createdAt", "Created"],
   ),
 });
-const Batches = listPage({
-  title: titles.batches,
-  description: "Batch, shade and expiry controls for traceable stock.",
-  useRows: useBatches,
-  columns: columns<StockBatch>(
-    ["batchNo", "Batch"],
-    ["variantId", "Variant"],
-    ["shadeCode", "Shade"],
-    ["lotNo", "Lot"],
-    ["receivedDate", "Received"],
-    ["expiryDate", "Expiry"],
-    ["status", "Status"],
-  ),
-});
-const Serials = listPage({
-  title: titles.serials,
-  description: "Serial lookup and warranty tracking.",
-  useRows: useSerials,
-  columns: columns<StockSerial>(
-    ["serialNo", "Serial"],
-    ["variantId", "Variant"],
-    ["locationId", "Location"],
-    ["status", "Status"],
-    ["warrantyEnd", "Warranty ends"],
-  ),
-});
-const Transfers = listPage({
-  title: titles.transfers,
-  description:
-    "Branch and inter-company transfer lifecycle. Approval is a Phase 8 stub.",
-  action: { label: "New transfer", permission: "transfers:create" },
-  useRows: useTransfers,
-  columns: columns<StockTransfer>(
-    ["transferNo", "Transfer"],
-    ["fromLocationId", "From"],
-    ["toLocationId", "To"],
-    ["isInterCompany", "Inter-company"],
-    ["status", "Status"],
-  ),
-});
-function Adjustments() {
-  const query = useStockBalances({ pageSize: 1 });
+
+function Alerts() {
+  const balances = useStockBalances({ pageSize: 5000 });
+  const rows = useMemo<InventoryRow[]>(
+    () =>
+      (balances.data?.rows ?? [])
+        .filter((balance) => balance.onHand < 30)
+        .map((balance) => ({
+          ...balance,
+          sku: balance.sku ?? balance.variantId,
+          name: balance.productName ?? "Unknown variant",
+          location: balance.locationId,
+        })),
+    [balances.data?.rows],
+  );
   return (
     <ModuleScreen
-      title={titles.adjustments}
-      description="Post gains, losses, damage and breakage through the stock ledger."
-      query={query}
+      title={titles.alerts}
+      description="Items at or below their purchase threshold need a purchase order."
+      query={balances}
     >
       <Card>
-        <CardContent className="p-6">
-          <p className="text-muted-foreground">
-            Create an adjustment to post a ledger movement. Approval required is
-            shown as a Phase 8 stub when the configured threshold is exceeded.
-          </p>
-          <Button className="mt-4">Create adjustment</Button>
+        <CardHeader>
+          <CardTitle>Low and out-of-stock items</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DataTable
+            columns={balanceColumns}
+            data={rows}
+            getRowId={(row) => `${row.variantId}-${row.locationId}`}
+            initialPageSize={100}
+          />
         </CardContent>
       </Card>
     </ModuleScreen>
   );
 }
-const Counts = listPage({
-  title: titles.counts,
-  description: "Cycle counts with blind/open modes and variance review.",
-  action: { label: "Start stock count", permission: "counts:create" },
-  useRows: useStockCounts,
-  columns: columns<StockCount>(
-    ["countNo", "Count"],
-    ["locationId", "Location"],
-    ["scope", "Scope"],
-    ["mode", "Mode"],
-    ["status", "Status"],
-  ),
-});
-const Alerts = listPage({
-  title: titles.alerts,
-  description:
-    "Reorder rules and inventory alerts. Purchase orders arrive in Phase 5.",
-  useRows: useReorderRules,
-  columns: columns<ReorderRule>(
-    ["variantId", "Variant"],
-    ["locationId", "Location"],
-    ["minQty", "Min qty"],
-    ["reorderLevel", "Reorder level"],
-    ["maxQty", "Max qty"],
-    ["leadTimeDays", "Lead time"],
-  ),
-});
+
 function Reports() {
   const query = useStockBalances({ pageSize: 5000 });
   const canViewValue = usePermission("stock:viewValue");
@@ -345,16 +227,12 @@ function Reports() {
     </ModuleScreen>
   );
 }
+
 export function InventoryPage({ mode = "overview" }: { mode?: Mode }) {
   const { user } = useEffectiveDemoUser();
   if (!user) return null;
   if (mode === "overview") return <Overview />;
   if (mode === "ledger") return <Ledger />;
-  if (mode === "batches") return <Batches />;
-  if (mode === "serials") return <Serials />;
-  if (mode === "transfers") return <Transfers />;
-  if (mode === "adjustments") return <Adjustments />;
-  if (mode === "counts") return <Counts />;
   if (mode === "alerts") return <Alerts />;
   return <Reports />;
 }

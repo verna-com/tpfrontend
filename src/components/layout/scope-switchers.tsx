@@ -134,9 +134,9 @@ export function ScopePill() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`${messages.sections.scope}: ${companyLabel}, ${detail}`}
           className="bg-card hover:bg-muted/60 hidden h-14 max-w-56 items-center gap-3 rounded-full py-2 pr-4 pl-2 text-left shadow-[var(--shadow-soft)] transition lg:flex 2xl:max-w-72"
         >
+          <span className="sr-only">{messages.sections.scope}: </span>
           <span className="bg-accent/10 text-accent grid size-10 shrink-0 place-items-center rounded-full">
             <icons.Building2 className="size-4" aria-hidden="true" />
           </span>

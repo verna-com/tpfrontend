@@ -3,25 +3,25 @@ import { canOpenRoute, visibleSections } from "@/lib/navigation";
 import { roles } from "@/lib/permissions";
 import type { User } from "@/types/domain";
 
-/** Mirrors docs/REDESIGN-PLAN.md §5; the unit test checks all nine roles. */
+/** Mirrors docs/REDESIGN-PLAN.md §5; the unit test checks all six roles. */
 const cases = [
   {
-    role: "Warehouse Staff",
+    role: "Storekeeper",
     sections: ["Home", "Inventory", "Procurement", "Reports"],
     allowed: "/goods-receipt",
-    forbidden: "/payables",
-  },
-  {
-    role: "Sales Executive",
-    sections: ["Home", "Sales", "Inventory", "Finance", "Reports"],
-    allowed: "/crm/pipeline",
-    forbidden: "/cheques",
-  },
-  {
-    role: "Viewer",
-    sections: ["Home", "Inventory", "Reports"],
-    allowed: "/products",
     forbidden: "/invoices",
+  },
+  {
+    role: "Salesperson",
+    sections: ["Home", "Sales", "Inventory", "Finance", "Reports"],
+    allowed: "/customers",
+    forbidden: "/billing/counter",
+  },
+  {
+    role: "Cashier",
+    sections: ["Home", "Sales", "Inventory", "Finance"],
+    allowed: "/billing/counter",
+    forbidden: "/purchase-orders",
   },
 ];
 
@@ -29,7 +29,8 @@ async function signInAs(page: Page, role: string) {
   await page.goto("/login");
   await page.getByRole("radio", { name: role }).click();
   await page.getByRole("button", { name: "Sign in to demo workspace" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  // The first sign-in also compiles the dashboard on the dev server.
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 }
 
 test.describe("role-based workspace", () => {

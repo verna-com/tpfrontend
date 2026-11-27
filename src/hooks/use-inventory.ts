@@ -19,18 +19,6 @@ export const useStockLedger = (options: InventoryOptions = {}) =>
   useListQuery("inventory", "ledger", inventory.movements, options);
 export const useLocations = (options: InventoryOptions = {}) =>
   useListQuery("inventory", "locations", inventory.locations, options);
-export const useBatches = (options: InventoryOptions = {}) =>
-  useListQuery("inventory", "batches", inventory.batches, options);
-export const useSerials = (options: InventoryOptions = {}) =>
-  useListQuery("inventory", "serials", inventory.serials, options);
-export const useTransfers = (options: InventoryOptions = {}) =>
-  useListQuery("inventory", "transfers", inventory.transfers, options);
-export const useAdjustments = (options: InventoryOptions = {}) =>
-  useListQuery("inventory", "adjustments", inventory.adjustments, options);
-export const useStockCounts = (options: InventoryOptions = {}) =>
-  useListQuery("inventory", "counts", inventory.counts, options);
-export const useReorderRules = (options: InventoryOptions = {}) =>
-  useListQuery("inventory", "reorder", inventory.reorderRules, options);
 export function useCostingSettings() {
   const { scope, key } = useQueryScope();
   return useQuery({

@@ -3,7 +3,6 @@
 // Organization structure and demo identity still come from seed data in every
 // data mode; moving them behind a /v1/me bootstrap is tracked in docs/TODO.md.
 import { branches, companies, divisions, group } from "@/mocks/seed";
-import { canViewGroup } from "@/lib/permissions";
 import { useAppStore } from "@/store/use-app-store";
 import {
   accessibleBranchesFor,
@@ -20,7 +19,8 @@ export function useCompany() {
   const storedCompanyId = useAppStore((state) => state.companyId);
   const setCompanyId = useAppStore((state) => state.setCompanyId);
   const { user } = useEffectiveDemoUser();
-  const groupAllowed = canViewGroup(user);
+  // The group scope was cut with the Group module; scope is always a company.
+  const groupAllowed = false;
   const accessibleCompanies = accessibleCompaniesFor(user);
   const companyId =
     groupAllowed && storedCompanyId === null

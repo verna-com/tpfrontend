@@ -78,7 +78,8 @@ describe("list and get return the same data over HTTP", () => {
   });
 
   it("covers every resource in the table", () => {
-    expect(resourceCases.length).toBeGreaterThan(50);
+    // Exact count: growing the table must update the contract expectations.
+    expect(resourceCases.length).toBe(31);
   });
 });
 
@@ -102,7 +103,7 @@ describe("query encoding", () => {
 });
 
 describe("actions return the same data over HTTP", () => {
-  it("settings, group, dashboard, reports and audit reads", async () => {
+  it("settings, dashboard and reports reads", async () => {
     const pairs: Array<[unknown, unknown]> = [
       [
         httpServices.inventory.settings.get(retail),
@@ -120,15 +121,6 @@ describe("actions return the same data over HTTP", () => {
         httpServices.accounts.settings.get(retail),
         mockServices.accounts.settings.get(retail),
       ],
-      [httpServices.group.group.get(), mockServices.group.group.get()],
-      [
-        httpServices.group.settings.get(groupView),
-        mockServices.group.settings.get(groupView),
-      ],
-      [
-        httpServices.workflow.settings.get(groupView),
-        mockServices.workflow.settings.get(groupView),
-      ],
       [
         httpServices.dashboard.snapshot(retail),
         mockServices.dashboard.snapshot(retail),
@@ -137,18 +129,13 @@ describe("actions return the same data over HTTP", () => {
         httpServices.reporting.run("sales-register", {}),
         mockServices.reporting.run("sales-register", {}),
       ],
-      [
-        httpServices.audit.list({ search: "invoice" }),
-        mockServices.audit.list({ search: "invoice" }),
-      ],
-      [httpServices.audit.verify(), mockServices.audit.verify()],
     ];
     for (const [http, mock] of pairs)
       expect(await http).toEqual(json(await mock));
   });
 
   it("has a mock handler and spec entry for every action", () => {
-    expect(Object.keys(actions).length).toBe(15);
+    expect(Object.keys(actions).length).toBe(9);
   });
 });
 
@@ -201,22 +188,5 @@ describe("writes", () => {
     expect(httpError).toBeInstanceOf(ApiError);
     expect((httpError as ApiError).message).toBe(mockError);
     expect((httpError as ApiError).problem.status).toBe(404);
-  });
-
-  it("records audit entries over HTTP", async () => {
-    const entry = await httpServices.audit.record({
-      entityType: "setting",
-      entityId: "contract",
-      action: "setting-change",
-      actorId: "u1",
-      actorRole: "owner",
-      changedFields: ["value"],
-      source: "ui",
-      correlationId: "contract",
-      at: "2026-10-28T10:00:00+05:30",
-      result: "success",
-    });
-    expect(entry.id).toMatch(/^audit-/);
-    expect(await httpServices.audit.verify()).toEqual({ valid: true });
   });
 });

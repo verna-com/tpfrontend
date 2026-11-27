@@ -17,8 +17,6 @@ export const useSupplierItems = (options: ListOptions = {}) =>
     purchasing.supplierItems,
     options,
   );
-export const useRequisitions = (options: ListOptions = {}) =>
-  useListQuery("purchasing", "requisitions", purchasing.requisitions, options);
 export const usePurchaseOrders = (options: ListOptions = {}) =>
   useListQuery(
     "purchasing",

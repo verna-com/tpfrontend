@@ -5,23 +5,20 @@
  *
  * Ports never take permission lists. The server, or the mock server via
  * `demo-session.ts`, derives permitted companies and branches from the session.
+ *
+ * Scope: the 7 TP One modules (PDF 2 §1) — Dashboard, Master Data, Inventory,
+ * Purchase, Billing/POS, Payment, Reports. Group, workflow, audit and the
+ * inventory/sales/accounts extras were removed in the TP One scope cut.
  */
 import type {
   AccountsSettings,
   BankAccount,
-  Cheque,
   Customer,
   LedgerEntry,
   OpenItem,
   Payment,
   Receipt,
-  Reminder,
 } from "@/types/accounts";
-import type {
-  AuditEntry,
-  AuditEntryInput,
-  AuditVerification,
-} from "@/types/audit";
 import type {
   DashboardSnapshot,
   Division,
@@ -29,29 +26,11 @@ import type {
   DemoProduct,
 } from "@/types/domain";
 import type {
-  BranchProfile,
-  CompanyProfile,
-  ConsolidationSettings,
-  DivisionAssignment,
-  Group,
-  InterCompanyRelationship,
-  InterCompanySettlement,
-  InterCompanyTransaction,
-  PartyCompanyProfile,
-  SharedMasterPolicy,
-} from "@/types/group";
-import type {
   CostingSettings,
   Location,
-  ReorderRule,
-  StockAdjustment,
   StockBalance,
-  StockBatch,
-  StockCount,
   StockMovement,
   StockPostingRequest,
-  StockSerial,
-  StockTransfer,
 } from "@/types/inventory";
 import type {
   ActivityLog,
@@ -73,7 +52,6 @@ import type {
 import type {
   GoodsReceipt,
   PurchaseOrder,
-  PurchaseRequisition,
   PurchaseReturn,
   PurchaseSettings,
   Supplier,
@@ -82,26 +60,7 @@ import type {
   SupplierPaymentLite,
 } from "@/types/purchasing";
 import type { ReportParams, ReportResult } from "@/types/reporting";
-import type {
-  CustomerLite,
-  DebitNote,
-  DeliveryChallan,
-  SalesInvoice,
-  SalesOrder,
-  SalesQuotation,
-  SalesReturn,
-  SalesSettings,
-} from "@/types/sales";
-import type {
-  ApprovalAction,
-  ApprovalPolicy,
-  ApprovalRequest,
-  AutomationRule,
-  Delegation,
-  Notification,
-  RuleRun,
-  WorkflowSettings,
-} from "@/types/workflow";
+import type { CustomerLite, SalesInvoice, SalesSettings } from "@/types/sales";
 
 /** Organization scope selected in the switchers. Sent as X-Scope-* headers. */
 export interface Scope {
@@ -198,30 +157,18 @@ export interface InventoryPort {
     post(request: StockPostingRequest, scope: Scope): Promise<StockMovement>;
   };
   locations: ListPort<Location, InventoryQuery>;
-  batches: ListPort<StockBatch, InventoryQuery>;
-  serials: ListPort<StockSerial, InventoryQuery>;
-  transfers: ListPort<StockTransfer, InventoryQuery>;
-  adjustments: ListPort<StockAdjustment, InventoryQuery>;
-  counts: ListPort<StockCount, InventoryQuery>;
-  reorderRules: ListPort<ReorderRule, InventoryQuery>;
   settings: SettingsPort<CostingSettings>;
 }
 
 export interface SalesPort {
   customers: ReadPort<CustomerLite>;
-  quotations: ReadPort<SalesQuotation>;
-  orders: ReadPort<SalesOrder>;
-  challans: ReadPort<DeliveryChallan>;
   invoices: ReadPort<SalesInvoice>;
-  creditNotes: ReadPort<SalesReturn>;
-  debitNotes: ReadPort<DebitNote>;
   settings: SettingsPort<SalesSettings>;
 }
 
 export interface PurchasingPort {
   suppliers: ReadPort<Supplier>;
   supplierItems: ReadPort<SupplierItem>;
-  requisitions: ReadPort<PurchaseRequisition>;
   purchaseOrders: ReadPort<PurchaseOrder>;
   goodsReceipts: ReadPort<GoodsReceipt>;
   supplierBills: ReadPort<SupplierBill>;
@@ -236,46 +183,12 @@ export interface AccountsPort {
   ledger: ListPort<LedgerEntry>;
   receipts: ListPort<Receipt>;
   payments: ListPort<Payment>;
-  cheques: ListPort<Cheque>;
-  reminders: ListPort<Reminder>;
   bankAccounts: ListPort<BankAccount>;
   settings: SettingsPort<AccountsSettings>;
 }
 
-export interface GroupPort {
-  group: { get(): Promise<Group> };
-  companies: ReadPort<CompanyProfile>;
-  branches: ListPort<BranchProfile>;
-  assignments: ListPort<DivisionAssignment>;
-  sharedMasterPolicies: ListPort<SharedMasterPolicy>;
-  partyProfiles: ListPort<PartyCompanyProfile>;
-  relationships: ListPort<InterCompanyRelationship>;
-  transactions: ListPort<InterCompanyTransaction>;
-  settlements: ListPort<InterCompanySettlement>;
-  settings: SettingsPort<ConsolidationSettings>;
-}
-
-export interface WorkflowPort {
-  requests: ReadPort<ApprovalRequest>;
-  policies: ListPort<ApprovalPolicy>;
-  actions: ListPort<ApprovalAction>;
-  delegations: ListPort<Delegation>;
-  rules: ListPort<AutomationRule>;
-  runs: ListPort<RuleRun>;
-  notifications: ListPort<Notification>;
-  settings: SettingsPort<WorkflowSettings>;
-}
-
 export interface ReportingPort {
   run(id: string, params: ReportParams): Promise<ReportResult>;
-}
-
-export interface AuditPort {
-  list(query: {
-    search?: string;
-  }): Promise<{ rows: AuditEntry[]; total: number }>;
-  verify(): Promise<AuditVerification>;
-  record(input: AuditEntryInput): Promise<AuditEntry>;
 }
 
 export interface DashboardPort {
@@ -290,9 +203,6 @@ export interface Services {
   sales: SalesPort;
   purchasing: PurchasingPort;
   accounts: AccountsPort;
-  group: GroupPort;
-  workflow: WorkflowPort;
   reporting: ReportingPort;
-  audit: AuditPort;
   dashboard: DashboardPort;
 }

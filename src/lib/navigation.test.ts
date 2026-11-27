@@ -27,7 +27,6 @@ const expectedSections: Record<string, SectionId[]> = {
     "procurement",
     "finance",
     "reports",
-    "group",
     "admin",
   ],
   "company-manager": [
@@ -49,7 +48,6 @@ const expectedSections: Record<string, SectionId[]> = {
     "procurement",
     "finance",
     "reports",
-    "group",
     "admin",
   ],
 };
@@ -84,18 +82,13 @@ describe("route guard", () => {
   it.each([
     ["billing-clerk", "/receivables"],
     ["warehouse-staff", "/invoices"],
-    ["warehouse-staff", "/payables"],
     ["warehouse-staff", "/suppliers"],
     ["warehouse-staff", "/reports"],
     ["sales-executive", "/masters/categories"],
     ["sales-executive", "/users-roles"],
     ["sales-executive", "/supplier-bills"],
-    ["sales-executive", "/cheques"],
     ["sales-executive", "/billing/counter"],
-    ["billing-clerk", "/quotations"],
     ["warehouse-staff", "/billing/counter"],
-    ["company-manager", "/group"],
-    ["accountant", "/group/stock"],
   ])("%s cannot open %s", (roleId, path) => {
     expect(canOpenRoute(userFor(roleId), path)).toBe(false);
   });
@@ -103,12 +96,12 @@ describe("route guard", () => {
   it.each([
     ["warehouse-staff", "/goods-receipt"],
     ["warehouse-staff", "/stock/reports"],
-    ["sales-executive", "/crm/pipeline"],
+    ["sales-executive", "/customers"],
     ["billing-clerk", "/billing/counter"],
-    ["accountant", "/group/receivables"],
+    ["accountant", "/supplier-bills"],
     ["billing-clerk", "/products/prod-1"],
     ["accountant", "/profile"],
-    ["owner-admin", "/settings/system/logs"],
+    ["owner-admin", "/settings/accounts"],
   ])("%s can open %s", (roleId, path) => {
     expect(canOpenRoute(userFor(roleId), path)).toBe(true);
   });
@@ -119,9 +112,6 @@ describe("route guard", () => {
   });
 
   it("uses the most specific rule", () => {
-    expect(routeFor("/products/pricing")?.permission).toBe(
-      "products:managePricing",
-    );
     expect(routeFor("/products/new")?.permission).toBe("products:create");
     expect(routeFor("/products/prod-1/edit")?.permission).toBe("products:view");
     expect(routeFor("/stock/ledger")?.permission).toBe("stock:view");

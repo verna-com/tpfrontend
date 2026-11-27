@@ -353,6 +353,7 @@ export function TabbedPanel({
   tabs: { id: string; label: string; href?: string; content: ReactNode }[];
   className?: string;
 }) {
+  const canOpen = useCanOpen();
   const [active, setActive] = useState(tabs[0]?.id ?? "");
   const current = tabs.find((tab) => tab.id === active) ?? tabs[0];
   return (
@@ -377,7 +378,7 @@ export function TabbedPanel({
             </button>
           ))}
         </div>
-        {current?.href ? (
+        {current?.href && canOpen(current.href) ? (
           <Link
             href={current.href}
             className="bg-muted hover:bg-muted/70 shrink-0 rounded-full px-3 py-1.5 text-xs font-medium"

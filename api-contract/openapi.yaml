@@ -51,32 +51,6 @@ paths:
           $ref: "#/components/responses/Problem"
         "422": &a12
           $ref: "#/components/responses/Problem"
-  /v1/accounts/cheques:
-    get:
-      operationId: accounts.cheques.list
-      tags:
-        - Accounts
-      summary: List cheques
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ChequePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/accounts/customers:
     get:
       operationId: accounts.customers.list
@@ -232,32 +206,6 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
-  /v1/accounts/reminders:
-    get:
-      operationId: accounts.reminders.list
-      tags:
-        - Accounts
-      summary: List reminders
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ReminderPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/accounts/settings:
     get:
       operationId: accounts.settings.get
@@ -276,88 +224,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccountsSettings"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/audit-entries:
-    get:
-      operationId: audit.list
-      tags:
-        - Audit
-      summary: Search the audit trail
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - $ref: "#/components/parameters/Search"
-      responses:
-        "200":
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - rows
-                  - total
-                properties:
-                  rows:
-                    type: array
-                    items:
-                      $ref: "#/components/schemas/AuditEntry"
-                  total:
-                    type: integer
-                    minimum: 0
-        "403": *a10
-        "404": *a11
-        "422": *a12
-    post:
-      operationId: audit.record
-      tags:
-        - Audit
-      summary: Record an audit entry
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - &a15
-          $ref: "#/components/parameters/IdempotencyKey"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AuditEntryInput"
-      responses:
-        "201":
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuditEntry"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/audit-entries/verification:
-    get:
-      operationId: audit.verify
-      tags:
-        - Audit
-      summary: Verify the audit hash chain
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AuditVerification"
         "403": *a10
         "404": *a11
         "422": *a12
@@ -422,7 +288,8 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - &a16
+          $ref: "#/components/parameters/IdempotencyKey"
       requestBody:
         required: true
         content:
@@ -445,7 +312,7 @@ paths:
       tags: *a14
       summary: Get one item from attributes
       parameters:
-        - &a16
+        - &a15
           name: id
           in: path
           required: true
@@ -470,12 +337,12 @@ paths:
       tags: *a14
       summary: Update one item in attributes
       parameters:
-        - *a16
+        - *a15
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -497,12 +364,12 @@ paths:
       tags: *a14
       summary: Delete one item from attributes
       parameters:
-        - *a16
+        - *a15
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -544,7 +411,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -597,7 +464,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -624,7 +491,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -666,7 +533,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -719,7 +586,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -746,7 +613,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -794,7 +661,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -846,7 +713,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -899,7 +766,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -926,7 +793,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -944,7 +811,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -972,7 +839,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1024,7 +891,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1077,7 +944,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1104,7 +971,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -1146,7 +1013,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1206,7 +1073,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1234,7 +1101,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -1276,7 +1143,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1329,7 +1196,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1356,7 +1223,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -1398,7 +1265,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1451,7 +1318,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1478,7 +1345,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -1520,7 +1387,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1573,7 +1440,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1600,7 +1467,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -1642,7 +1509,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1695,7 +1562,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -1722,7 +1589,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       responses:
         "204":
           description: Deleted
@@ -1776,308 +1643,6 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
-  /v1/group:
-    get:
-      operationId: group.group.get
-      tags:
-        - Group
-      summary: The business group and its profile
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Group"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/branches:
-    get:
-      operationId: group.branches.list
-      tags:
-        - Group
-      summary: List branches
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BranchProfilePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/companies:
-    get:
-      operationId: group.companies.list
-      tags: &a37
-        - Group
-      summary: List companies
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CompanyProfilePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/companies/{id}:
-    get:
-      operationId: group.companies.get
-      tags: *a37
-      summary: Get one item from companies
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CompanyProfile"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/division-assignments:
-    get:
-      operationId: group.assignments.list
-      tags:
-        - Group
-      summary: List assignments
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DivisionAssignmentPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/inter-company-transactions:
-    get:
-      operationId: group.transactions.list
-      tags:
-        - Group
-      summary: List transactions
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/InterCompanyTransactionPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/party-profiles:
-    get:
-      operationId: group.partyProfiles.list
-      tags:
-        - Group
-      summary: List partyProfiles
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PartyCompanyProfilePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/relationships:
-    get:
-      operationId: group.relationships.list
-      tags:
-        - Group
-      summary: List relationships
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/InterCompanyRelationshipPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/settings:
-    get:
-      operationId: group.settings.get
-      tags:
-        - Group
-      summary: Consolidation settings
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ConsolidationSettings"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/settlements:
-    get:
-      operationId: group.settlements.list
-      tags:
-        - Group
-      summary: List settlements
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/InterCompanySettlementPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/group/shared-master-policies:
-    get:
-      operationId: group.sharedMasterPolicies.list
-      tags:
-        - Group
-      summary: List sharedMasterPolicies
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SharedMasterPolicyPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/inventory/adjustments:
-    get:
-      operationId: inventory.adjustments.list
-      tags:
-        - Inventory
-      summary: List adjustments
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-        - $ref: "#/components/parameters/LocationId"
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StockAdjustmentPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/inventory/balances:
     get:
       operationId: inventory.balances.list
@@ -2102,60 +1667,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StockBalancePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/inventory/batches:
-    get:
-      operationId: inventory.batches.list
-      tags:
-        - Inventory
-      summary: List batches
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-        - $ref: "#/components/parameters/LocationId"
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StockBatchPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/inventory/counts:
-    get:
-      operationId: inventory.counts.list
-      tags:
-        - Inventory
-      summary: List counts
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-        - $ref: "#/components/parameters/LocationId"
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StockCountPage"
         "403": *a10
         "404": *a11
         "422": *a12
@@ -2223,7 +1734,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -2237,60 +1748,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StockMovement"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/inventory/reorder-rules:
-    get:
-      operationId: inventory.reorderRules.list
-      tags:
-        - Inventory
-      summary: List reorderRules
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-        - $ref: "#/components/parameters/LocationId"
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ReorderRulePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/inventory/serials:
-    get:
-      operationId: inventory.serials.list
-      tags:
-        - Inventory
-      summary: List serials
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-        - $ref: "#/components/parameters/LocationId"
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StockSerialPage"
         "403": *a10
         "404": *a11
         "422": *a12
@@ -2315,37 +1772,10 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
-  /v1/inventory/transfers:
-    get:
-      operationId: inventory.transfers.list
-      tags:
-        - Inventory
-      summary: List transfers
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-        - $ref: "#/components/parameters/LocationId"
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StockTransferPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/purchasing/goods-receipts:
     get:
       operationId: purchasing.goodsReceipts.list
-      tags: &a38
+      tags: &a37
         - Purchasing
       summary: List goodsReceipts
       parameters:
@@ -2371,7 +1801,7 @@ paths:
   /v1/purchasing/goods-receipts/{id}:
     get:
       operationId: purchasing.goodsReceipts.get
-      tags: *a38
+      tags: *a37
       summary: Get one item from goodsReceipts
       parameters:
         - name: id
@@ -2396,7 +1826,7 @@ paths:
   /v1/purchasing/payments:
     get:
       operationId: purchasing.payments.list
-      tags: &a39
+      tags: &a38
         - Purchasing
       summary: List payments
       parameters:
@@ -2422,7 +1852,7 @@ paths:
   /v1/purchasing/payments/{id}:
     get:
       operationId: purchasing.payments.get
-      tags: *a39
+      tags: *a38
       summary: Get one item from payments
       parameters:
         - name: id
@@ -2447,7 +1877,7 @@ paths:
   /v1/purchasing/purchase-orders:
     get:
       operationId: purchasing.purchaseOrders.list
-      tags: &a40
+      tags: &a39
         - Purchasing
       summary: List purchaseOrders
       parameters:
@@ -2473,7 +1903,7 @@ paths:
   /v1/purchasing/purchase-orders/{id}:
     get:
       operationId: purchasing.purchaseOrders.get
-      tags: *a40
+      tags: *a39
       summary: Get one item from purchaseOrders
       parameters:
         - name: id
@@ -2495,61 +1925,10 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
-  /v1/purchasing/requisitions:
-    get:
-      operationId: purchasing.requisitions.list
-      tags: &a41
-        - Purchasing
-      summary: List requisitions
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PurchaseRequisitionPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/purchasing/requisitions/{id}:
-    get:
-      operationId: purchasing.requisitions.get
-      tags: *a41
-      summary: Get one item from requisitions
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PurchaseRequisition"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/purchasing/returns:
     get:
       operationId: purchasing.returns.list
-      tags: &a42
+      tags: &a40
         - Purchasing
       summary: List returns
       parameters:
@@ -2575,7 +1954,7 @@ paths:
   /v1/purchasing/returns/{id}:
     get:
       operationId: purchasing.returns.get
-      tags: *a42
+      tags: *a40
       summary: Get one item from returns
       parameters:
         - name: id
@@ -2621,7 +2000,7 @@ paths:
   /v1/purchasing/supplier-bills:
     get:
       operationId: purchasing.supplierBills.list
-      tags: &a43
+      tags: &a41
         - Purchasing
       summary: List supplierBills
       parameters:
@@ -2647,7 +2026,7 @@ paths:
   /v1/purchasing/supplier-bills/{id}:
     get:
       operationId: purchasing.supplierBills.get
-      tags: *a43
+      tags: *a41
       summary: Get one item from supplierBills
       parameters:
         - name: id
@@ -2672,7 +2051,7 @@ paths:
   /v1/purchasing/supplier-items:
     get:
       operationId: purchasing.supplierItems.list
-      tags: &a44
+      tags: &a42
         - Purchasing
       summary: List supplierItems
       parameters:
@@ -2698,7 +2077,7 @@ paths:
   /v1/purchasing/supplier-items/{id}:
     get:
       operationId: purchasing.supplierItems.get
-      tags: *a44
+      tags: *a42
       summary: Get one item from supplierItems
       parameters:
         - name: id
@@ -2723,7 +2102,7 @@ paths:
   /v1/purchasing/suppliers:
     get:
       operationId: purchasing.suppliers.list
-      tags: &a45
+      tags: &a43
         - Purchasing
       summary: List suppliers
       parameters:
@@ -2749,7 +2128,7 @@ paths:
   /v1/purchasing/suppliers/{id}:
     get:
       operationId: purchasing.suppliers.get
-      tags: *a45
+      tags: *a43
       summary: Get one item from suppliers
       parameters:
         - name: id
@@ -2787,7 +2166,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a15
+        - *a16
       requestBody:
         required: true
         content:
@@ -2804,112 +2183,10 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
-  /v1/sales/challans:
-    get:
-      operationId: sales.challans.list
-      tags: &a46
-        - Sales
-      summary: List challans
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DeliveryChallanPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/sales/challans/{id}:
-    get:
-      operationId: sales.challans.get
-      tags: *a46
-      summary: Get one item from challans
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DeliveryChallan"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/sales/credit-notes:
-    get:
-      operationId: sales.creditNotes.list
-      tags: &a47
-        - Sales
-      summary: List creditNotes
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SalesReturnPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/sales/credit-notes/{id}:
-    get:
-      operationId: sales.creditNotes.get
-      tags: *a47
-      summary: Get one item from creditNotes
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SalesReturn"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/sales/customers:
     get:
       operationId: sales.customers.list
-      tags: &a48
+      tags: &a44
         - Sales
       summary: List customers
       parameters:
@@ -2935,7 +2212,7 @@ paths:
   /v1/sales/customers/{id}:
     get:
       operationId: sales.customers.get
-      tags: *a48
+      tags: *a44
       summary: Get one item from customers
       parameters:
         - name: id
@@ -2957,61 +2234,10 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
-  /v1/sales/debit-notes:
-    get:
-      operationId: sales.debitNotes.list
-      tags: &a49
-        - Sales
-      summary: List debitNotes
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DebitNotePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/sales/debit-notes/{id}:
-    get:
-      operationId: sales.debitNotes.get
-      tags: *a49
-      summary: Get one item from debitNotes
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DebitNote"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/sales/invoices:
     get:
       operationId: sales.invoices.list
-      tags: &a50
+      tags: &a45
         - Sales
       summary: List invoices
       parameters:
@@ -3037,7 +2263,7 @@ paths:
   /v1/sales/invoices/{id}:
     get:
       operationId: sales.invoices.get
-      tags: *a50
+      tags: *a45
       summary: Get one item from invoices
       parameters:
         - name: id
@@ -3059,108 +2285,6 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
-  /v1/sales/orders:
-    get:
-      operationId: sales.orders.list
-      tags: &a51
-        - Sales
-      summary: List orders
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SalesOrderPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/sales/orders/{id}:
-    get:
-      operationId: sales.orders.get
-      tags: *a51
-      summary: Get one item from orders
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SalesOrder"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/sales/quotations:
-    get:
-      operationId: sales.quotations.list
-      tags: &a52
-        - Sales
-      summary: List quotations
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SalesQuotationPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/sales/quotations/{id}:
-    get:
-      operationId: sales.quotations.get
-      tags: *a52
-      summary: Get one item from quotations
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/SalesQuotation"
-        "403": *a10
-        "404": *a11
-        "422": *a12
   /v1/sales/settings:
     get:
       operationId: sales.settings.get
@@ -3179,234 +2303,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SalesSettings"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/approval-actions:
-    get:
-      operationId: workflow.actions.list
-      tags:
-        - Workflow
-      summary: List actions
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApprovalActionPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/approval-policies:
-    get:
-      operationId: workflow.policies.list
-      tags:
-        - Workflow
-      summary: List policies
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApprovalPolicyPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/approval-requests:
-    get:
-      operationId: workflow.requests.list
-      tags: &a53
-        - Workflow
-      summary: List requests
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApprovalRequestPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/approval-requests/{id}:
-    get:
-      operationId: workflow.requests.get
-      tags: *a53
-      summary: Get one item from requests
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: The item
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApprovalRequest"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/automation-rules:
-    get:
-      operationId: workflow.rules.list
-      tags:
-        - Workflow
-      summary: List rules
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AutomationRulePage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/delegations:
-    get:
-      operationId: workflow.delegations.list
-      tags:
-        - Workflow
-      summary: List delegations
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DelegationPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/notifications:
-    get:
-      operationId: workflow.notifications.list
-      tags:
-        - Workflow
-      summary: List notifications
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/NotificationPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/rule-runs:
-    get:
-      operationId: workflow.runs.list
-      tags:
-        - Workflow
-      summary: List runs
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-        - *a5
-        - *a6
-        - *a7
-        - *a8
-        - *a9
-      responses:
-        "200":
-          description: One page of results
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RuleRunPage"
-        "403": *a10
-        "404": *a11
-        "422": *a12
-  /v1/workflow/settings:
-    get:
-      operationId: workflow.settings.get
-      tags:
-        - Workflow
-      summary: Approval and automation settings
-      parameters:
-        - *a1
-        - *a2
-        - *a3
-        - *a4
-      responses:
-        "200":
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/WorkflowSettings"
         "403": *a10
         "404": *a11
         "422": *a12
@@ -3576,23 +2472,6 @@ components:
         total:
           type: integer
           minimum: 0
-    AdjustmentReason:
-      type: string
-      enum:
-        - damage
-        - breakage
-        - theft
-        - expiry
-        - count-correction
-        - found
-        - other
-    AdjustmentStatus:
-      type: string
-      enum:
-        - draft
-        - pending-approval
-        - posted
-        - rejected
     Allocation:
       type: object
       properties:
@@ -3604,321 +2483,26 @@ components:
         - openItemId
         - amount
       additionalProperties: false
-    ApprovalAction:
-      type: object
-      properties:
-        id:
-          type: string
-        requestId:
-          type: string
-        stepOrder:
-          type: number
-        actorId:
-          type: string
-        action:
-          type: string
-          enum:
-            - submitted
-            - approved
-            - rejected
-            - commented
-            - requested-changes
-            - escalated
-            - reassigned
-            - delegated
-            - withdrawn
-            - expired
-            - invalidated
-            - reminded
-        comment:
-          type: string
-        at:
-          type: string
-        onBehalfOfId:
-          type: string
-      required:
-        - id
-        - requestId
-        - stepOrder
-        - actorId
-        - action
-        - at
-      additionalProperties: false
-    ApprovalActionPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/ApprovalAction"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    ApprovalPolicy:
-      type: object
-      properties:
-        id:
-          type: string
-        companyId:
-          type: string
-        name:
-          type: string
-        documentType:
-          $ref: "#/components/schemas/WorkflowDocumentType"
-        action:
-          $ref: "#/components/schemas/WorkflowAction"
-        conditions:
-          type: array
-          items:
-            $ref: "#/components/schemas/RuleCondition"
-        steps:
-          type: array
-          items:
-            $ref: "#/components/schemas/ApprovalStep"
-        isActive:
-          type: boolean
-        priority:
-          type: number
-        version:
-          type: number
-        effectiveFrom:
-          type: string
-        createdBy:
-          type: string
-        notes:
-          type: string
-        dummy:
-          type: boolean
-      required:
-        - id
-        - companyId
-        - name
-        - documentType
-        - action
-        - conditions
-        - steps
-        - isActive
-        - priority
-        - version
-        - effectiveFrom
-        - createdBy
-      additionalProperties: false
-    ApprovalPolicyPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/ApprovalPolicy"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    ApprovalRequest:
-      type: object
-      properties:
-        id:
-          type: string
-        requestNo:
-          type: string
-        documentType:
-          $ref: "#/components/schemas/WorkflowDocumentType"
-        action:
-          $ref: "#/components/schemas/WorkflowAction"
-        documentId:
-          type: string
-        documentNo:
-          type: string
-        companyId:
-          type: string
-        branchId:
-          type: string
-        requestedBy:
-          type: string
-        requestedAt:
-          type: string
-        title:
-          type: string
-        amount:
-          $ref: "#/components/schemas/Paise"
-        summary:
-          type: string
-        snapshot:
-          type: string
-        snapshotHash:
-          type: string
-        policyId:
-          type: string
-        policyVersion:
-          type: number
-        status:
-          type: string
-          enum:
-            - pending
-            - approved
-            - rejected
-            - withdrawn
-            - expired
-            - auto-approved
-            - invalidated
-            - escalated
-        currentStepOrder:
-          type: number
-        priority:
-          type: string
-          enum:
-            - normal
-            - urgent
-        reason:
-          type: string
-        expiresAt:
-          type: string
-        decidedAt:
-          type: string
-        decidedBy:
-          type: string
-        outcomeNote:
-          type: string
-        appliedAt:
-          type: string
-        dummy:
-          type: boolean
-      required:
-        - id
-        - requestNo
-        - documentType
-        - action
-        - documentId
-        - documentNo
-        - companyId
-        - branchId
-        - requestedBy
-        - requestedAt
-        - title
-        - amount
-        - summary
-        - snapshot
-        - snapshotHash
-        - policyId
-        - policyVersion
-        - status
-        - currentStepOrder
-        - priority
-        - reason
-        - expiresAt
-      additionalProperties: false
-    ApprovalRequestPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/ApprovalRequest"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    ApprovalStep:
-      type: object
-      properties:
-        order:
-          type: number
-        name:
-          type: string
-        approverType:
-          type: string
-          enum:
-            - role
-            - specific-user
-            - company-manager
-            - owner
-            - accountant
-        approverRefs:
-          type: array
-          items:
-            type: string
-        mode:
-          type: string
-          enum:
-            - any-one
-            - all
-            - n-of-m
-        n:
-          type: number
-        amountLimit:
-          $ref: "#/components/schemas/Paise"
-        slaHours:
-          type: number
-        requireComment:
-          type: string
-          enum:
-            - none
-            - on approve
-            - on reject
-            - both
-        allowDelegation:
-          type: boolean
-      required:
-        - order
-        - name
-        - approverType
-        - approverRefs
-        - mode
-        - slaHours
-        - requireComment
-        - allowDelegation
-      additionalProperties: false
     AttributeDefinition:
       type: object
-      properties: &a60
+      properties: &a52
         id:
           type: string
-        name: &a54
+        name: &a46
           type: string
-        type: &a55
+        type: &a47
           $ref: "#/components/schemas/AttributeType"
-        options: &a56
+        options: &a48
           type: array
           items:
             type: string
-        unit: &a57
+        unit: &a49
           type: string
-        divisionIds: &a58
+        divisionIds: &a50
           type: array
           items:
             type: string
-        isVariantAxis: &a59
+        isVariantAxis: &a51
           type: boolean
       required:
         - id
@@ -3930,12 +2514,12 @@ components:
     AttributeDefinitionCreate:
       type: object
       properties:
-        name: *a54
-        type: *a55
-        options: *a56
-        unit: *a57
-        divisionIds: *a58
-        isVariantAxis: *a59
+        name: *a46
+        type: *a47
+        options: *a48
+        unit: *a49
+        divisionIds: *a50
+        isVariantAxis: *a51
       required:
         - name
         - type
@@ -3965,7 +2549,7 @@ components:
           minimum: 0
     AttributeDefinitionPatch:
       type: object
-      properties: *a60
+      properties: *a52
       additionalProperties: false
       description: Partial AttributeDefinition; omitted fields are unchanged.
     AttributeType:
@@ -3976,277 +2560,6 @@ components:
         - select
         - multiselect
         - colour
-    AuditAction:
-      type: string
-      enum:
-        - create
-        - update
-        - delete-attempt
-        - status-change
-        - post
-        - cancel
-        - reverse
-        - approve
-        - reject
-        - login
-        - logout
-        - failed-login
-        - permission-denied
-        - export
-        - print
-        - view-sensitive
-        - setting-change
-        - import
-        - merge
-        - switch-scope
-    AuditEntry:
-      type: object
-      properties:
-        id:
-          type: string
-        entityType:
-          type: string
-        entityId:
-          type: string
-        entityNo:
-          type: string
-        action:
-          $ref: "#/components/schemas/AuditAction"
-        companyId:
-          type: string
-        branchId:
-          type: string
-        actorId:
-          type: string
-        actorRole:
-          type: string
-        before:
-          type: object
-          additionalProperties: {}
-        after:
-          type: object
-          additionalProperties: {}
-        changedFields:
-          type: array
-          items:
-            type: string
-        reason:
-          type: string
-        source:
-          type: string
-          enum:
-            - ui
-            - automation
-            - system
-            - import
-        correlationId:
-          type: string
-        at:
-          type: string
-        previousHash:
-          type: string
-        hash:
-          type: string
-        result:
-          type: string
-          enum:
-            - success
-            - blocked
-            - failed
-        note:
-          type: string
-        archived:
-          type: boolean
-        dummy:
-          type: boolean
-      required:
-        - id
-        - entityType
-        - entityId
-        - action
-        - actorId
-        - actorRole
-        - changedFields
-        - source
-        - correlationId
-        - at
-        - previousHash
-        - hash
-        - result
-      additionalProperties: false
-    AuditEntryInput:
-      type: object
-      properties:
-        entityType:
-          type: string
-        entityId:
-          type: string
-        entityNo:
-          type: string
-        action:
-          $ref: "#/components/schemas/AuditAction"
-        companyId:
-          type: string
-        branchId:
-          type: string
-        actorId:
-          type: string
-        actorRole:
-          type: string
-        before:
-          type: object
-          additionalProperties: {}
-        after:
-          type: object
-          additionalProperties: {}
-        changedFields:
-          type: array
-          items:
-            type: string
-        reason:
-          type: string
-        source:
-          type: string
-          enum:
-            - ui
-            - automation
-            - system
-            - import
-        correlationId:
-          type: string
-        at:
-          type: string
-        result:
-          type: string
-          enum:
-            - success
-            - blocked
-            - failed
-        note:
-          type: string
-        archived:
-          type: boolean
-        dummy:
-          type: boolean
-      required:
-        - entityType
-        - entityId
-        - action
-        - actorId
-        - actorRole
-        - changedFields
-        - source
-        - correlationId
-        - at
-        - result
-      additionalProperties: false
-      description: Fields a client supplies; the server assigns the ID and hash chain.
-    AuditVerification:
-      type: object
-      properties:
-        valid:
-          type: boolean
-        brokenEntryId:
-          type: string
-      required:
-        - valid
-      additionalProperties: false
-    AutomationEvent:
-      type: string
-      enum:
-        - lead.created
-        - quotation.sent
-        - invoice.overdue-by-N-days
-        - promise-to-pay.broken
-        - stock.below-reorder
-        - cheque.pdc-due-in-N-days
-        - approval.pending-over-sla
-        - quotation.expiring
-    AutomationRule:
-      type: object
-      properties:
-        id:
-          type: string
-        companyId:
-          type: string
-        name:
-          type: string
-        description:
-          type: string
-        isActive:
-          type: boolean
-        trigger:
-          $ref: "#/components/schemas/AutomationEvent"
-        conditions:
-          type: array
-          items:
-            $ref: "#/components/schemas/RuleCondition"
-        actions:
-          type: array
-          items:
-            type: object
-            properties:
-              type:
-                type: string
-                enum:
-                  - create-task
-                  - assign-owner
-                  - send-notification
-                  - add-tag
-                  - set-priority
-                  - request-approval
-                  - flag-record
-                  - escalate
-              parameter:
-                type: string
-            required:
-              - type
-            additionalProperties: false
-        runLimit:
-          type: number
-        cooldownPerRecordHours:
-          type: number
-        dryRun:
-          type: boolean
-        version:
-          type: number
-        dummy:
-          type: boolean
-      required:
-        - id
-        - companyId
-        - name
-        - description
-        - isActive
-        - trigger
-        - conditions
-        - actions
-        - runLimit
-        - cooldownPerRecordHours
-        - dryRun
-        - version
-      additionalProperties: false
-    AutomationRulePage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/AutomationRule"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     BankAccount:
       type: object
       properties:
@@ -4297,64 +2610,6 @@ components:
         total:
           type: integer
           minimum: 0
-    BatchStatus:
-      type: string
-      enum:
-        - active
-        - quarantined
-        - exhausted
-    BranchProfile:
-      type: object
-      properties:
-        id:
-          type: string
-        companyId:
-          type: string
-        name:
-          type: string
-        address:
-          type: string
-        operatingCompanyIds:
-          type: array
-          items:
-            type: string
-        isSharedPremises:
-          type: boolean
-        managerUserId:
-          type: string
-        openingHours:
-          type: string
-      required:
-        - id
-        - companyId
-        - name
-        - address
-        - operatingCompanyIds
-        - isSharedPremises
-        - managerUserId
-        - openingHours
-      additionalProperties: false
-    BranchProfilePage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/BranchProfile"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     BranchStockSettings:
       type: object
       properties:
@@ -4368,22 +2623,22 @@ components:
       additionalProperties: false
     Brand:
       type: object
-      properties: &a67
+      properties: &a59
         id:
           type: string
-        name: &a61
+        name: &a53
           type: string
-        logo: &a62
+        logo: &a54
           type: string
-        divisionIds: &a63
+        divisionIds: &a55
           type: array
           items:
             type: string
-        isAuthorizedDealer: &a64
+        isAuthorizedDealer: &a56
           type: boolean
-        defaultWarrantyMonths: &a65
+        defaultWarrantyMonths: &a57
           type: number
-        status: &a66
+        status: &a58
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -4396,12 +2651,12 @@ components:
     BrandCreate:
       type: object
       properties:
-        name: *a61
-        logo: *a62
-        divisionIds: *a63
-        isAuthorizedDealer: *a64
-        defaultWarrantyMonths: *a65
-        status: *a66
+        name: *a53
+        logo: *a54
+        divisionIds: *a55
+        isAuthorizedDealer: *a56
+        defaultWarrantyMonths: *a57
+        status: *a58
       required:
         - name
         - divisionIds
@@ -4432,7 +2687,7 @@ components:
           minimum: 0
     BrandPatch:
       type: object
-      properties: *a67
+      properties: *a59
       additionalProperties: false
       description: Partial Brand; omitted fields are unchanged.
     BulkPriceAdjustmentPreview:
@@ -4512,22 +2767,22 @@ components:
         - inactive
     Category:
       type: object
-      properties: &a74
+      properties: &a66
         id:
           type: string
-        name: &a68
+        name: &a60
           type: string
-        slug: &a69
+        slug: &a61
           type: string
-        parentId: &a70
+        parentId: &a62
           type:
             - string
             - "null"
-        divisionId: &a71
+        divisionId: &a63
           type: string
-        sortOrder: &a72
+        sortOrder: &a64
           type: number
-        status: &a73
+        status: &a65
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -4541,12 +2796,12 @@ components:
     CategoryCreate:
       type: object
       properties:
-        name: *a68
-        slug: *a69
-        parentId: *a70
-        divisionId: *a71
-        sortOrder: *a72
-        status: *a73
+        name: *a60
+        slug: *a61
+        parentId: *a62
+        divisionId: *a63
+        sortOrder: *a64
+        status: *a65
       required:
         - name
         - slug
@@ -4578,205 +2833,9 @@ components:
           minimum: 0
     CategoryPatch:
       type: object
-      properties: *a74
+      properties: *a66
       additionalProperties: false
       description: Partial Category; omitted fields are unchanged.
-    Cheque:
-      type: object
-      properties:
-        id:
-          type: string
-        chequeNo:
-          type: string
-        partyType:
-          $ref: "#/components/schemas/PartyType"
-        partyId:
-          type: string
-        amount:
-          $ref: "#/components/schemas/Paise"
-        issueDate:
-          type: string
-        expectedDate:
-          type: string
-        bankName:
-          type: string
-        status:
-          type: string
-          enum:
-            - received
-            - issued
-            - deposited
-            - cleared
-            - bounced
-            - cancelled
-        receiptId:
-          type: string
-        bounceCharge:
-          $ref: "#/components/schemas/Paise"
-        companyId:
-          type: string
-        branchId:
-          type: string
-        pdc:
-          type: boolean
-      required:
-        - id
-        - chequeNo
-        - partyType
-        - partyId
-        - amount
-        - issueDate
-        - expectedDate
-        - bankName
-        - status
-        - companyId
-        - branchId
-        - pdc
-      additionalProperties: false
-    ChequePage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/Cheque"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    CompanyProfile:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        legalName:
-          type: string
-        companyType:
-          $ref: "#/components/schemas/CompanyType"
-        parentCompanyId:
-          type: string
-        gstRegistrations:
-          type: array
-          items:
-            type: object
-            properties:
-              gstin:
-                type: string
-              stateCode:
-                type: string
-              isPrimary:
-                type: boolean
-              effectiveFrom:
-                type: string
-            required:
-              - gstin
-              - stateCode
-              - isPrimary
-              - effectiveFrom
-            additionalProperties: false
-        panNumber:
-          type: string
-        bankAccountIds:
-          type: array
-          items:
-            type: string
-        defaultPriceListId:
-          type: string
-        interCompanyEnabled:
-          type: boolean
-        status:
-          type: string
-          enum:
-            - active
-            - inactive
-      required:
-        - id
-        - name
-        - legalName
-        - companyType
-        - gstRegistrations
-        - panNumber
-        - bankAccountIds
-        - defaultPriceListId
-        - interCompanyEnabled
-        - status
-      additionalProperties: false
-    CompanyProfilePage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/CompanyProfile"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    CompanyType:
-      type: string
-      enum:
-        - trading
-        - showroom
-        - service
-        - holding
-    ConditionOperator:
-      type: string
-      enum:
-        - ">"
-        - ">="
-        - <
-        - <=
-        - =
-        - "!="
-        - in
-        - not-in
-        - between
-        - contains
-    ConsolidationSettings:
-      type: object
-      properties:
-        eliminateInterCompany:
-          type: boolean
-        consolidationBasis:
-          type: string
-          enum:
-            - documents
-            - ledger
-        showCompanyBreakdown:
-          type: boolean
-        fiscalYearAlignment:
-          type: string
-          enum:
-            - company
-            - group
-      required:
-        - eliminateInterCompany
-        - consolidationBasis
-        - showCompanyBreakdown
-        - fiscalYearAlignment
-      additionalProperties: false
     CostingSettings:
       type: object
       properties:
@@ -4800,13 +2859,6 @@ components:
         - adjustmentApprovalThreshold
         - nearExpiryDays
       additionalProperties: false
-    CountStatus:
-      type: string
-      enum:
-        - draft
-        - counting
-        - review
-        - posted
     Customer:
       type: object
       properties:
@@ -5116,162 +3168,6 @@ components:
         - chart
         - activity
       additionalProperties: false
-    DebitNote:
-      type: object
-      properties:
-        id:
-          type: string
-        debitNoteNo:
-          type: string
-        invoiceId:
-          type: string
-        reason:
-          type: string
-        status:
-          type: string
-          enum:
-            - draft
-            - posted
-      required:
-        - id
-        - debitNoteNo
-        - reason
-        - status
-      additionalProperties: false
-    DebitNotePage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/DebitNote"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    Delegation:
-      type: object
-      properties:
-        id:
-          type: string
-        fromUserId:
-          type: string
-        toUserId:
-          type: string
-        fromDate:
-          type: string
-        toDate:
-          type: string
-        scope:
-          anyOf:
-            - type: string
-              const: all
-            - type: array
-              items:
-                $ref: "#/components/schemas/WorkflowDocumentType"
-        status:
-          type: string
-          enum:
-            - active
-            - scheduled
-            - expired
-            - revoked
-        reason:
-          type: string
-      required:
-        - id
-        - fromUserId
-        - toUserId
-        - fromDate
-        - toDate
-        - scope
-        - status
-        - reason
-      additionalProperties: false
-    DelegationPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/Delegation"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    DeliveryChallan:
-      type: object
-      properties:
-        id:
-          type: string
-        challanNo:
-          type: string
-        orderId:
-          type: string
-        lines:
-          type: array
-          items:
-            $ref: "#/components/schemas/SalesLine"
-        vehicleNo:
-          type: string
-        driverName:
-          type: string
-        status:
-          type: string
-          enum:
-            - draft
-            - dispatched
-            - delivered
-        podNotes:
-          type: string
-      required:
-        - id
-        - challanNo
-        - orderId
-        - lines
-        - status
-      additionalProperties: false
-    DeliveryChallanPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/DeliveryChallan"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     DemoProduct:
       type: object
       properties:
@@ -5341,7 +3237,7 @@ components:
           minimum: 0
     Division:
       type: object
-      properties: &a75
+      properties: &a67
         id:
           type: string
         name:
@@ -5368,49 +3264,6 @@ components:
         - sharedAcrossGroup
         - branchIds
       additionalProperties: false
-    DivisionAssignment:
-      type: object
-      properties:
-        id:
-          type: string
-        divisionId:
-          type: string
-        companyId:
-          type: string
-        branchId:
-          type: string
-        effectiveFrom:
-          type: string
-        effectiveTo:
-          type: string
-      required:
-        - id
-        - divisionId
-        - companyId
-        - branchId
-        - effectiveFrom
-      additionalProperties: false
-    DivisionAssignmentPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/DivisionAssignment"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     DivisionPage:
       type: object
       required:
@@ -5434,7 +3287,7 @@ components:
           minimum: 0
     DivisionPatch:
       type: object
-      properties: *a75
+      properties: *a67
       additionalProperties: false
       description: Partial Division; omitted fields are unchanged.
     DocumentStatus:
@@ -5623,48 +3476,14 @@ components:
         total:
           type: integer
           minimum: 0
-    Group:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        baseCurrency:
-          type: string
-          const: INR
-        defaultFinancialYearStart:
-          type: string
-        settings:
-          type: object
-          properties:
-            eliminateInterCompany:
-              type: boolean
-            creditExposurePolicy:
-              type: string
-              enum:
-                - per-company
-                - group
-                - both
-          required:
-            - eliminateInterCompany
-            - creditExposurePolicy
-          additionalProperties: false
-      required:
-        - id
-        - name
-        - baseCurrency
-        - defaultFinancialYearStart
-        - settings
-      additionalProperties: false
     HSNCode:
       type: object
-      properties: &a79
-        code: &a76
+      properties: &a71
+        code: &a68
           type: string
-        description: &a77
+        description: &a69
           type: string
-        defaultTaxId: &a78
+        defaultTaxId: &a70
           type: string
       required:
         - code
@@ -5674,9 +3493,9 @@ components:
     HSNCodeCreate:
       type: object
       properties:
-        code: *a76
-        description: *a77
-        defaultTaxId: *a78
+        code: *a68
+        description: *a69
+        defaultTaxId: *a70
       required:
         - description
         - defaultTaxId
@@ -5704,264 +3523,9 @@ components:
           minimum: 0
     HSNCodePatch:
       type: object
-      properties: *a79
+      properties: *a71
       additionalProperties: false
       description: Partial HSNCode; omitted fields are unchanged.
-    InterCompanyRelationship:
-      type: object
-      properties:
-        id:
-          type: string
-        fromCompanyId:
-          type: string
-        toCompanyId:
-          type: string
-        allowedFlows:
-          type: array
-          items:
-            type: string
-        pricingRule:
-          type: object
-          properties:
-            basis:
-              type: string
-              enum:
-                - at-cost
-                - cost-plus-percent
-                - price-list
-                - manual
-            markupPercent:
-              type: number
-            priceListId:
-              type: string
-          required:
-            - basis
-          additionalProperties: false
-        taxTreatment:
-          type: object
-          properties:
-            mode:
-              type: string
-              enum:
-                - taxable-supply
-                - non-supply
-                - as-configured
-            notes:
-              type: string
-          required:
-            - mode
-            - notes
-          additionalProperties: false
-        settlementTerms:
-          type: object
-          properties:
-            days:
-              type: number
-            mode:
-              type: string
-              enum:
-                - cash
-                - adjustment
-          required:
-            - days
-            - mode
-          additionalProperties: false
-        autoMirrorDocuments:
-          type: boolean
-        isActive:
-          type: boolean
-      required:
-        - id
-        - fromCompanyId
-        - toCompanyId
-        - allowedFlows
-        - pricingRule
-        - taxTreatment
-        - settlementTerms
-        - autoMirrorDocuments
-        - isActive
-      additionalProperties: false
-    InterCompanyRelationshipPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/InterCompanyRelationship"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    InterCompanySettlement:
-      type: object
-      properties:
-        id:
-          type: string
-        settlementNo:
-          type: string
-        fromCompanyId:
-          type: string
-        toCompanyId:
-          type: string
-        date:
-          type: string
-        mode:
-          type: string
-          enum:
-            - bank
-            - cash
-            - adjustment
-        amount:
-          $ref: "#/components/schemas/Paise"
-        allocations:
-          type: array
-          items:
-            type: object
-            properties:
-              icTransactionId:
-                type: string
-              amount:
-                type: number
-            required:
-              - icTransactionId
-              - amount
-            additionalProperties: false
-        status:
-          type: string
-          enum:
-            - draft
-            - posted
-            - cancelled
-      required:
-        - id
-        - settlementNo
-        - fromCompanyId
-        - toCompanyId
-        - date
-        - mode
-        - amount
-        - allocations
-        - status
-      additionalProperties: false
-    InterCompanySettlementPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/InterCompanySettlement"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    InterCompanyStatus:
-      type: string
-      enum:
-        - draft
-        - pending-approval
-        - dispatched
-        - received
-        - invoiced
-        - settled
-        - disputed
-        - cancelled
-        - reversed
-    InterCompanyTransaction:
-      type: object
-      properties:
-        id:
-          type: string
-        icNo:
-          type: string
-        type:
-          type: string
-          enum:
-            - STOCK_TRANSFER
-            - SALE_PURCHASE
-            - SERVICE_CHARGE
-            - COST_SHARE
-        fromCompanyId:
-          type: string
-        toCompanyId:
-          type: string
-        originDocumentRef:
-          type: string
-        mirrorDocumentRef:
-          type: string
-        amountExcludingTax:
-          $ref: "#/components/schemas/Paise"
-        taxAmount:
-          $ref: "#/components/schemas/Paise"
-        totalAmount:
-          $ref: "#/components/schemas/Paise"
-        pricingBasis:
-          type: string
-        status:
-          $ref: "#/components/schemas/InterCompanyStatus"
-        settledAmount:
-          $ref: "#/components/schemas/Paise"
-        disputeNote:
-          type: string
-        createdAt:
-          type: string
-        dummy:
-          type: boolean
-      required:
-        - id
-        - icNo
-        - type
-        - fromCompanyId
-        - toCompanyId
-        - originDocumentRef
-        - amountExcludingTax
-        - taxAmount
-        - totalAmount
-        - pricingBasis
-        - status
-        - settledAmount
-        - createdAt
-      additionalProperties: false
-    InterCompanyTransactionPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/InterCompanyTransaction"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     InventoryStatus:
       type: string
       enum:
@@ -6119,73 +3683,6 @@ components:
         - BREAKAGE
         - COUNT_CORRECTION
         - REVERSAL
-    Notification:
-      type: object
-      properties:
-        id:
-          type: string
-        userId:
-          type: string
-        type:
-          type: string
-          enum:
-            - approval-request
-            - approval-decision
-            - approval-reminder
-            - approval-escalation
-            - task
-            - alert
-            - mention
-            - system
-        title:
-          type: string
-        body:
-          type: string
-        linkedType:
-          type: string
-        linkedId:
-          type: string
-        priority:
-          type: string
-          enum:
-            - normal
-            - urgent
-        createdAt:
-          type: string
-        readAt:
-          type: string
-        archivedAt:
-          type: string
-      required:
-        - id
-        - userId
-        - type
-        - title
-        - body
-        - priority
-        - createdAt
-      additionalProperties: false
-    NotificationPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/Notification"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     OpenItem:
       type: object
       properties:
@@ -6262,70 +3759,6 @@ components:
     Paise:
       type: integer
       description: A money amount in integer paise (₹1 = 100 paise). Every stored and transmitted amount uses paise so sums and tax splits never drift.
-    PartyCompanyProfile:
-      type: object
-      properties:
-        id:
-          type: string
-        partyId:
-          type: string
-        partyType:
-          type: string
-          enum:
-            - customer
-            - supplier
-        companyId:
-          type: string
-        creditLimit:
-          $ref: "#/components/schemas/Paise"
-        creditDays:
-          type: number
-        priceListId:
-          type: string
-        paymentTerms:
-          type: string
-        status:
-          type: string
-          enum:
-            - active
-            - inactive
-        creditHold:
-          type: boolean
-        balance:
-          $ref: "#/components/schemas/Paise"
-      required:
-        - id
-        - partyId
-        - partyType
-        - companyId
-        - creditLimit
-        - creditDays
-        - paymentTerms
-        - status
-        - creditHold
-        - balance
-      additionalProperties: false
-    PartyCompanyProfilePage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/PartyCompanyProfile"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     PartyType:
       type: string
       enum:
@@ -6447,24 +3880,24 @@ components:
         - fixed
     PriceEntry:
       type: object
-      properties: &a88
-        variantId: &a80
+      properties: &a80
+        variantId: &a72
           type: string
-        priceListId: &a81
+        priceListId: &a73
           type: string
-        unit: &a82
+        unit: &a74
           type: string
-        price: &a83
+        price: &a75
           $ref: "#/components/schemas/Paise"
-        effectiveFrom: &a84
+        effectiveFrom: &a76
           type: string
-        effectiveTo: &a85
+        effectiveTo: &a77
           type:
             - string
             - "null"
-        changedBy: &a86
+        changedBy: &a78
           type: string
-        reason: &a87
+        reason: &a79
           type: string
       required:
         - variantId
@@ -6479,14 +3912,14 @@ components:
     PriceEntryCreate:
       type: object
       properties:
-        variantId: *a80
-        priceListId: *a81
-        unit: *a82
-        price: *a83
-        effectiveFrom: *a84
-        effectiveTo: *a85
-        changedBy: *a86
-        reason: *a87
+        variantId: *a72
+        priceListId: *a73
+        unit: *a74
+        price: *a75
+        effectiveFrom: *a76
+        effectiveTo: *a77
+        changedBy: *a78
+        reason: *a79
       required:
         - variantId
         - priceListId
@@ -6520,21 +3953,21 @@ components:
           minimum: 0
     PriceEntryPatch:
       type: object
-      properties: *a88
+      properties: *a80
       additionalProperties: false
       description: Partial PriceEntry; omitted fields are unchanged.
     PriceList:
       type: object
-      properties: &a93
+      properties: &a85
         id:
           type: string
-        name: &a89
+        name: &a81
           type: string
-        isDefault: &a90
+        isDefault: &a82
           type: boolean
-        status: &a91
+        status: &a83
           $ref: "#/components/schemas/CatalogStatus"
-        taxInclusive: &a92
+        taxInclusive: &a84
           type: boolean
       required:
         - id
@@ -6546,10 +3979,10 @@ components:
     PriceListCreate:
       type: object
       properties:
-        name: *a89
-        isDefault: *a90
-        status: *a91
-        taxInclusive: *a92
+        name: *a81
+        isDefault: *a82
+        status: *a83
+        taxInclusive: *a84
       required:
         - name
         - isDefault
@@ -6579,7 +4012,7 @@ components:
           minimum: 0
     PriceListPatch:
       type: object
-      properties: *a93
+      properties: *a85
       additionalProperties: false
       description: Partial PriceList; omitted fields are unchanged.
     PriceRoundingOptions:
@@ -6594,68 +4027,68 @@ components:
       additionalProperties: false
     Product:
       type: object
-      properties: &a118
+      properties: &a110
         id:
           type: string
-        name: &a94
+        name: &a86
           type: string
-        description: &a95
+        description: &a87
           type: string
-        divisionId: &a96
+        divisionId: &a88
           type: string
-        categoryId: &a97
+        categoryId: &a89
           type: string
-        brandId: &a98
+        brandId: &a90
           type: string
-        productType: &a99
+        productType: &a91
           $ref: "#/components/schemas/ProductType"
-        catalogScope: &a100
+        catalogScope: &a92
           $ref: "#/components/schemas/CatalogScope"
-        ownerCompanyId: &a101
+        ownerCompanyId: &a93
           type:
             - string
             - "null"
-        availableBranchIds: &a102
+        availableBranchIds: &a94
           type: array
           items:
             type: string
-        status: &a103
+        status: &a95
           $ref: "#/components/schemas/ProductStatus"
-        images: &a104
+        images: &a96
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        documents: &a105
+        documents: &a97
           type: array
           items:
             $ref: "#/components/schemas/ProductDocumentAsset"
-        tags: &a106
+        tags: &a98
           type: array
           items:
             type: string
-        hsnCode: &a107
+        hsnCode: &a99
           type: string
-        taxId: &a108
+        taxId: &a100
           type: string
-        trackBatch: &a109
+        trackBatch: &a101
           type: boolean
-        trackSerial: &a110
+        trackSerial: &a102
           type: boolean
-        warrantyMonths: &a111
+        warrantyMonths: &a103
           type: number
-        createdAt: &a112
+        createdAt: &a104
           type: string
-        updatedAt: &a113
+        updatedAt: &a105
           type: string
-        unitConversions: &a114
+        unitConversions: &a106
           type: array
           items:
             $ref: "#/components/schemas/UnitConversion"
-        saleUnit: &a115
+        saleUnit: &a107
           type: string
-        purchaseUnit: &a116
+        purchaseUnit: &a108
           type: string
-        stockUnit: &a117
+        stockUnit: &a109
           type: string
       required:
         - id
@@ -6687,30 +4120,30 @@ components:
     ProductCreate:
       type: object
       properties:
-        name: *a94
-        description: *a95
-        divisionId: *a96
-        categoryId: *a97
-        brandId: *a98
-        productType: *a99
-        catalogScope: *a100
-        ownerCompanyId: *a101
-        availableBranchIds: *a102
-        status: *a103
-        images: *a104
-        documents: *a105
-        tags: *a106
-        hsnCode: *a107
-        taxId: *a108
-        trackBatch: *a109
-        trackSerial: *a110
-        warrantyMonths: *a111
-        createdAt: *a112
-        updatedAt: *a113
-        unitConversions: *a114
-        saleUnit: *a115
-        purchaseUnit: *a116
-        stockUnit: *a117
+        name: *a86
+        description: *a87
+        divisionId: *a88
+        categoryId: *a89
+        brandId: *a90
+        productType: *a91
+        catalogScope: *a92
+        ownerCompanyId: *a93
+        availableBranchIds: *a94
+        status: *a95
+        images: *a96
+        documents: *a97
+        tags: *a98
+        hsnCode: *a99
+        taxId: *a100
+        trackBatch: *a101
+        trackSerial: *a102
+        warrantyMonths: *a103
+        createdAt: *a104
+        updatedAt: *a105
+        unitConversions: *a106
+        saleUnit: *a107
+        purchaseUnit: *a108
+        stockUnit: *a109
       required:
         - name
         - description
@@ -6793,7 +4226,7 @@ components:
           minimum: 0
     ProductPatch:
       type: object
-      properties: *a118
+      properties: *a110
       additionalProperties: false
       description: Partial Product; omitted fields are unchanged.
     ProductStatus:
@@ -6935,70 +4368,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PurchaseOrder"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    PurchaseRequisition:
-      type: object
-      properties:
-        id:
-          type: string
-        prNo:
-          type: string
-        companyId:
-          type: string
-        branchId:
-          type: string
-        requestedBy:
-          type: string
-        lines:
-          type: array
-          items:
-            $ref: "#/components/schemas/PurchaseLine"
-        status:
-          type: string
-          enum:
-            - draft
-            - submitted
-            - approved
-            - converted
-            - rejected
-        source:
-          type: string
-          enum:
-            - manual
-            - reorder-alert
-            - sales-backorder
-        notes:
-          type: string
-      required:
-        - id
-        - prNo
-        - companyId
-        - branchId
-        - requestedBy
-        - lines
-        - status
-        - source
-      additionalProperties: false
-    PurchaseRequisitionPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/PurchaseRequisition"
         page:
           type: integer
           minimum: 1
@@ -7180,108 +4549,6 @@ components:
         total:
           type: integer
           minimum: 0
-    Reminder:
-      type: object
-      properties:
-        id:
-          type: string
-        partyId:
-          type: string
-        partyType:
-          $ref: "#/components/schemas/PartyType"
-        dueAmount:
-          $ref: "#/components/schemas/Paise"
-        dueDate:
-          type: string
-        status:
-          type: string
-          enum:
-            - planned
-            - sent
-            - promised
-            - closed
-        nextAction:
-          type: string
-      required:
-        - id
-        - partyId
-        - partyType
-        - dueAmount
-        - dueDate
-        - status
-      additionalProperties: false
-    ReminderPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/Reminder"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    ReorderRule:
-      type: object
-      properties:
-        id:
-          type: string
-        variantId:
-          type: string
-        categoryId:
-          type: string
-        locationId:
-          type: string
-        branchId:
-          type: string
-        minQty:
-          type: number
-        reorderLevel:
-          type: number
-        maxQty:
-          type: number
-        leadTimeDays:
-          type: number
-        preferredSupplier:
-          type: string
-      required:
-        - id
-        - minQty
-        - reorderLevel
-        - maxQty
-        - leadTimeDays
-      additionalProperties: false
-    ReorderRulePage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/ReorderRule"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     ReportParams:
       type: object
       properties:
@@ -7296,8 +4563,6 @@ components:
             - this-month
             - this-fy
             - custom
-        eliminateInterCompany:
-          type: boolean
         groupBy:
           type: string
         search:
@@ -7339,91 +4604,6 @@ components:
         - generatedAt
         - warnings
       additionalProperties: false
-    RuleCondition:
-      type: object
-      properties:
-        field:
-          type: string
-        operator:
-          $ref: "#/components/schemas/ConditionOperator"
-        value:
-          anyOf:
-            - type: string
-            - type: number
-            - type: boolean
-            - type: array
-              items:
-                type: string
-            - type: array
-              items:
-                type: number
-              minItems: 2
-              maxItems: 2
-        group:
-          type: string
-          enum:
-            - AND
-            - OR
-      required:
-        - field
-        - operator
-        - value
-      additionalProperties: false
-    RuleRun:
-      type: object
-      properties:
-        id:
-          type: string
-        ruleId:
-          type: string
-        recordRef:
-          type: string
-        startedAt:
-          type: string
-        status:
-          type: string
-          enum:
-            - success
-            - skipped-condition
-            - skipped-cooldown
-            - skipped-limit
-            - dry-run
-            - failed
-        actionsPerformed:
-          type: array
-          items:
-            type: string
-        error:
-          type: string
-      required:
-        - id
-        - ruleId
-        - recordRef
-        - startedAt
-        - status
-        - actionsPerformed
-      additionalProperties: false
-    RuleRunPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/RuleRun"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     SalesInvoice:
       type: object
       properties:
@@ -7639,392 +4819,6 @@ components:
         - cess
         - lineTotal
       additionalProperties: false
-    SalesOrder:
-      type: object
-      properties:
-        id:
-          type: string
-        orderNo:
-          type: string
-        companyId:
-          type: string
-        branchId:
-          type: string
-        customerId:
-          type: string
-        quoteId:
-          type: string
-        status:
-          type: string
-          enum:
-            - draft
-            - confirmed
-            - partially-delivered
-            - delivered
-            - invoiced
-            - cancelled
-        lines:
-          type: array
-          items:
-            $ref: "#/components/schemas/SalesOrderLine"
-        deliveryAddress:
-          type: string
-        salespersonId:
-          type: string
-        reservationIds:
-          type: array
-          items:
-            type: string
-        createdAt:
-          type: string
-      required:
-        - id
-        - orderNo
-        - companyId
-        - branchId
-        - customerId
-        - status
-        - lines
-        - salespersonId
-        - reservationIds
-        - createdAt
-      additionalProperties: false
-    SalesOrderLine:
-      type: object
-      properties:
-        variantId:
-          type: string
-        description:
-          type: string
-        hsnCode:
-          type: string
-        batchId:
-          type: string
-        shadeCode:
-          type: string
-        serialIds:
-          type: array
-          items:
-            type: string
-        quantity:
-          type: number
-        unit:
-          type: string
-        baseQuantity:
-          type: number
-        rate:
-          $ref: "#/components/schemas/Paise"
-        priceListSource:
-          type: string
-        discountType:
-          type: string
-          enum:
-            - percent
-            - amount
-        discountValue:
-          type: number
-          description: Percent when discountType is "percent"; paise when it is "amount".
-        taxableValue:
-          $ref: "#/components/schemas/Paise"
-        taxId:
-          type: string
-        cgst:
-          $ref: "#/components/schemas/Paise"
-        sgst:
-          $ref: "#/components/schemas/Paise"
-        igst:
-          $ref: "#/components/schemas/Paise"
-        cess:
-          $ref: "#/components/schemas/Paise"
-        lineTotal:
-          $ref: "#/components/schemas/Paise"
-        costAtSale:
-          $ref: "#/components/schemas/Paise"
-        marginValue:
-          $ref: "#/components/schemas/Paise"
-        orderedQty:
-          type: number
-        deliveredQty:
-          type: number
-        invoicedQty:
-          type: number
-        expectedDeliveryDate:
-          type: string
-        deliveryAddress:
-          type: string
-      required:
-        - baseQuantity
-        - cess
-        - cgst
-        - deliveredQty
-        - description
-        - discountType
-        - discountValue
-        - hsnCode
-        - igst
-        - invoicedQty
-        - lineTotal
-        - orderedQty
-        - priceListSource
-        - quantity
-        - rate
-        - sgst
-        - taxId
-        - taxableValue
-        - unit
-        - variantId
-      additionalProperties: false
-    SalesOrderPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/SalesOrder"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    SalesQuotation:
-      type: object
-      properties:
-        id:
-          type: string
-        quoteNo:
-          type: string
-        companyId:
-          type: string
-        branchId:
-          type: string
-        customerId:
-          type: string
-        contactPerson:
-          type: string
-        projectName:
-          type: string
-        siteAddress:
-          type: string
-        validUntil:
-          type: string
-        priceListId:
-          type: string
-        status:
-          type: string
-          enum:
-            - draft
-            - sent
-            - accepted
-            - rejected
-            - expired
-            - converted
-        version:
-          type: number
-        parentQuoteId:
-          type: string
-        lines:
-          type: array
-          items:
-            $ref: "#/components/schemas/SalesLine"
-        discount:
-          $ref: "#/components/schemas/Paise"
-        terms:
-          type: string
-        notes:
-          type: string
-        salespersonId:
-          type: string
-        createdAt:
-          type: string
-      required:
-        - id
-        - quoteNo
-        - companyId
-        - branchId
-        - customerId
-        - validUntil
-        - priceListId
-        - status
-        - version
-        - lines
-        - discount
-        - terms
-        - salespersonId
-        - createdAt
-      additionalProperties: false
-    SalesQuotationPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/SalesQuotation"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    SalesReturn:
-      type: object
-      properties:
-        id:
-          type: string
-        creditNoteNo:
-          type: string
-        invoiceId:
-          type: string
-        reason:
-          type: string
-          enum:
-            - damaged
-            - wrong-item
-            - shade-mismatch
-            - excess
-            - quality
-            - other
-        lines:
-          type: array
-          items:
-            type: object
-            additionalProperties: false
-            properties:
-              returnQty:
-                type: number
-              restock:
-                type: boolean
-              restockLocationId:
-                type: string
-              variantId:
-                type: string
-              description:
-                type: string
-              hsnCode:
-                type: string
-              batchId:
-                type: string
-              shadeCode:
-                type: string
-              serialIds:
-                type: array
-                items:
-                  type: string
-              quantity:
-                type: number
-              unit:
-                type: string
-              baseQuantity:
-                type: number
-              rate:
-                $ref: "#/components/schemas/Paise"
-              priceListSource:
-                type: string
-              discountType:
-                type: string
-                enum:
-                  - percent
-                  - amount
-              discountValue:
-                type: number
-                description: Percent when discountType is "percent"; paise when it is "amount".
-              taxableValue:
-                $ref: "#/components/schemas/Paise"
-              taxId:
-                type: string
-              cgst:
-                $ref: "#/components/schemas/Paise"
-              sgst:
-                $ref: "#/components/schemas/Paise"
-              igst:
-                $ref: "#/components/schemas/Paise"
-              cess:
-                $ref: "#/components/schemas/Paise"
-              lineTotal:
-                $ref: "#/components/schemas/Paise"
-              costAtSale:
-                $ref: "#/components/schemas/Paise"
-              marginValue:
-                $ref: "#/components/schemas/Paise"
-            required:
-              - baseQuantity
-              - cess
-              - cgst
-              - description
-              - discountType
-              - discountValue
-              - hsnCode
-              - igst
-              - lineTotal
-              - priceListSource
-              - quantity
-              - rate
-              - restock
-              - restockLocationId
-              - returnQty
-              - sgst
-              - taxId
-              - taxableValue
-              - unit
-              - variantId
-        status:
-          type: string
-          enum:
-            - draft
-            - pending-approval
-            - posted
-        refundMode:
-          type: string
-          enum:
-            - credit-to-account
-            - cash
-            - adjust-invoice
-      required:
-        - id
-        - creditNoteNo
-        - invoiceId
-        - reason
-        - lines
-        - status
-        - refundMode
-      additionalProperties: false
-    SalesReturnPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/SalesReturn"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     SalesSettings:
       type: object
       properties:
@@ -8107,136 +4901,6 @@ components:
         - grandTotal
         - amountInWords
       additionalProperties: false
-    SerialStatus:
-      type: string
-      enum:
-        - in-stock
-        - sold
-        - returned
-        - damaged
-    SharedMasterPolicy:
-      type: object
-      properties:
-        master:
-          type: string
-          enum:
-            - customers
-            - suppliers
-            - products
-            - brands
-            - price-lists
-            - tax
-            - units
-            - categories
-        scope:
-          type: string
-          enum:
-            - group-shared
-            - company-owned
-            - hybrid
-        editRights:
-          type: string
-          enum:
-            - group-admin
-            - owning-company
-      required:
-        - master
-        - scope
-        - editRights
-      additionalProperties: false
-    SharedMasterPolicyPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/SharedMasterPolicy"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    StockAdjustment:
-      type: object
-      properties:
-        id:
-          type: string
-        adjustmentNo:
-          type: string
-        locationId:
-          type: string
-        reasonCode:
-          $ref: "#/components/schemas/AdjustmentReason"
-        lines:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockAdjustmentLine"
-        status:
-          $ref: "#/components/schemas/AdjustmentStatus"
-        attachments:
-          type: array
-          items:
-            type: string
-        notes:
-          type: string
-      required:
-        - id
-        - adjustmentNo
-        - locationId
-        - reasonCode
-        - lines
-        - status
-        - attachments
-      additionalProperties: false
-    StockAdjustmentLine:
-      type: object
-      properties:
-        variantId:
-          type: string
-        batchId:
-          type: string
-        quantity:
-          type: number
-        unit:
-          type: string
-        unitCost:
-          $ref: "#/components/schemas/Paise"
-      required:
-        - variantId
-        - quantity
-        - unit
-        - unitCost
-      additionalProperties: false
-    StockAdjustmentPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockAdjustment"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     StockBalance:
       type: object
       properties:
@@ -8284,138 +4948,6 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StockBalance"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    StockBatch:
-      type: object
-      properties:
-        id:
-          type: string
-        variantId:
-          type: string
-        batchNo:
-          type: string
-        shadeCode:
-          type: string
-        lotNo:
-          type: string
-        manufactureDate:
-          type: string
-        expiryDate:
-          type:
-            - string
-            - "null"
-        receivedDate:
-          type: string
-        supplierRef:
-          type: string
-        costPerBaseUnit:
-          $ref: "#/components/schemas/Paise"
-        status:
-          $ref: "#/components/schemas/BatchStatus"
-      required:
-        - id
-        - variantId
-        - batchNo
-        - receivedDate
-        - costPerBaseUnit
-        - status
-      additionalProperties: false
-    StockBatchPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockBatch"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    StockCount:
-      type: object
-      properties:
-        id:
-          type: string
-        countNo:
-          type: string
-        locationId:
-          type: string
-        scope:
-          type: string
-          enum:
-            - full
-            - division
-            - category
-            - selection
-        mode:
-          type: string
-          enum:
-            - blind
-            - open
-        status:
-          $ref: "#/components/schemas/CountStatus"
-        lines:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockCountLine"
-      required:
-        - id
-        - countNo
-        - locationId
-        - scope
-        - mode
-        - status
-        - lines
-      additionalProperties: false
-    StockCountLine:
-      type: object
-      properties:
-        variantId:
-          type: string
-        systemQty:
-          type: number
-        countedQty:
-          type: number
-        variance:
-          type: number
-        varianceValue:
-          $ref: "#/components/schemas/Paise"
-        countedBy:
-          type: string
-      required:
-        - variantId
-        - systemQty
-      additionalProperties: false
-    StockCountPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockCount"
         page:
           type: integer
           minimum: 1
@@ -8575,148 +5107,6 @@ components:
       required:
         - movement
       additionalProperties: false
-    StockSerial:
-      type: object
-      properties:
-        id:
-          type: string
-        variantId:
-          type: string
-        serialNo:
-          type: string
-        batchId:
-          type: string
-        locationId:
-          type: string
-        status:
-          $ref: "#/components/schemas/SerialStatus"
-        warrantyStart:
-          type: string
-        warrantyEnd:
-          type: string
-      required:
-        - id
-        - variantId
-        - serialNo
-        - locationId
-        - status
-      additionalProperties: false
-    StockSerialPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockSerial"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
-    StockTransfer:
-      type: object
-      properties:
-        id:
-          type: string
-        transferNo:
-          type: string
-        fromCompanyId:
-          type: string
-        fromLocationId:
-          type: string
-        toCompanyId:
-          type: string
-        toLocationId:
-          type: string
-        isInterCompany:
-          type: boolean
-        status:
-          $ref: "#/components/schemas/TransferStatus"
-        lines:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockTransferLine"
-        vehicleNo:
-          type: string
-        driverName:
-          type: string
-        dispatchedAt:
-          type: string
-        receivedAt:
-          type: string
-        requestedBy:
-          type: string
-        approvedBy:
-          type: string
-        notes:
-          type: string
-      required:
-        - id
-        - transferNo
-        - fromCompanyId
-        - fromLocationId
-        - toCompanyId
-        - toLocationId
-        - isInterCompany
-        - status
-        - lines
-        - requestedBy
-      additionalProperties: false
-    StockTransferLine:
-      type: object
-      properties:
-        variantId:
-          type: string
-        batchId:
-          type: string
-        quantity:
-          type: number
-        unit:
-          type: string
-        quantityReceived:
-          type: number
-        quantityShort:
-          type: number
-        quantityDamaged:
-          type: number
-      required:
-        - variantId
-        - quantity
-        - unit
-        - quantityReceived
-        - quantityShort
-        - quantityDamaged
-      additionalProperties: false
-    StockTransferPage:
-      type: object
-      required:
-        - rows
-        - page
-        - pageSize
-        - total
-      properties:
-        rows:
-          type: array
-          items:
-            $ref: "#/components/schemas/StockTransfer"
-        page:
-          type: integer
-          minimum: 1
-        pageSize:
-          type: integer
-          minimum: 1
-        total:
-          type: integer
-          minimum: 0
     Supplier:
       type: object
       properties:
@@ -9081,16 +5471,16 @@ components:
         - service
     TaxRate:
       type: object
-      properties: &a123
+      properties: &a115
         id:
           type: string
-        name: &a119
+        name: &a111
           type: string
-        gstPercent: &a120
+        gstPercent: &a112
           type: number
-        cessPercent: &a121
+        cessPercent: &a113
           type: number
-        isActive: &a122
+        isActive: &a114
           type: boolean
       required:
         - id
@@ -9102,10 +5492,10 @@ components:
     TaxRateCreate:
       type: object
       properties:
-        name: *a119
-        gstPercent: *a120
-        cessPercent: *a121
-        isActive: *a122
+        name: *a111
+        gstPercent: *a112
+        cessPercent: *a113
+        isActive: *a114
       required:
         - name
         - gstPercent
@@ -9135,30 +5525,19 @@ components:
           minimum: 0
     TaxRatePatch:
       type: object
-      properties: *a123
+      properties: *a115
       additionalProperties: false
       description: Partial TaxRate; omitted fields are unchanged.
-    TransferStatus:
-      type: string
-      enum:
-        - draft
-        - pending-approval
-        - approved
-        - in-transit
-        - partially-received
-        - received
-        - cancelled
-        - rejected
     Unit:
       type: object
-      properties: &a127
+      properties: &a119
         id:
           type: string
-        name: &a124
+        name: &a116
           type: string
-        symbol: &a125
+        symbol: &a117
           type: string
-        type: &a126
+        type: &a118
           $ref: "#/components/schemas/UnitType"
       required:
         - id
@@ -9182,9 +5561,9 @@ components:
     UnitCreate:
       type: object
       properties:
-        name: *a124
-        symbol: *a125
-        type: *a126
+        name: *a116
+        symbol: *a117
+        type: *a118
       required:
         - name
         - symbol
@@ -9224,7 +5603,7 @@ components:
           minimum: 0
     UnitPatch:
       type: object
-      properties: *a127
+      properties: *a119
       additionalProperties: false
       description: Partial Unit; omitted fields are unchanged.
     UnitType:
@@ -9238,16 +5617,16 @@ components:
         - pack
     Variant:
       type: object
-      properties: &a137
+      properties: &a129
         id:
           type: string
-        productId: &a128
+        productId: &a120
           type: string
-        sku: &a129
+        sku: &a121
           type: string
-        barcode: &a130
+        barcode: &a122
           type: string
-        attributeValues: &a131
+        attributeValues: &a123
           type: object
           additionalProperties:
             anyOf:
@@ -9256,19 +5635,19 @@ components:
               - type: array
                 items:
                   type: string
-        unitOverrides: &a132
+        unitOverrides: &a124
           type: object
           additionalProperties:
             type: string
-        images: &a133
+        images: &a125
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        status: &a134
+        status: &a126
           $ref: "#/components/schemas/VariantStatus"
-        costPrice: &a135
+        costPrice: &a127
           $ref: "#/components/schemas/Paise"
-        stockSettings: &a136
+        stockSettings: &a128
           type: object
           additionalProperties:
             $ref: "#/components/schemas/BranchStockSettings"
@@ -9287,15 +5666,15 @@ components:
     VariantCreate:
       type: object
       properties:
-        productId: *a128
-        sku: *a129
-        barcode: *a130
-        attributeValues: *a131
-        unitOverrides: *a132
-        images: *a133
-        status: *a134
-        costPrice: *a135
-        stockSettings: *a136
+        productId: *a120
+        sku: *a121
+        barcode: *a122
+        attributeValues: *a123
+        unitOverrides: *a124
+        images: *a125
+        status: *a126
+        costPrice: *a127
+        stockSettings: *a128
       required:
         - productId
         - sku
@@ -9330,7 +5709,7 @@ components:
           minimum: 0
     VariantPatch:
       type: object
-      properties: *a137
+      properties: *a129
       additionalProperties: false
       description: Partial Variant; omitted fields are unchanged.
     VariantStatus:
@@ -9354,79 +5733,6 @@ components:
         - ADVANCE
         - REFUND
         - REVERSAL
-    WorkflowAction:
-      type: string
-      enum:
-        - create
-        - post
-        - cancel
-        - edit-after-post
-        - override
-        - change
-    WorkflowDocumentType:
-      type: string
-      enum:
-        - PRICE_CHANGE
-        - QUOTATION_DISCOUNT
-        - INVOICE_DISCOUNT
-        - INVOICE_BACKDATE
-        - INVOICE_CANCEL
-        - CREDIT_LIMIT_OVERRIDE
-        - OVERDUE_SALE_OVERRIDE
-        - SALES_RETURN
-        - CREDIT_NOTE
-        - DEBIT_NOTE
-        - STOCK_ADJUSTMENT
-        - STOCK_COUNT_POST
-        - STOCK_TRANSFER
-        - PURCHASE_REQUISITION
-        - PURCHASE_ORDER
-        - PO_CANCEL
-        - GRN_CANCEL
-        - SUPPLIER_PAYMENT
-        - RECEIPT_CANCEL
-        - WRITE_OFF
-        - REFUND
-        - SUPPLIER_BANK_CHANGE
-        - USER_ROLE_CHANGE
-    WorkflowSettings:
-      type: object
-      properties:
-        selfApprovalAllowed:
-          type: boolean
-          const: false
-        approvalExpiryDays:
-          type: number
-        reminderIntervalHours:
-          type: number
-        maxEscalationLevels:
-          type: number
-        requireReasonOnRequest:
-          type: boolean
-          const: true
-        invalidateOnEdit:
-          type: boolean
-          const: true
-        delegationEnabled:
-          type: boolean
-        automationEnabled:
-          type: boolean
-        automationDryRunDefault:
-          type: boolean
-        backdatingLimitDays:
-          type: number
-      required:
-        - selfApprovalAllowed
-        - approvalExpiryDays
-        - reminderIntervalHours
-        - maxEscalationLevels
-        - requireReasonOnRequest
-        - invalidateOnEdit
-        - delegationEnabled
-        - automationEnabled
-        - automationDryRunDefault
-        - backdatingLimitDays
-      additionalProperties: false
     Problem:
       type: object
       required:

@@ -2,10 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { HomeHeader, TabbedPanel } from "@/features/home/home-widgets";
-import {
-  ApprovalsList,
-  LatestInvoicesList,
-} from "@/features/home/management-panels";
+import { LatestInvoicesList } from "@/features/home/management-panels";
 import { StatCard } from "@/components/shared/stat-card";
 import {
   Button,
@@ -147,7 +144,7 @@ export function ManagementHome() {
       </section>
 
       <section className="mt-4 grid gap-4 xl:grid-cols-3">
-        <Card className="surface-lift xl:col-span-2">
+        <Card className="surface-lift min-w-0 xl:col-span-2">
           <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <CardTitle>{messages.dashboard.incomeExpenses}</CardTitle>
@@ -170,13 +167,8 @@ export function ManagementHome() {
         </Card>
 
         <TabbedPanel
+          className="min-w-0"
           tabs={[
-            {
-              id: "approvals",
-              label: messages.navigation.approvals,
-              href: "/approvals",
-              content: <ApprovalsList />,
-            },
             {
               id: "invoices",
               label: messages.pages.invoices,
@@ -186,7 +178,7 @@ export function ManagementHome() {
             {
               id: "ageing",
               label: messages.pages.ageing,
-              href: "/receivables/ageing",
+              href: "/receivables",
               content: (
                 <>
                   <div className="flex flex-wrap items-end justify-between gap-2">

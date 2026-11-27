@@ -18,10 +18,6 @@ export const useReceipts = (o: ListOptions = {}) =>
   useListQuery("accounts", "receipts", accounts.receipts, o);
 export const usePayments = (o: ListOptions = {}) =>
   useListQuery("accounts", "payments", accounts.payments, o);
-export const useCheques = (o: ListOptions = {}) =>
-  useListQuery("accounts", "cheques", accounts.cheques, o);
-export const useReminders = (o: ListOptions = {}) =>
-  useListQuery("accounts", "reminders", accounts.reminders, o);
 export const useBankAccounts = (o: ListOptions = {}) =>
   useListQuery("accounts", "bank-accounts", accounts.bankAccounts, o);
 export function useAccountsSettings() {

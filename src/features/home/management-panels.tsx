@@ -3,23 +3,7 @@
 import { FeedList } from "@/features/home/home-widgets";
 import { useNames } from "@/hooks/use-names";
 import { useCustomers, useInvoices } from "@/hooks/use-sales";
-import { useApprovalRequests } from "@/hooks/use-workflow";
-import { formatDate, formatINR } from "@/lib/formatters";
-
-export function ApprovalsList() {
-  const requests = useApprovalRequests({ pageSize: 50 });
-  const items = (requests.data?.rows ?? [])
-    .filter((row) => row.status === "pending" || row.status === "escalated")
-    .map((row) => ({
-      key: row.id,
-      icon: "Clock" as const,
-      title: row.title,
-      meta: `${row.requestNo} · ${formatDate(row.requestedAt, "d MMM")}`,
-      value: formatINR(row.amount, true),
-      href: "/approvals",
-    }));
-  return <FeedList items={items} loading={requests.isLoading} />;
-}
+import { formatINR } from "@/lib/formatters";
 
 export function LatestInvoicesList() {
   const invoices = useInvoices({ pageSize: 20 });

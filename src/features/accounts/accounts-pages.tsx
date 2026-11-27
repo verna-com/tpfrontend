@@ -12,45 +12,18 @@ import { StatCard } from "@/components/shared/stat-card";
 import { formatINR } from "@/lib/formatters";
 import {
   useAccountsSettings,
-  useCheques,
   useCustomers,
-  useLedger,
   useOpenItems,
   usePayments,
   useReceipts,
 } from "@/hooks/use-accounts";
-type Mode =
-  | "receivables"
-  | "customers"
-  | "receipts"
-  | "advances"
-  | "cheques"
-  | "credit"
-  | "ageing"
-  | "collections"
-  | "statements"
-  | "settlements"
-  | "payables"
-  | "payments"
-  | "books"
-  | "settings"
-  | "ledger";
+type Mode = "receivables" | "customers" | "receipts" | "payments" | "settings";
 const titles: Record<Mode, string> = {
   receivables: "Receivables overview",
   customers: "Customers",
   receipts: "Customer receipts",
-  advances: "Customer advances",
-  cheques: "Cheque register",
-  credit: "Credit control",
-  ageing: "Receivables ageing",
-  collections: "Collections worklist",
-  statements: "Customer statements",
-  settlements: "Settlements",
-  payables: "Payables overview",
   payments: "Supplier payments",
-  books: "Finance books",
   settings: "Accounts settings",
-  ledger: "Party ledger",
 };
 function Screen({
   mode,
@@ -69,22 +42,10 @@ function Screen({
 }
 export function AccountsPage({ mode }: { mode: Mode }) {
   if (mode === "customers") return <Customers />;
-  if (mode === "receipts" || mode === "advances")
-    return <Receipts advances={mode === "advances"} />;
+  if (mode === "receipts") return <Receipts />;
   if (mode === "payments") return <Payments />;
-  if (mode === "cheques") return <Cheques />;
-  if (mode === "ledger") return <Ledger />;
-  if (["ageing", "credit", "collections"].includes(mode))
-    return <Receivables mode={mode as "ageing" | "credit" | "collections"} />;
   if (mode === "settings") return <Settings />;
-  return (
-    <Overview
-      mode={
-        mode as
-          "receivables" | "payables" | "books" | "statements" | "settlements"
-      }
-    />
-  );
+  return <Overview />;
 }
 function Customers() {
   const q = useCustomers({ pageSize: 100 });
@@ -117,27 +78,23 @@ function Customers() {
     </Screen>
   );
 }
-function Receipts({ advances }: { advances: boolean }) {
+function Receipts() {
   const q = useReceipts({ pageSize: 100 });
   return (
-    <Screen mode={advances ? "advances" : "receipts"} query={q}>
+    <Screen mode="receipts" query={q}>
       <Card>
         <CardHeader>
-          <CardTitle>
-            {advances ? "Unallocated advances" : "Posted receipts"}
-          </CardTitle>
+          <CardTitle>Posted receipts</CardTitle>
         </CardHeader>
         <CardContent>
           <ResourceTable
             moneyKeys={["amount"]}
-            rows={(q.data?.rows ?? [])
-              .filter((r) => !advances || r.unallocatedAmount > 0)
-              .map((r) => ({
-                receipt: r.receiptNo,
-                customer: r.customerId,
-                amount: r.amount,
-                mode: r.mode,
-              }))}
+            rows={(q.data?.rows ?? []).map((r) => ({
+              receipt: r.receiptNo,
+              customer: r.customerId,
+              amount: r.amount,
+              mode: r.mode,
+            }))}
             columns={[
               { key: "receipt", label: "Receipt" },
               { key: "customer", label: "Customer" },
@@ -189,139 +146,7 @@ function Payments() {
     </Screen>
   );
 }
-function Cheques() {
-  const q = useCheques({ pageSize: 100 });
-  return (
-    <Screen mode="cheques" query={q}>
-      <Card>
-        <CardHeader>
-          <CardTitle>Cheque lifecycle · 60 instruments</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResourceTable
-            moneyKeys={["amount"]}
-            rows={(q.data?.rows ?? []).map((r) => ({
-              cheque: r.chequeNo,
-              party: r.partyId,
-              amount: r.amount,
-              status: r.status,
-            }))}
-            columns={[
-              { key: "cheque", label: "Cheque" },
-              { key: "party", label: "Party" },
-              {
-                key: "amount",
-                label: "Amount",
-                render: (v) => formatINR(Number(v)),
-              },
-              { key: "status", label: "Status" },
-            ]}
-            total={q.data?.total}
-          />
-        </CardContent>
-      </Card>
-    </Screen>
-  );
-}
-function Ledger() {
-  const q = useLedger({ pageSize: 100 });
-  return (
-    <Screen mode="ledger" query={q}>
-      <Card>
-        <CardHeader>
-          <CardTitle>Append-only party ledger</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResourceTable
-            moneyKeys={["balance"]}
-            rows={(q.data?.rows ?? []).map((r) => ({
-              date: r.date,
-              party: r.partyId,
-              voucher: r.voucherType,
-              balance: r.runningBalance,
-            }))}
-            columns={[
-              { key: "date", label: "Date" },
-              { key: "party", label: "Party" },
-              { key: "voucher", label: "Voucher" },
-              {
-                key: "balance",
-                label: "Balance",
-                render: (v) => formatINR(Number(v)),
-              },
-            ]}
-            total={q.data?.total}
-          />
-        </CardContent>
-      </Card>
-    </Screen>
-  );
-}
-function Receivables({ mode }: { mode: "ageing" | "credit" | "collections" }) {
-  const q = useOpenItems({ pageSize: 250 });
-  const rows = q.data?.rows ?? [];
-  const total = rows.reduce((s, r) => s + r.outstandingAmount, 0);
-  return (
-    <Screen mode={mode} query={q}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          label="Open items"
-          value={String(rows.length)}
-          delta="Live"
-          detail="current scope"
-          icon="Receipt"
-        />
-        <StatCard
-          label="Outstanding"
-          value={formatINR(total)}
-          delta="Open"
-          detail="customer balances"
-          icon="CircleDollarSign"
-        />
-        <StatCard
-          label="Disputed"
-          value={String(rows.filter((r) => r.disputed).length)}
-          delta="Review"
-          detail="items flagged"
-          icon="AlertTriangle"
-          tone="warning"
-        />
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Open customer items</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResourceTable
-            moneyKeys={["outstanding"]}
-            rows={rows.slice(0, 100).map((r) => ({
-              document: r.documentNo,
-              customer: r.partyId,
-              due: r.dueDate,
-              outstanding: r.outstandingAmount,
-            }))}
-            columns={[
-              { key: "document", label: "Document" },
-              { key: "customer", label: "Customer" },
-              { key: "due", label: "Due" },
-              {
-                key: "outstanding",
-                label: "Outstanding",
-                render: (v) => formatINR(Number(v)),
-              },
-            ]}
-            total={q.data?.total}
-          />
-        </CardContent>
-      </Card>
-    </Screen>
-  );
-}
-function Overview({
-  mode,
-}: {
-  mode: "receivables" | "payables" | "books" | "statements" | "settlements";
-}) {
+function Overview() {
   const items = useOpenItems({ pageSize: 500 });
   const receipts = useReceipts({ pageSize: 500 });
   const payments = usePayments({ pageSize: 500 });
@@ -329,7 +154,7 @@ function Overview({
     items.data?.rows.reduce((s, i) => s + i.outstandingAmount, 0) ?? 0;
   return (
     <Screen
-      mode={mode}
+      mode="receivables"
       loading={items.isLoading || receipts.isLoading || payments.isLoading}
       error={items.isError || receipts.isError || payments.isError}
       onRetry={() => {
@@ -340,12 +165,8 @@ function Overview({
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
-          label={mode === "payables" ? "Supplier payments" : "Open receivables"}
-          value={
-            mode === "payables"
-              ? String(payments.data?.total ?? "…")
-              : formatINR(value)
-          }
+          label="Open receivables"
+          value={formatINR(value)}
           delta="Live"
           detail="current scope"
           icon="Wallet"
@@ -361,18 +182,35 @@ function Overview({
           label="Open items"
           value={String(items.data?.total ?? "…")}
           delta="Tracked"
-          detail="settlement queue"
+          detail="allocation queue"
           icon="ClipboardList"
         />
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Phase 6 operating controls</CardTitle>
+          <CardTitle>Outstanding customer items</CardTitle>
         </CardHeader>
-        <CardContent className="text-muted-foreground text-sm">
-          Oldest-first allocation, advances, credit checks, cheque lifecycle,
-          ageing, reminders and reconciliation are available in the accounts
-          service layer.
+        <CardContent>
+          <ResourceTable
+            moneyKeys={["outstanding"]}
+            rows={(items.data?.rows ?? []).slice(0, 100).map((r) => ({
+              document: r.documentNo,
+              customer: r.partyId,
+              due: r.dueDate,
+              outstanding: r.outstandingAmount,
+            }))}
+            columns={[
+              { key: "document", label: "Document" },
+              { key: "customer", label: "Customer" },
+              { key: "due", label: "Due" },
+              {
+                key: "outstanding",
+                label: "Outstanding",
+                render: (v) => formatINR(Number(v)),
+              },
+            ]}
+            total={items.data?.total}
+          />
         </CardContent>
       </Card>
     </Screen>

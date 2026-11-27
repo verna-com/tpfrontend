@@ -7,153 +7,38 @@ import {
 } from "@/components/shared/columns";
 import {
   ListScreen,
-  ModuleScreen,
   listPage,
   useServerTable,
 } from "@/components/shared/module-screen";
 import {
-  AttentionCard,
-  StatCard,
-  StatGrid,
-} from "@/components/shared/stat-card";
-import { Button, Card, CardContent } from "@/components/ui/primitives";
-import {
   useGoodsReceipts,
   usePurchaseOrders,
   usePurchaseReturns,
-  useRequisitions,
   useSupplierBills,
   useSuppliers,
 } from "@/hooks/use-purchasing";
 import { usePermission } from "@/components/shared/can";
-import { messages } from "@/lib/messages";
-import { countWhere, sumBy } from "@/lib/collections";
-import { formatINR } from "@/lib/formatters";
+import { sumBy } from "@/lib/collections";
 import type {
   GoodsReceipt,
   PurchaseOrder,
   PurchaseReturn,
-  PurchaseRequisition,
   Supplier,
   SupplierBill,
 } from "@/types/purchasing";
 type Mode =
-  | "purchase"
   | "suppliers"
-  | "requisitions"
   | "purchase-orders"
   | "goods-receipt"
   | "supplier-bills"
-  | "purchase-returns"
-  | "supplier-prices"
-  | "reorder";
+  | "purchase-returns";
 const titles: Record<Mode, string> = {
-  purchase: "Purchase overview",
   suppliers: "Suppliers",
-  requisitions: "Purchase requisitions",
   "purchase-orders": "Purchase orders",
   "goods-receipt": "Goods receipt",
   "supplier-bills": "Supplier bills",
   "purchase-returns": "Purchase returns",
-  "supplier-prices": "Supplier price lists",
-  reorder: "Reorder assistant",
 };
-function Overview() {
-  const orders = usePurchaseOrders({ pageSize: 1000 });
-  const bills = useSupplierBills({ pageSize: 1000 });
-  const canCost = usePermission("purchase:viewCost");
-  const orderRows = orders.data?.rows ?? [];
-  const billRows = bills.data?.rows ?? [];
-  const openValue = sumBy(
-    orderRows.filter(
-      (order) => !["closed", "cancelled", "received"].includes(order.status),
-    ),
-    orderValue,
-  );
-  const billTotalWhere = (test: (bill: SupplierBill) => boolean) =>
-    sumBy(billRows.filter(test), (bill) => bill.totals.grandTotal);
-  return (
-    <ModuleScreen
-      title={titles.purchase}
-      description="Open purchasing commitments, receipts and supplier bills."
-      query={orders}
-    >
-      <StatGrid>
-        <StatCard
-          label="Open PO value"
-          value={canCost ? formatINR(openValue) : messages.common.restricted}
-          delta="Open commitments"
-          detail="Current scope"
-          icon="ShoppingCart"
-          featured={canCost}
-        />
-        <StatCard
-          label="Pending deliveries"
-          value={String(
-            countWhere(
-              orderRows,
-              (order) =>
-                order.status === "sent" ||
-                order.status === "partially-received",
-            ),
-          )}
-          delta="In progress"
-          detail="Purchase orders"
-          icon="Truck"
-        />
-        <StatCard
-          label="Bills due this week"
-          value={formatINR(
-            billTotalWhere(
-              (bill) =>
-                bill.paymentStatus === "unpaid" ||
-                bill.paymentStatus === "overdue",
-            ),
-          )}
-          delta="Unpaid"
-          detail="Supplier bills"
-          icon="Receipt"
-          tone="warning"
-        />
-        <StatCard
-          label="Overdue payables"
-          value={formatINR(
-            billTotalWhere((bill) => bill.paymentStatus === "overdue"),
-          )}
-          delta="Attention"
-          detail="Phase 6 ledger extends this"
-          icon="AlertTriangle"
-          tone="neutral"
-        />
-      </StatGrid>
-      <AttentionCard
-        items={[
-          {
-            label: "Price variances",
-            value: countWhere(
-              billRows,
-              (bill) => bill.matchStatus === "price-variance",
-            ),
-          },
-          {
-            label: "Pending approvals",
-            value: countWhere(
-              orderRows,
-              (order) => order.status === "pending-approval",
-            ),
-          },
-          {
-            label: "Unbilled receipts",
-            value: countWhere(
-              orderRows,
-              (order) => order.status === "partially-received",
-            ),
-          },
-        ]}
-      />
-    </ModuleScreen>
-  );
-}
 const Suppliers = listPage({
   title: titles.suppliers,
   description:
@@ -168,18 +53,6 @@ const Suppliers = listPage({
     ["paymentTerms", "Terms"],
     ["leadTimeDays", "Lead time"],
     ["rating", "Indicative rating"],
-    ["status", "Status"],
-  ),
-});
-const Requisitions = listPage({
-  title: titles.requisitions,
-  description: "Manual and reorder-alert requisitions. Approval is a stub.",
-  action: { label: "New requisition", permission: "requisitions:create" },
-  useRows: useRequisitions,
-  columns: columns<PurchaseRequisition>(
-    ["prNo", "PR"],
-    ["source", "Source"],
-    ["requestedBy", "Requested by"],
     ["status", "Status"],
   ),
 });
@@ -259,35 +132,10 @@ const Returns = listPage({
     ["status", "Status"],
   ),
 });
-function Simple({ mode }: { mode: "supplier-prices" | "reorder" }) {
-  return (
-    <ModuleScreen
-      title={titles[mode]}
-      description={
-        mode === "reorder"
-          ? "Indicative reorder suggestions from inventory rules and recent sales."
-          : "Supplier price comparison with effective dates and margin preview."
-      }
-    >
-      <Card>
-        <CardContent className="p-6">
-          <p className="text-muted-foreground">
-            This purchasing workspace is mock-backed. Apply-to-PO and Phase 6
-            payables integrations remain explicit extension points.
-          </p>
-          <Button className="mt-4">Create purchase order</Button>
-        </CardContent>
-      </Card>
-    </ModuleScreen>
-  );
-}
 export function PurchasingPage({ mode }: { mode: Mode }) {
-  if (mode === "purchase") return <Overview />;
   if (mode === "suppliers") return <Suppliers />;
-  if (mode === "requisitions") return <Requisitions />;
   if (mode === "purchase-orders") return <PurchaseOrders />;
   if (mode === "goods-receipt") return <GoodsReceipts />;
   if (mode === "supplier-bills") return <SupplierBills />;
-  if (mode === "purchase-returns") return <Returns />;
-  return <Simple mode={mode as "supplier-prices" | "reorder"} />;
+  return <Returns />;
 }

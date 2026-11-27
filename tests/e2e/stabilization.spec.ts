@@ -13,7 +13,8 @@ async function signIn(page: Page, role?: string) {
   }
 
   await page.getByRole("button", { name: "Sign in to demo workspace" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  // The first sign-in also compiles the dashboard on the dev server.
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
   await expectPageReady(page);
 }
 
@@ -97,10 +98,10 @@ test("responsive shell exposes a usable mobile navigation drawer", async ({
   await expectNoSeriousAxeViolations(page);
 });
 
-test("restricted product cost data is absent for a viewer", async ({
+test("restricted product cost data is absent for a storekeeper", async ({
   page,
 }) => {
-  await signIn(page, "Viewer");
+  await signIn(page, "Storekeeper");
   // Navigate directly: on mobile the sidebar link sits inside the closed drawer.
   await page.goto("/products");
   await expect(page).toHaveURL(/\/products$/);
@@ -160,12 +161,22 @@ test("high-use routes load and retain accessible landmarks", async ({
   for (const route of [
     "/stock",
     "/invoices",
-    "/approvals/mine",
-    "/audit",
+    "/purchase-orders",
+    "/receivables",
     "/settings",
   ]) {
     await page.goto(route);
     await expectPageReady(page);
+  }
+});
+
+test("routes cut from scope return the not-found screen", async ({ page }) => {
+  await signIn(page);
+  for (const route of ["/quotations", "/approvals", "/group", "/payables"]) {
+    await page.goto(route);
+    await expect(
+      page.getByRole("heading", { name: "Page not found" }),
+    ).toBeVisible();
   }
 });
 

@@ -1,9 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ComponentType } from "react";
 import { Skeleton } from "@/components/ui/primitives";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 
 function HomeLoading() {
   return (
@@ -19,43 +17,14 @@ function HomeLoading() {
   );
 }
 
-// Each home loads on its own, so a role downloads only its own home (and the
-// management home's charts stay out of everyone else's bundle).
+// One simple dashboard home for every role (PDF 2 §2) — the role-specific
+// home screens were cut when scope was reduced to the 7 TP One modules.
 const loading = () => <HomeLoading />;
 const ManagementHome = dynamic(
   () => import("@/features/home/management-home").then((m) => m.ManagementHome),
   { loading },
 );
-const SalesHome = dynamic(
-  () => import("@/features/home/roles/sales-home").then((m) => m.SalesHome),
-  { loading },
-);
-const CounterHome = dynamic(
-  () => import("@/features/home/roles/counter-home").then((m) => m.CounterHome),
-  { loading },
-);
-const WarehouseHome = dynamic(
-  () =>
-    import("@/features/home/roles/warehouse-home").then((m) => m.WarehouseHome),
-  { loading },
-);
-const FinanceHome = dynamic(
-  () => import("@/features/home/roles/finance-home").then((m) => m.FinanceHome),
-  { loading },
-);
-
-/** Each role lands on a home built for its day's work (REDESIGN-PLAN §6). */
-const homes: Record<string, ComponentType> = {
-  "owner-admin": ManagementHome,
-  "company-manager": ManagementHome,
-  "sales-executive": SalesHome,
-  "billing-clerk": CounterHome,
-  "warehouse-staff": WarehouseHome,
-  accountant: FinanceHome,
-};
 
 export function RoleHome() {
-  const { user } = useEffectiveDemoUser();
-  const Home = homes[user?.roleId ?? ""] ?? ManagementHome;
-  return <Home />;
+  return <ManagementHome />;
 }

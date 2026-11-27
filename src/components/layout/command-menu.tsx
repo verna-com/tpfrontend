@@ -117,14 +117,6 @@ export function CommandMenu({ onDone }: { onDone: () => void }) {
               onSelect={() => goto("/products/new")}
             />
           ) : null}
-          {canOpen("/products/pricing") ? (
-            <Action
-              value={`${messages.command.goToPricing} prices`}
-              icon="CircleDollarSign"
-              label={messages.command.goToPricing}
-              onSelect={() => goto("/products/pricing")}
-            />
-          ) : null}
           {canOpen("/products") ? (
             <Action
               value={`${messages.command.searchProducts} sku barcode`}

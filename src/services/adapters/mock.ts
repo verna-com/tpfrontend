@@ -1,14 +1,11 @@
 import * as accounts from "@/services/accounts-services";
-import { auditService } from "@/services/audit-service";
 import { demoGrants } from "@/services/demo-session";
-import * as group from "@/services/group-services";
 import * as inventory from "@/services/inventory-services";
 import { dashboardService, productService } from "@/services/mock-services";
 import * as catalog from "@/services/product-master-services";
 import * as purchasing from "@/services/purchasing-services";
 import { runReport } from "@/services/reporting-service";
 import * as sales from "@/services/sales-services";
-import * as workflow from "@/services/workflow-services";
 import type { ListParams, ListResult } from "@/types/domain";
 import type {
   InventoryQuery,
@@ -138,12 +135,6 @@ export const mockServices: Services = {
       post: (request) => inventory.stockService.post(request),
     },
     locations: inventoryList(inventory.locationService),
-    batches: inventoryList(inventory.batchService),
-    serials: inventoryList(inventory.serialService),
-    transfers: inventoryList(inventory.transferService),
-    adjustments: inventoryList(inventory.adjustmentService),
-    counts: inventoryList(inventory.stockCountService),
-    reorderRules: inventoryList(inventory.reorderService),
     settings: {
       get: (scope) =>
         inventory.costingSettingsService.get(
@@ -153,12 +144,7 @@ export const mockServices: Services = {
   },
   sales: {
     customers: readOf(sales.customerService),
-    quotations: readOf(sales.quotationService),
-    orders: readOf(sales.salesOrderService),
-    challans: readOf(sales.challanService),
     invoices: readOf(sales.invoiceService),
-    creditNotes: readOf(sales.creditNoteService),
-    debitNotes: readOf(sales.debitNoteService),
     settings: {
       get: (scope) => sales.salesSettingsService.get(companyOf(scope)),
     },
@@ -166,7 +152,6 @@ export const mockServices: Services = {
   purchasing: {
     suppliers: readOf(purchasing.supplierService),
     supplierItems: readOf(purchasing.supplierItemService),
-    requisitions: readOf(purchasing.requisitionService),
     purchaseOrders: readOf(purchasing.purchaseOrderService),
     goodsReceipts: readOf(purchasing.goodsReceiptService),
     supplierBills: readOf(purchasing.supplierBillService),
@@ -182,40 +167,11 @@ export const mockServices: Services = {
     ledger: listOf(accounts.ledgerService),
     receipts: listOf(accounts.receiptService),
     payments: listOf(accounts.paymentService),
-    cheques: listOf(accounts.chequeService),
-    reminders: listOf(accounts.reminderService),
     bankAccounts: listOf(accounts.bankAccountService),
     settings: { get: () => accounts.accountsSettingsService.get() },
   },
-  group: {
-    group: { get: () => group.groupService.get() },
-    companies: readOf(group.companyService),
-    branches: listOf(group.branchService),
-    assignments: listOf(group.divisionAssignmentService),
-    sharedMasterPolicies: listOf(group.sharedMasterPolicyService),
-    partyProfiles: listOf(group.partyCompanyProfileService),
-    relationships: listOf(group.relationshipService),
-    transactions: listOf(group.interCompanyTransactionService),
-    settlements: listOf(group.settlementService),
-    settings: { get: () => group.consolidationSettingsService.get() },
-  },
-  workflow: {
-    requests: readOf(workflow.approvalRequestService),
-    policies: listOf(workflow.approvalPolicyService),
-    actions: listOf(workflow.approvalActionService),
-    delegations: listOf(workflow.delegationService),
-    rules: listOf(workflow.automationRuleService),
-    runs: listOf(workflow.ruleRunService),
-    notifications: listOf(workflow.notificationService),
-    settings: { get: () => workflow.workflowSettingsService.get() },
-  },
   reporting: {
     run: async (id, params) => runReport(id, params),
-  },
-  audit: {
-    list: (query) => auditService.list(query),
-    verify: async () => auditService.verify(),
-    record: async (input) => auditService.record(input),
   },
   dashboard: {
     snapshot: (scope) =>

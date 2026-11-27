@@ -189,8 +189,7 @@ function resourceHandlers(
 function actionHandlers(
   services: Services,
 ): Record<ActionId, (context: RequestContext) => Promise<unknown>> {
-  const { catalog, inventory, sales, purchasing, accounts, group, workflow } =
-    services;
+  const { catalog, inventory, sales, purchasing, accounts } = services;
   return {
     "catalog.prices.previewBulkAdjustment": (c) =>
       catalog.prices.previewBulkAdjustment(c.body as never, c.scope),
@@ -202,17 +201,8 @@ function actionHandlers(
     "sales.settings.get": (c) => sales.settings.get(c.scope),
     "purchasing.settings.get": (c) => purchasing.settings.get(c.scope),
     "accounts.settings.get": (c) => accounts.settings.get(c.scope),
-    "group.group.get": () => group.group.get(),
-    "group.settings.get": (c) => group.settings.get(c.scope),
-    "workflow.settings.get": (c) => workflow.settings.get(c.scope),
     "reporting.run": (c) =>
       services.reporting.run(c.params.id ?? "", c.body as never),
-    "audit.list": (c) => {
-      const search = c.url.searchParams.get("search");
-      return services.audit.list(search ? { search } : {});
-    },
-    "audit.verify": () => services.audit.verify(),
-    "audit.record": (c) => services.audit.record(c.body as never),
     "dashboard.snapshot": (c) => services.dashboard.snapshot(c.scope),
   };
 }

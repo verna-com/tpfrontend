@@ -76,12 +76,6 @@ export const resources = {
     balances: inventory("balances", "StockBalance"),
     movements: inventory("movements", "StockMovement"),
     locations: inventory("locations", "Location"),
-    batches: inventory("batches", "StockBatch"),
-    serials: inventory("serials", "StockSerial"),
-    transfers: inventory("transfers", "StockTransfer"),
-    adjustments: inventory("adjustments", "StockAdjustment"),
-    counts: inventory("counts", "StockCount"),
-    reorderRules: inventory("reorder-rules", "ReorderRule"),
   },
   sales: {
     customers: {
@@ -89,28 +83,7 @@ export const resources = {
       schema: "CustomerLite",
       ops: read,
     },
-    quotations: {
-      path: "/v1/sales/quotations",
-      schema: "SalesQuotation",
-      ops: read,
-    },
-    orders: { path: "/v1/sales/orders", schema: "SalesOrder", ops: read },
-    challans: {
-      path: "/v1/sales/challans",
-      schema: "DeliveryChallan",
-      ops: read,
-    },
     invoices: { path: "/v1/sales/invoices", schema: "SalesInvoice", ops: read },
-    creditNotes: {
-      path: "/v1/sales/credit-notes",
-      schema: "SalesReturn",
-      ops: read,
-    },
-    debitNotes: {
-      path: "/v1/sales/debit-notes",
-      schema: "DebitNote",
-      ops: read,
-    },
   },
   purchasing: {
     suppliers: {
@@ -121,11 +94,6 @@ export const resources = {
     supplierItems: {
       path: "/v1/purchasing/supplier-items",
       schema: "SupplierItem",
-      ops: read,
-    },
-    requisitions: {
-      path: "/v1/purchasing/requisitions",
-      schema: "PurchaseRequisition",
       ops: read,
     },
     purchaseOrders: {
@@ -168,90 +136,9 @@ export const resources = {
     ledger: { path: "/v1/accounts/ledger", schema: "LedgerEntry", ops: list },
     receipts: { path: "/v1/accounts/receipts", schema: "Receipt", ops: list },
     payments: { path: "/v1/accounts/payments", schema: "Payment", ops: list },
-    cheques: { path: "/v1/accounts/cheques", schema: "Cheque", ops: list },
-    reminders: {
-      path: "/v1/accounts/reminders",
-      schema: "Reminder",
-      ops: list,
-    },
     bankAccounts: {
       path: "/v1/accounts/bank-accounts",
       schema: "BankAccount",
-      ops: list,
-    },
-  },
-  group: {
-    companies: {
-      path: "/v1/group/companies",
-      schema: "CompanyProfile",
-      ops: read,
-    },
-    branches: {
-      path: "/v1/group/branches",
-      schema: "BranchProfile",
-      ops: list,
-    },
-    assignments: {
-      path: "/v1/group/division-assignments",
-      schema: "DivisionAssignment",
-      ops: list,
-    },
-    sharedMasterPolicies: {
-      path: "/v1/group/shared-master-policies",
-      schema: "SharedMasterPolicy",
-      ops: list,
-    },
-    partyProfiles: {
-      path: "/v1/group/party-profiles",
-      schema: "PartyCompanyProfile",
-      ops: list,
-    },
-    relationships: {
-      path: "/v1/group/relationships",
-      schema: "InterCompanyRelationship",
-      ops: list,
-    },
-    transactions: {
-      path: "/v1/group/inter-company-transactions",
-      schema: "InterCompanyTransaction",
-      ops: list,
-    },
-    settlements: {
-      path: "/v1/group/settlements",
-      schema: "InterCompanySettlement",
-      ops: list,
-    },
-  },
-  workflow: {
-    requests: {
-      path: "/v1/workflow/approval-requests",
-      schema: "ApprovalRequest",
-      ops: read,
-    },
-    policies: {
-      path: "/v1/workflow/approval-policies",
-      schema: "ApprovalPolicy",
-      ops: list,
-    },
-    actions: {
-      path: "/v1/workflow/approval-actions",
-      schema: "ApprovalAction",
-      ops: list,
-    },
-    delegations: {
-      path: "/v1/workflow/delegations",
-      schema: "Delegation",
-      ops: list,
-    },
-    rules: {
-      path: "/v1/workflow/automation-rules",
-      schema: "AutomationRule",
-      ops: list,
-    },
-    runs: { path: "/v1/workflow/rule-runs", schema: "RuleRun", ops: list },
-    notifications: {
-      path: "/v1/workflow/notifications",
-      schema: "Notification",
       ops: list,
     },
   },
@@ -321,50 +208,12 @@ export const actions = {
     summary: "Receivables and payables settings",
     response: "AccountsSettings",
   },
-  "group.group.get": {
-    method: "get",
-    path: "/v1/group",
-    summary: "The business group and its profile",
-    response: "Group",
-  },
-  "group.settings.get": {
-    method: "get",
-    path: "/v1/group/settings",
-    summary: "Consolidation settings",
-    response: "ConsolidationSettings",
-  },
-  "workflow.settings.get": {
-    method: "get",
-    path: "/v1/workflow/settings",
-    summary: "Approval and automation settings",
-    response: "WorkflowSettings",
-  },
   "reporting.run": {
     method: "post",
     path: "/v1/reports/{id}/runs",
     summary: "Run a report for the selected scope",
     request: "ReportParams",
     response: "ReportResult",
-  },
-  "audit.list": {
-    method: "get",
-    path: "/v1/audit-entries",
-    summary: "Search the audit trail",
-    response: "AuditEntry",
-    listResponse: true,
-  },
-  "audit.verify": {
-    method: "get",
-    path: "/v1/audit-entries/verification",
-    summary: "Verify the audit hash chain",
-    response: "AuditVerification",
-  },
-  "audit.record": {
-    method: "post",
-    path: "/v1/audit-entries",
-    summary: "Record an audit entry",
-    request: "AuditEntryInput",
-    response: "AuditEntry",
   },
   "dashboard.snapshot": {
     method: "get",

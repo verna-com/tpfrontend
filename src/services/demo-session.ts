@@ -1,4 +1,3 @@
-import { canViewGroup } from "@/lib/permissions";
 import { branches, companies } from "@/mocks/seed";
 import { mockAuthService } from "@/services/mock-auth-service";
 import { useAppStore } from "@/store/use-app-store";
@@ -32,16 +31,15 @@ export function accessibleCompaniesFor(user: User | null) {
   return companies.filter((item) => user?.companyAccess.includes(item.id));
 }
 
-/** Branches the user may work in for the selected company, or across the group when none is selected. */
+/** Branches the user may work in for the selected company. */
 export function accessibleBranchesFor(
   identity: DemoIdentity,
   companyId: string | null,
 ) {
-  const groupView = companyId === null && canViewGroup(identity.user);
   return branches.filter(
     (branch) =>
       (identity.user?.branchAccess.includes(branch.id) ?? false) &&
-      (groupView || branch.companyId === companyId),
+      branch.companyId === companyId,
   );
 }
 

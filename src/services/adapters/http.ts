@@ -104,9 +104,7 @@ function action<T>(
   );
 }
 
-const { catalog, inventory, sales, purchasing, accounts, group, workflow } =
-  resources;
-const noScope: Scope = { companyId: null };
+const { catalog, inventory, sales, purchasing, accounts } = resources;
 
 export const httpServices: Services = {
   catalog: {
@@ -172,28 +170,16 @@ export const httpServices: Services = {
         action("inventory.movements.post", scope, { body: request }),
     },
     locations: listHttp(inventory.locations),
-    batches: listHttp(inventory.batches),
-    serials: listHttp(inventory.serials),
-    transfers: listHttp(inventory.transfers),
-    adjustments: listHttp(inventory.adjustments),
-    counts: listHttp(inventory.counts),
-    reorderRules: listHttp(inventory.reorderRules),
     settings: { get: (scope) => action("inventory.settings.get", scope) },
   },
   sales: {
     customers: readHttp(sales.customers),
-    quotations: readHttp(sales.quotations),
-    orders: readHttp(sales.orders),
-    challans: readHttp(sales.challans),
     invoices: readHttp(sales.invoices),
-    creditNotes: readHttp(sales.creditNotes),
-    debitNotes: readHttp(sales.debitNotes),
     settings: { get: (scope) => action("sales.settings.get", scope) },
   },
   purchasing: {
     suppliers: readHttp(purchasing.suppliers),
     supplierItems: readHttp(purchasing.supplierItems),
-    requisitions: readHttp(purchasing.requisitions),
     purchaseOrders: readHttp(purchasing.purchaseOrders),
     goodsReceipts: readHttp(purchasing.goodsReceipts),
     supplierBills: readHttp(purchasing.supplierBills),
@@ -207,46 +193,12 @@ export const httpServices: Services = {
     ledger: listHttp(accounts.ledger),
     receipts: listHttp(accounts.receipts),
     payments: listHttp(accounts.payments),
-    cheques: listHttp(accounts.cheques),
-    reminders: listHttp(accounts.reminders),
     bankAccounts: listHttp(accounts.bankAccounts),
     settings: { get: (scope) => action("accounts.settings.get", scope) },
-  },
-  group: {
-    group: { get: () => action("group.group.get", noScope) },
-    companies: readHttp(group.companies),
-    branches: listHttp(group.branches),
-    assignments: listHttp(group.assignments),
-    sharedMasterPolicies: listHttp(group.sharedMasterPolicies),
-    partyProfiles: listHttp(group.partyProfiles),
-    relationships: listHttp(group.relationships),
-    transactions: listHttp(group.transactions),
-    settlements: listHttp(group.settlements),
-    settings: { get: (scope) => action("group.settings.get", scope) },
-  },
-  workflow: {
-    requests: readHttp(workflow.requests),
-    policies: listHttp(workflow.policies),
-    actions: listHttp(workflow.actions),
-    delegations: listHttp(workflow.delegations),
-    rules: listHttp(workflow.rules),
-    runs: listHttp(workflow.runs),
-    notifications: listHttp(workflow.notifications),
-    settings: { get: (scope) => action("workflow.settings.get", scope) },
   },
   reporting: {
     run: (id, params) =>
       action("reporting.run", undefined, { params: { id }, body: params }),
-  },
-  audit: {
-    list: (query) =>
-      action("audit.list", undefined, {
-        search: query.search
-          ? new URLSearchParams({ search: query.search }).toString()
-          : "",
-      }),
-    verify: () => action("audit.verify", undefined),
-    record: (input) => action("audit.record", undefined, { body: input }),
   },
   dashboard: {
     snapshot: (scope) => action("dashboard.snapshot", scope),
