@@ -126,7 +126,7 @@ function exportTableCsv<TData>(table: Table<TData>) {
         : (value as CsvValue);
     }),
   );
-  downloadCsv("hhys-export.csv", [headings, ...values]);
+  downloadCsv("tpgroup-export.csv", [headings, ...values]);
 }
 
 export function DataTable<TData, TValue>({

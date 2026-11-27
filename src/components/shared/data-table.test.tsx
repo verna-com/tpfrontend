@@ -56,7 +56,7 @@ describe("DataTable", () => {
       screen.getByRole("button", { name: messages.common.exportCsv }),
     );
 
-    expect(downloadCsv).toHaveBeenCalledWith("hhys-export.csv", [
+    expect(downloadCsv).toHaveBeenCalledWith("tpgroup-export.csv", [
       ["SKU", "Name", "Rate"],
       ["TL-600", "Vitrified tile", 450],
       ["TL-300", "Wall tile", 220],
@@ -80,7 +80,7 @@ describe("DataTable", () => {
     await user.click(
       screen.getByRole("button", { name: messages.common.exportCsv }),
     );
-    expect(downloadCsv).toHaveBeenLastCalledWith("hhys-export.csv", [
+    expect(downloadCsv).toHaveBeenLastCalledWith("tpgroup-export.csv", [
       ["SKU", "Price"],
       ["TL-600", 450.5],
     ]);

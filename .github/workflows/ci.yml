@@ -1,4 +1,4 @@
-name: hhys-check
+name: tpgroup-check
 on: [push, pull_request]
 permissions:
   contents: read

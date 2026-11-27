@@ -4,8 +4,8 @@ import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HHYS Inframart | Operations Console",
-  description: "Internal operations workspace for HHYS Inframart.",
+  title: "TP One | Operations Console",
+  description: "Internal operations workspace for TP Group.",
   icons: { icon: "/brand-mark.svg", apple: "/brand-mark.svg" },
 };
 

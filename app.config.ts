@@ -1,6 +1,6 @@
+// Brand assets are placeholders until TP Group supplies the final logo.
 const appConfig = {
-  logoUrl:
-    "https://files.manuscdn.com/user_upload_by_module/session_file/310519664038038676/WgMPIYXvVsiIYbzR.svg",
+  logoUrl: "/brand-mark.svg",
 };
 
 export default appConfig;

@@ -1,5 +1,5 @@
 export const messages = {
-  brand: "HHYS Inframart",
+  brand: "TP Group",
   appTitle: "Operations console",
   common: {
     needsAttention: "Needs attention",
@@ -55,7 +55,7 @@ export const messages = {
     comfortableDensity: "comfortable",
     switchToDensity: "Switch to",
     currentDensity: "Current density",
-    appDashboard: "HHYS Inframart dashboard",
+    appDashboard: "TP Group dashboard",
     mainNavigation: "Main navigation",
     breadcrumb: "Breadcrumb",
     collapseNavigation: "Collapse navigation",
@@ -70,7 +70,7 @@ export const messages = {
     items: "items",
     phaseOneFoundation: "Phase 1 foundation",
     moduleFoundationDescription: "A shared foundation for this workspace.",
-    brandMarkAlt: "HHYS temporary structural monogram",
+    brandMarkAlt: "TP Group monogram",
     unavailable: "—",
   },
   errors: {
@@ -353,15 +353,12 @@ export const messages = {
     divisions: "Divisions",
   },
   roles: {
-    ownerAdmin: "Owner / Admin",
-    companyManager: "Company Manager",
-    branchManager: "Branch Manager",
-    salesExecutive: "Sales Executive",
-    billingClerk: "Billing Clerk",
-    warehouseStaff: "Warehouse Staff",
-    purchaseOfficer: "Purchase Officer",
+    ownerAdmin: "Owner",
+    companyManager: "Manager",
+    salesExecutive: "Salesperson",
+    billingClerk: "Cashier",
+    warehouseStaff: "Storekeeper",
     accountant: "Accountant",
-    viewer: "Viewer",
   },
   status: {
     paid: "Paid",
@@ -383,7 +380,7 @@ export const messages = {
     dashboardAction: "Go to dashboard",
   },
   auth: {
-    eyebrow: "Since 1920 · Kerala",
+    eyebrow: "Building materials · Wayanad & Calicut",
     sideTitle: "Everything under one roof.",
     sideSubtitle: "One clear view behind the counter.",
     sideDescription:
@@ -401,10 +398,10 @@ export const messages = {
     signInButton: "Sign in to demo workspace",
     demoNotice:
       "Demo mode only. No backend, real authentication or live transactions are connected.",
-    help: "Need access? Contact your HHYS workspace administrator.",
+    help: "Need access? Contact your TP Group workspace administrator.",
     userNotConfigured: "No demo user is configured for that role.",
     identityUnavailable:
-      "Sign-in isn't available yet. The HHYS identity service hasn't been connected.",
+      "Sign-in isn't available yet. The TP Group identity service hasn't been connected.",
     signedInAs: "Signed in as",
   },
   dashboard: {
@@ -804,7 +801,7 @@ export const messages = {
     attributesMaster: "Attributes",
     taxHsn: "Tax and HSN",
     editableRates:
-      "Tax rates are editable demo data; confirm them with the HHYS accountant before use.",
+      "Tax rates are editable demo data; confirm them with the TP Group accountant before use.",
     priceListManager: "Price list manager",
     divisions: "Divisions",
     importTitle: "Import products from CSV",

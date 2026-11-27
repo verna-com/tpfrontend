@@ -102,7 +102,7 @@ export function exportRows(rows: ProductRow[], canViewCost: boolean) {
       ? [row.costPrice === undefined ? "" : toRupees(row.costPrice)]
       : []),
   ]);
-  downloadCsv("hhys-products.csv", [headings, ...values]);
+  downloadCsv("tpgroup-products.csv", [headings, ...values]);
 }
 
 /** A draft copy of a product, without the row's display fields. */

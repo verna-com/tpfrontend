@@ -32,7 +32,7 @@ function signInAs(roleId: string) {
 }
 
 const groupView: Scope = { companyId: null, branchId: null, divisionId: null };
-const retail: Scope = { companyId: "company-retail", branchId: null };
+const retail: Scope = { companyId: "company-tp", branchId: null };
 const query = (scope: Scope, extra: Partial<ListQuery> = {}): ListQuery => ({
   ...scope,
   page: 1,
@@ -154,12 +154,12 @@ describe("actions return the same data over HTTP", () => {
 
 describe("permissions come from the session, not the client", () => {
   it("limits a single-company user over HTTP exactly as in memory", async () => {
-    signInAs("viewer");
+    signInAs("billing-clerk");
     const q = query(groupView, { pageSize: 500 });
     const http = await httpServices.sales.invoices.list(q);
     expect(http).toEqual(json(await mockServices.sales.invoices.list(q)));
     const companies = new Set(http.rows.map((row) => row.companyId));
-    const user = mockAuthService.findUserForRole("viewer")!;
+    const user = mockAuthService.findUserForRole("billing-clerk")!;
     for (const company of companies)
       expect(user.companyAccess).toContain(company);
   });

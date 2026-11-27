@@ -39,19 +39,8 @@ const WarehouseHome = dynamic(
     import("@/features/home/roles/warehouse-home").then((m) => m.WarehouseHome),
   { loading },
 );
-const ProcurementHome = dynamic(
-  () =>
-    import("@/features/home/roles/procurement-home").then(
-      (m) => m.ProcurementHome,
-    ),
-  { loading },
-);
 const FinanceHome = dynamic(
   () => import("@/features/home/roles/finance-home").then((m) => m.FinanceHome),
-  { loading },
-);
-const ViewerHome = dynamic(
-  () => import("@/features/home/roles/viewer-home").then((m) => m.ViewerHome),
   { loading },
 );
 
@@ -59,17 +48,14 @@ const ViewerHome = dynamic(
 const homes: Record<string, ComponentType> = {
   "owner-admin": ManagementHome,
   "company-manager": ManagementHome,
-  "branch-manager": ManagementHome,
   "sales-executive": SalesHome,
   "billing-clerk": CounterHome,
   "warehouse-staff": WarehouseHome,
-  "purchase-officer": ProcurementHome,
   accountant: FinanceHome,
-  viewer: ViewerHome,
 };
 
 export function RoleHome() {
   const { user } = useEffectiveDemoUser();
-  const Home = homes[user?.roleId ?? ""] ?? ViewerHome;
+  const Home = homes[user?.roleId ?? ""] ?? ManagementHome;
   return <Home />;
 }

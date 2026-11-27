@@ -63,7 +63,7 @@ function customers(): CustomerLite[] {
     name: `${customerTypes[index % customerTypes.length]!.replace(/^./, (letter) => letter.toUpperCase())} Demo Customer ${index + 1}`,
     type: customerTypes[index % customerTypes.length]!,
     phone: `+91 90000 ${String(10000 + index).slice(-5)}`,
-    email: `customer${index + 1}@demo.hhys.in`,
+    email: `customer${index + 1}@demo.tpgroup.in`,
     ...(index % 3 === 0
       ? { gstin: `32DEMO${String(index + 1).padStart(4, "0")}1Z5` }
       : {}),
@@ -222,7 +222,7 @@ function seed(): SalesSeedData {
         ...line(index),
         returnQty: 1,
         restock: index % 2 === 0,
-        restockLocationId: "branch-kayamkulam-main",
+        restockLocationId: "branch-klp-main",
       },
     ],
     status: index % 3 === 0 ? "posted" : "draft",

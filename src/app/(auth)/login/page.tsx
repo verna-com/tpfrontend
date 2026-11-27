@@ -122,7 +122,7 @@ export default function LoginPage() {
                   name="email"
                   label={messages.auth.email}
                   type="email"
-                  placeholder="name@hhys.in"
+                  placeholder="name@tpgroup.in"
                 />
                 <FormField
                   control={form.control}

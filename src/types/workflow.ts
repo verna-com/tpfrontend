@@ -48,7 +48,7 @@ export interface ApprovalStep {
   approverType:
     | "role"
     | "specific-user"
-    | "branch-manager"
+    | "company-manager"
     | "company-manager"
     | "owner"
     | "accountant";

@@ -72,8 +72,8 @@ const brands = [
 export function makeDemoProducts(count: number): DemoProduct[] {
   return Array.from({ length: count }, (_, index) => {
     const branch = branches[index % branches.length] ?? branches[0];
-    const branchId = branch?.id ?? "branch-kayamkulam";
-    const companyId = branch?.companyId ?? "company-retail";
+    const branchId = branch?.id ?? "branch-klp";
+    const companyId = branch?.companyId ?? "company-tp";
     const validDivisions = divisions.filter(
       (division) =>
         division.branchIds.includes(branchId) &&
@@ -85,8 +85,8 @@ export function makeDemoProducts(count: number): DemoProduct[] {
     return {
       id: `sku-${String(index + 1).padStart(5, "0")}`,
       name: `${productNames[index % productNames.length] ?? "Building material"} ${String((index % 36) + 1).padStart(2, "0")}`,
-      sku: `HH-${String(index + 1).padStart(5, "0")}`,
-      brand: brands[index % brands.length] ?? "HHYS",
+      sku: `TP-${String(index + 1).padStart(5, "0")}`,
+      brand: brands[index % brands.length] ?? "TP",
       companyId,
       branchId,
       divisionId: division?.id ?? "hardware",
@@ -117,8 +117,8 @@ export function makeDemoCustomers(count: number): DemoCustomer[] {
       phone: `+91 9${String(100000000 + index).slice(-9)}`,
       companyId:
         companies.find((company) => company.id === branch?.companyId)?.id ??
-        "company-retail",
-      branchId: branch?.id ?? "branch-kayamkulam",
+        "company-tp",
+      branchId: branch?.id ?? "branch-klp",
       creditLimit: 25000 + ((index * 14500) % 350000),
       status: index % 19 === 0 ? "On hold" : "Active",
     };
@@ -143,10 +143,10 @@ export function makeDemoTransactions(count: number): DemoTransaction[] {
     const division = divisions[index % divisions.length];
     return {
       id: `transaction-${String(index + 1).padStart(5, "0")}`,
-      number: `HHYS-${String(2026 + Math.floor(index / 500))}-${String(index + 1).padStart(5, "0")}`,
+      number: `TP-${String(2026 + Math.floor(index / 500))}-${String(index + 1).padStart(5, "0")}`,
       type: types[index % types.length] ?? "Invoice",
-      companyId: branch?.companyId ?? "company-retail",
-      branchId: branch?.id ?? "branch-kayamkulam",
+      companyId: branch?.companyId ?? "company-tp",
+      branchId: branch?.id ?? "branch-klp",
       divisionId: division?.id ?? "hardware",
       amount: 3500 + ((index * 7250) % 900000),
       date: new Date(
@@ -165,7 +165,7 @@ export function makeDemoProductReferences(
   return Array.from({ length: count }, (_, index) => ({
     id: `sku-${String(index + 1).padStart(5, "0")}`,
     sku: `HH-${String(index + 1).padStart(5, "0")}`,
-    brand: ["Kohler", "Cera", "Tata", "Finolex"][index % 4] ?? "HHYS",
+    brand: ["Kohler", "Cera", "Tata", "Finolex"][index % 4] ?? "TP",
     divisionId: divisions[index % divisions.length]?.id ?? "hardware",
     quantity: (index * 7) % 240,
     unit: index % 2 === 0 ? "pcs" : "box",

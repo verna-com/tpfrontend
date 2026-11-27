@@ -308,7 +308,7 @@ const header = (name: string, description: string, required = false) => ({
 const document = {
   openapi: "3.1.0",
   info: {
-    title: "HHYS Inframart ERP API",
+    title: "TP Group ERP API",
     version: "1.0.0",
     description: [
       "Generated from src/services/api/resources.ts and src/types by scripts/generate-openapi.ts. Do not edit by hand.",

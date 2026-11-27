@@ -21,17 +21,14 @@ const EFFECTIVE_TO = null;
 const DEMO_TAG = "DEMO_DATA";
 
 type DivisionId =
-  | "kohler"
-  | "steel"
+  | "tiles"
+  | "pipes"
   | "hardware"
-  | "steel-cement"
   | "roofing"
   | "paints"
   | "sanitary"
   | "electrical"
-  | "tiles"
-  | "door-lock"
-  | "modular-kitchen";
+  | "plywood";
 
 type UnitConversion = {
   baseUnit: string;
@@ -119,20 +116,6 @@ const unitPresets: Record<DivisionId, UnitPreset> = {
       },
     ],
   },
-  steel: {
-    saleUnit: "unit-kg",
-    purchaseUnit: "unit-tonne",
-    stockUnit: "unit-kg",
-    conversions: [
-      {
-        baseUnit: "unit-kg",
-        alternateUnits: [
-          { unit: "unit-tonne", factorToBase: 1000 },
-          { unit: "unit-piece", factorToBase: 6.2 },
-        ],
-      },
-    ],
-  },
   hardware: {
     saleUnit: "unit-piece",
     purchaseUnit: "unit-pcs",
@@ -144,7 +127,7 @@ const unitPresets: Record<DivisionId, UnitPreset> = {
       },
     ],
   },
-  "steel-cement": {
+  pipes: {
     saleUnit: "unit-bag",
     purchaseUnit: "unit-bag",
     stockUnit: "unit-kg",
@@ -191,17 +174,6 @@ const unitPresets: Record<DivisionId, UnitPreset> = {
       },
     ],
   },
-  kohler: {
-    saleUnit: "unit-piece",
-    purchaseUnit: "unit-piece",
-    stockUnit: "unit-piece",
-    conversions: [
-      {
-        baseUnit: "unit-piece",
-        alternateUnits: [{ unit: "unit-pcs", factorToBase: 1 }],
-      },
-    ],
-  },
   electrical: {
     saleUnit: "unit-piece",
     purchaseUnit: "unit-piece",
@@ -213,18 +185,7 @@ const unitPresets: Record<DivisionId, UnitPreset> = {
       },
     ],
   },
-  "door-lock": {
-    saleUnit: "unit-piece",
-    purchaseUnit: "unit-piece",
-    stockUnit: "unit-piece",
-    conversions: [
-      {
-        baseUnit: "unit-piece",
-        alternateUnits: [{ unit: "unit-pcs", factorToBase: 1 }],
-      },
-    ],
-  },
-  "modular-kitchen": {
+  plywood: {
     saleUnit: "unit-piece",
     purchaseUnit: "unit-piece",
     stockUnit: "unit-piece",
@@ -347,13 +308,6 @@ const brandSeeds: Array<{
   divisionIds: DivisionId[];
   warranty: number;
 }> = [
-  { id: "brand-kohler", name: "Kohler", divisionIds: ["kohler"], warranty: 60 },
-  {
-    id: "brand-arcforge",
-    name: "Arcforge",
-    divisionIds: ["steel"],
-    warranty: 12,
-  },
   {
     id: "brand-boltcraft",
     name: "Boltcraft",
@@ -363,7 +317,7 @@ const brandSeeds: Array<{
   {
     id: "brand-stoneharbor",
     name: "Stoneharbor",
-    divisionIds: ["steel-cement"],
+    divisionIds: ["pipes"],
     warranty: 12,
   },
   {
@@ -397,15 +351,9 @@ const brandSeeds: Array<{
     warranty: 12,
   },
   {
-    id: "brand-lockmere",
-    name: "Lockmere",
-    divisionIds: ["door-lock"],
-    warranty: 24,
-  },
-  {
     id: "brand-cabinetryx",
     name: "CabinetryX",
-    divisionIds: ["modular-kitchen"],
+    divisionIds: ["plywood"],
     warranty: 24,
   },
 ];
@@ -416,7 +364,7 @@ const brands: Brand[] = brandSeeds.map(
       id: brand.id,
       name: brand.name,
       divisionIds: brand.divisionIds,
-      isAuthorizedDealer: brand.id === "brand-kohler",
+      isAuthorizedDealer: false,
       defaultWarrantyMonths: brand.warranty,
       status: "active",
     }) as Brand,
@@ -442,23 +390,7 @@ const categoryNames: Record<
     "Anchor Range",
     "Driver Range",
   ],
-  kohler: [
-    "Bathroom Fixtures",
-    "Washroom Accessories",
-    "Basin Collections",
-    "Toilet Collections",
-    "Sample Basins",
-    "Sample Toilets",
-  ],
-  steel: [
-    "Steel Sections",
-    "Reinforcement",
-    "Structural Profiles",
-    "Bar Products",
-    "Round Bars",
-    "Flat Bars",
-  ],
-  "steel-cement": [
+  pipes: [
     "Cement",
     "Binding Materials",
     "Bagged Cement",
@@ -498,21 +430,13 @@ const categoryNames: Record<
     "Downlights",
     "Modular Switches",
   ],
-  "door-lock": [
-    "Door Hardware",
-    "Security Fittings",
-    "Mortise Locks",
-    "Cylindrical Locks",
-    "Entry Series",
-    "Privacy Series",
-  ],
-  "modular-kitchen": [
-    "Kitchen Modules",
-    "Storage Systems",
-    "Base Modules",
-    "Wall Modules",
-    "Drawer Modules",
-    "Shelf Modules",
+  plywood: [
+    "Plywood",
+    "Boards & Panels",
+    "Block Boards",
+    "Marine Ply",
+    "Commercial Ply",
+    "Interior Panels",
   ],
 };
 
@@ -672,57 +596,12 @@ const attributeSeeds: Array<{
     isVariantAxis: false,
   },
   {
-    id: "attr-steel-grade",
-    name: "Grade",
-    type: "select",
-    options: ["Fe 500", "Fe 550", "SS 304"],
-    unit: "",
-    divisionIds: ["steel", "steel-cement"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-steel-diameter",
-    name: "Diameter",
-    type: "number",
-    options: ["8", "10", "12", "16"],
-    unit: "mm",
-    divisionIds: ["steel"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-steel-thickness",
-    name: "Thickness",
-    type: "number",
-    options: ["2", "3", "5"],
-    unit: "mm",
-    divisionIds: ["steel"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-steel-length",
-    name: "Length",
-    type: "number",
-    options: ["6", "9", "12"],
-    unit: "m",
-    divisionIds: ["steel"],
-    isVariantAxis: false,
-  },
-  {
-    id: "attr-steel-weight",
-    name: "Weight per piece",
-    type: "number",
-    options: ["6.2", "9.5", "14.8"],
-    unit: "kg",
-    divisionIds: ["steel"],
-    isVariantAxis: false,
-  },
-  {
     id: "attr-cement-grade",
     name: "OPC/PPC grade",
     type: "select",
     options: ["OPC 43", "OPC 53", "PPC"],
     unit: "",
-    divisionIds: ["steel-cement"],
+    divisionIds: ["pipes"],
     isVariantAxis: true,
   },
   {
@@ -731,7 +610,7 @@ const attributeSeeds: Array<{
     type: "number",
     options: ["50"],
     unit: "kg",
-    divisionIds: ["steel-cement"],
+    divisionIds: ["pipes"],
     isVariantAxis: false,
   },
   {
@@ -812,7 +691,7 @@ const attributeSeeds: Array<{
     type: "select",
     options: ["Arc", "Contour", "Harbour"],
     unit: "",
-    divisionIds: ["sanitary", "kohler"],
+    divisionIds: ["sanitary"],
     isVariantAxis: true,
   },
   {
@@ -821,7 +700,7 @@ const attributeSeeds: Array<{
     type: "text",
     options: ["SAMPLE-01", "SAMPLE-02", "SAMPLE-03"],
     unit: "",
-    divisionIds: ["sanitary", "kohler"],
+    divisionIds: ["sanitary"],
     isVariantAxis: true,
   },
   {
@@ -830,7 +709,7 @@ const attributeSeeds: Array<{
     type: "colour",
     options: ["White", "Biscuit", "Stone"],
     unit: "",
-    divisionIds: ["sanitary", "kohler"],
+    divisionIds: ["sanitary"],
     isVariantAxis: true,
   },
   {
@@ -839,7 +718,7 @@ const attributeSeeds: Array<{
     type: "number",
     options: ["24", "36", "60"],
     unit: "months",
-    divisionIds: ["sanitary", "kohler"],
+    divisionIds: ["sanitary"],
     isVariantAxis: false,
   },
   {
@@ -906,39 +785,12 @@ const attributeSeeds: Array<{
     isVariantAxis: true,
   },
   {
-    id: "attr-lock-type",
-    name: "Type",
-    type: "select",
-    options: ["Mortise", "Rim", "Cylinder"],
-    unit: "",
-    divisionIds: ["door-lock"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-lock-finish",
-    name: "Finish",
-    type: "select",
-    options: ["Satin", "Chrome", "Matte Black"],
-    unit: "",
-    divisionIds: ["door-lock"],
-    isVariantAxis: true,
-  },
-  {
-    id: "attr-lock-handle",
-    name: "Handle style",
-    type: "select",
-    options: ["Lever", "Knob", "Pull"],
-    unit: "",
-    divisionIds: ["door-lock"],
-    isVariantAxis: false,
-  },
-  {
     id: "attr-kitchen-module",
     name: "Module type",
     type: "select",
     options: ["Base", "Wall", "Tall"],
     unit: "",
-    divisionIds: ["modular-kitchen"],
+    divisionIds: ["plywood"],
     isVariantAxis: true,
   },
   {
@@ -947,7 +799,7 @@ const attributeSeeds: Array<{
     type: "select",
     options: ["Laminate", "Acrylic", "Veneer"],
     unit: "",
-    divisionIds: ["modular-kitchen"],
+    divisionIds: ["plywood"],
     isVariantAxis: true,
   },
   {
@@ -956,7 +808,7 @@ const attributeSeeds: Array<{
     type: "text",
     options: ["600x560x720", "800x560x720", "900x560x720"],
     unit: "mm",
-    divisionIds: ["modular-kitchen"],
+    divisionIds: ["plywood"],
     isVariantAxis: true,
   },
 ];
@@ -1002,45 +854,16 @@ const plans: DivisionPlan[] = [
       ["Bright", "Black", "Satin"],
     ],
   },
+
   {
-    id: "kohler",
-    productCount: 52,
-    variantCount: 2,
-    brandId: "brand-kohler",
-    productPrefix: "Kohler Sample",
-    taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-003",
-    unitPreset: unitPresets.kohler,
-    axisDefinitions: ["attr-sanitary-collection", "attr-sanitary-colour"],
-    axisValues: [
-      ["Arc", "Contour", "Harbour"],
-      ["White", "Biscuit", "Stone"],
-    ],
-  },
-  {
-    id: "steel",
-    productCount: 52,
-    variantCount: 2,
-    brandId: "brand-arcforge",
-    productPrefix: "Steel",
-    taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-001",
-    unitPreset: unitPresets.steel,
-    axisDefinitions: ["attr-steel-grade", "attr-steel-diameter"],
-    axisValues: [
-      ["Fe 500", "Fe 550", "SS 304"],
-      ["8", "10", "12", "16"],
-    ],
-  },
-  {
-    id: "steel-cement",
+    id: "pipes",
     productCount: 52,
     variantCount: 2,
     brandId: "brand-stoneharbor",
-    productPrefix: "Cement",
-    taxId: "tax-gst-5",
+    productPrefix: "Pipes",
+    taxId: "tax-gst-18",
     hsnCode: "DEMO-HSN-001",
-    unitPreset: unitPresets["steel-cement"],
+    unitPreset: unitPresets.pipes,
     axisDefinitions: ["attr-cement-grade", "attr-cement-bag-weight"],
     axisValues: [["OPC 43", "OPC 53", "PPC"], ["50"]],
   },
@@ -1105,29 +928,14 @@ const plans: DivisionPlan[] = [
     ],
   },
   {
-    id: "door-lock",
-    productCount: 50,
-    variantCount: 2,
-    brandId: "brand-lockmere",
-    productPrefix: "Door Lock",
-    taxId: "tax-gst-18",
-    hsnCode: "DEMO-HSN-003",
-    unitPreset: unitPresets["door-lock"],
-    axisDefinitions: ["attr-lock-type", "attr-lock-finish"],
-    axisValues: [
-      ["Mortise", "Rim", "Cylinder"],
-      ["Satin", "Chrome", "Matte Black"],
-    ],
-  },
-  {
-    id: "modular-kitchen",
+    id: "plywood",
     productCount: 50,
     variantCount: 2,
     brandId: "brand-cabinetryx",
-    productPrefix: "Kitchen Module",
+    productPrefix: "Plywood",
     taxId: "tax-gst-18",
     hsnCode: "DEMO-HSN-003",
-    unitPreset: unitPresets["modular-kitchen"],
+    unitPreset: unitPresets.plywood,
     axisDefinitions: ["attr-kitchen-module", "attr-kitchen-material"],
     axisValues: [
       ["Base", "Wall", "Tall"],
@@ -1145,7 +953,7 @@ const makeProduct = (
   const catalogScope = division.sharedAcrossGroup ? "group" : "company";
   const ownerCompanyId = division.sharedAcrossGroup
     ? null
-    : (division.companyId ?? "company-retail");
+    : (division.companyId ?? "company-tp");
   if (ownerCompanyId !== null && !companyIds.has(ownerCompanyId)) {
     throw new Error(`Missing seeded company: ${ownerCompanyId}`);
   }
@@ -1173,9 +981,9 @@ const makeProduct = (
     tags: [DEMO_TAG, division.slug],
     hsnCode: plan.hsnCode,
     taxId: plan.taxId,
-    trackBatch: plan.id === "paints" || plan.id === "steel-cement",
-    trackSerial: plan.id === "electrical" || plan.id === "door-lock",
-    warrantyMonths: plan.id === "kohler" ? 60 : 24,
+    trackBatch: plan.id === "tiles" || plan.id === "paints",
+    trackSerial: plan.id === "electrical",
+    warrantyMonths: 24,
     saleUnit: plan.unitPreset.saleUnit,
     purchaseUnit: plan.unitPreset.purchaseUnit,
     stockUnit: plan.unitPreset.stockUnit,
@@ -1195,12 +1003,6 @@ const makeAttributeValues = (
     const value = axis[(variantIndex + axisIndex) % axis.length] ?? "Sample";
     values.push([attributeId, value]);
   });
-  if (plan.id === "kohler") {
-    values.push([
-      "attr-sanitary-model",
-      `Kohler Sample Basin ${String(variantIndex + 1).padStart(2, "0")}`,
-    ]);
-  }
   return asRecord(values);
 };
 

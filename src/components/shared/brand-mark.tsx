@@ -17,16 +17,16 @@ export function BrandMark({ className }: { className?: string }) {
         aria-label={messages.common.brandMarkAlt}
       >
         <path
-          d="M8 30V13.5L20 5l12 8.5V30"
+          d="M9 12h17M17.5 12v16"
           stroke="var(--accent)"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
-          d="M13 29V18h14v11M13 23.5h14M20 18v11"
+          d="M25 12v16M25 13h4.5a5.5 5.5 0 0 1 0 11H25Z"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

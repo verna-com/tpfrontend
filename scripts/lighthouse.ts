@@ -41,7 +41,7 @@ const outDir = "lighthouse-report";
 const run = promisify(execFile);
 mkdirSync(outDir, { recursive: true });
 
-const profile = mkdtempSync(join(tmpdir(), "hhys-lighthouse-"));
+const profile = mkdtempSync(join(tmpdir(), "tpgroup-lighthouse-"));
 // Full Chromium in new headless mode: Lighthouse stalls on the old-headless
 // shell that Playwright uses by default.
 const context = await chromium.launchPersistentContext(profile, {

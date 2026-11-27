@@ -194,7 +194,7 @@ export function ProductImportDialog({
   };
 
   const downloadTemplate = () => {
-    downloadCsv("hhys-product-template.csv", [
+    downloadCsv("tpgroup-product-template.csv", [
       importFields.map((item) => item.key),
       importFields.map((item) =>
         item.key === "name" ? "Example product" : "",

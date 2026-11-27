@@ -135,7 +135,7 @@ function seedData(): InventorySeedData {
         serials.push({
           id: `serial-${variant.id}-${serialIndex}`,
           variantId: variant.id,
-          serialNo: `HHYS-${index + 1}-${serialIndex + 1}`,
+          serialNo: `TP-${index + 1}-${serialIndex + 1}`,
           locationId: location.id,
           status: "in-stock",
           warrantyStart: today.toISOString(),

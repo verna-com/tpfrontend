@@ -95,7 +95,7 @@ export default function ComponentsPage() {
       legalName: sampleCompany?.legalName ?? group.name,
       gstin: sampleCompany?.gstin ?? "",
       address: sampleBranch?.address ?? "Kerala, India",
-      invoicePrefix: sampleCompany?.invoicePrefix ?? "HHYS",
+      invoicePrefix: sampleCompany?.invoicePrefix ?? "TP",
     },
   });
   const columns = useMemo<ColumnDef<DemoProduct>[]>(() => {

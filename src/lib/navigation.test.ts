@@ -39,24 +39,9 @@ const expectedSections: Record<string, SectionId[]> = {
     "reports",
     "admin",
   ],
-  "branch-manager": [
-    "home",
-    "sales",
-    "inventory",
-    "procurement",
-    "finance",
-    "reports",
-  ],
   "sales-executive": ["home", "sales", "inventory", "finance", "reports"],
   "billing-clerk": ["home", "sales", "inventory", "finance"],
   "warehouse-staff": ["home", "inventory", "procurement", "reports"],
-  "purchase-officer": [
-    "home",
-    "inventory",
-    "procurement",
-    "finance",
-    "reports",
-  ],
   accountant: [
     "home",
     "sales",
@@ -67,7 +52,6 @@ const expectedSections: Record<string, SectionId[]> = {
     "group",
     "admin",
   ],
-  viewer: ["home", "inventory", "reports"],
 };
 
 describe("sections per role", () => {
@@ -98,18 +82,18 @@ describe("sections per role", () => {
 
 describe("route guard", () => {
   it.each([
-    ["viewer", "/receivables"],
-    ["viewer", "/invoices"],
+    ["billing-clerk", "/receivables"],
+    ["warehouse-staff", "/invoices"],
     ["warehouse-staff", "/payables"],
     ["warehouse-staff", "/suppliers"],
     ["warehouse-staff", "/reports"],
-    ["branch-manager", "/masters/categories"],
-    ["branch-manager", "/users-roles"],
-    ["branch-manager", "/supplier-bills"],
+    ["sales-executive", "/masters/categories"],
+    ["sales-executive", "/users-roles"],
+    ["sales-executive", "/supplier-bills"],
     ["sales-executive", "/cheques"],
     ["sales-executive", "/billing/counter"],
     ["billing-clerk", "/quotations"],
-    ["purchase-officer", "/billing/counter"],
+    ["warehouse-staff", "/billing/counter"],
     ["company-manager", "/group"],
     ["accountant", "/group/stock"],
   ])("%s cannot open %s", (roleId, path) => {
@@ -122,8 +106,8 @@ describe("route guard", () => {
     ["sales-executive", "/crm/pipeline"],
     ["billing-clerk", "/billing/counter"],
     ["accountant", "/group/receivables"],
-    ["viewer", "/products/prod-1"],
-    ["viewer", "/profile"],
+    ["billing-clerk", "/products/prod-1"],
+    ["accountant", "/profile"],
     ["owner-admin", "/settings/system/logs"],
   ])("%s can open %s", (roleId, path) => {
     expect(canOpenRoute(userFor(roleId), path)).toBe(true);

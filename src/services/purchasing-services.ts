@@ -23,7 +23,7 @@ const variant = productMasterSeed.variants[0]!;
 const tax =
   productMasterSeed.taxRates.find((item) => item.gstPercent === 18) ??
   productMasterSeed.taxRates[0]!;
-const locationId = "branch-kayamkulam-main";
+const locationId = "branch-klp-main";
 function line(index: number): PurchaseLine {
   return {
     variantId: variant.id,
@@ -57,7 +57,7 @@ function seed(): PurchasingSeedData {
     ] as Supplier["type"],
     contactPersons: [`Contact ${index + 1}`],
     phones: [`+91 80000 ${String(index + 1).padStart(5, "0")}`],
-    email: `supplier${index + 1}@demo.hhys.in`,
+    email: `supplier${index + 1}@demo.tpgroup.in`,
     gstin: `32SUPP${String(index + 1).padStart(5, "0")}1Z5`,
     pan: `SUPPL${String(index + 1).padStart(4, "0")}A`,
     billingAddress: `Demo supplier address ${index + 1}, Kerala`,

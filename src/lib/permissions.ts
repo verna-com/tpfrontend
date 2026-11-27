@@ -199,38 +199,6 @@ export const roles: Role[] = [
     ],
   },
   {
-    // Runs one branch: no catalogue, admin or supplier master changes.
-    id: "branch-manager",
-    name: messages.roles.branchManager,
-    permissions: [
-      "dashboard:view",
-      ...inbox,
-      ...salesFull,
-      ...inventoryOperations,
-      ...inventoryValue,
-      "purchase:view",
-      "requisitions:view",
-      "requisitions:create",
-      "requisitions:approve",
-      "purchaseOrders:view",
-      "po:view",
-      "po:approve",
-      "goodsReceived:view",
-      "grn:create",
-      "grn:post",
-      "payments:view",
-      "receivables:view",
-      "receipts:view",
-      "cheques:view",
-      "reports:view",
-      "stockReports:view",
-      "kpis:view",
-      "reports:export",
-      "reports:viewFinancial",
-      "reports:viewMargin",
-    ],
-  },
-  {
     id: "sales-executive",
     name: messages.roles.salesExecutive,
     permissions: [
@@ -292,25 +260,6 @@ export const roles: Role[] = [
     ],
   },
   {
-    id: "purchase-officer",
-    name: messages.roles.purchaseOfficer,
-    permissions: [
-      "dashboard:view",
-      "notifications:viewOwn",
-      ...procurementFull,
-      "products:view",
-      "products:create",
-      "products:edit",
-      "products:viewCost",
-      "stock:view",
-      "stock:viewValue",
-      "reorder:manage",
-      "payables:view",
-      "reports:view",
-      "stockReports:view",
-    ],
-  },
-  {
     id: "accountant",
     name: messages.roles.accountant,
     permissions: [
@@ -345,11 +294,6 @@ export const roles: Role[] = [
       "taxes:manage",
       "audit:view",
     ],
-  },
-  {
-    id: "viewer",
-    name: messages.roles.viewer,
-    permissions: ["dashboard:view", "reports:view", "products:view"],
   },
 ];
 

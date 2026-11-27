@@ -52,7 +52,7 @@ export const policies: ApprovalPolicy[] = types.map((documentType, i) => ({
     {
       order: 1,
       name: "Manager review",
-      approverType: i % 3 ? "branch-manager" : "accountant",
+      approverType: i % 3 ? "company-manager" : "accountant",
       approverRefs: [],
       mode: "any-one",
       slaHours: 8,

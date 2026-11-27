@@ -10,7 +10,7 @@ function user(roleId: string): User {
   return {
     id: "u1",
     name: "Demo",
-    email: "demo@hhys.in",
+    email: "demo@tpgroup.in",
     roleId,
     companyAccess: [],
     branchAccess: [],
@@ -23,13 +23,15 @@ describe("permissions", () => {
     expect(canViewGroup(user("owner-admin"))).toBe(true);
   });
 
-  it("hides cost data from viewers", () => {
-    expect(hasPermission(user("viewer"), "products:view")).toBe(true);
-    expect(hasPermission(user("viewer"), "products:viewCost")).toBe(false);
+  it("hides cost data from cashiers", () => {
+    expect(hasPermission(user("billing-clerk"), "products:view")).toBe(true);
+    expect(hasPermission(user("billing-clerk"), "products:viewCost")).toBe(
+      false,
+    );
   });
 
   it("takes the role from the user's account", () => {
-    expect(getEffectiveRole(user("viewer"))?.id).toBe("viewer");
+    expect(getEffectiveRole(user("accountant"))?.id).toBe("accountant");
     expect(getEffectiveRole(null)).toBeNull();
   });
 

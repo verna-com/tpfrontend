@@ -24,7 +24,7 @@ describe("Can", () => {
   });
 
   it("renders the fallback for roles without the permission", () => {
-    signInAs("viewer");
+    signInAs("billing-clerk");
     render(
       <Can permission="products:viewCost" fallback={<span>Hidden</span>}>
         <span>Cost ₹420</span>

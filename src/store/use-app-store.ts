@@ -85,7 +85,7 @@ export const useAppStore = create<AppState>()(
       setHydrated: (hydrated) => set({ hydrated }),
     }),
     {
-      name: "hhys-erp-demo-state",
+      name: "tpgroup-erp-demo-state",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state) => ({

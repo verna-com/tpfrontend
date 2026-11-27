@@ -15,8 +15,8 @@ import type {
 const companies: CompanyProfile[] = [
   {
     id: "company-tiles",
-    name: "HHYS Tiles",
-    legalName: "HHYS Tiles Private Limited",
+    name: "TP Tiles",
+    legalName: "TP Tiles Private Limited",
     companyType: "trading",
     gstRegistrations: [
       {
@@ -34,8 +34,8 @@ const companies: CompanyProfile[] = [
   },
   {
     id: "company-fittings",
-    name: "HHYS Fittings",
-    legalName: "HHYS Fittings Private Limited",
+    name: "TP Fittings",
+    legalName: "TP Fittings Private Limited",
     companyType: "trading",
     gstRegistrations: [
       {
@@ -53,8 +53,8 @@ const companies: CompanyProfile[] = [
   },
   {
     id: "company-materials",
-    name: "HHYS Materials",
-    legalName: "HHYS Materials Private Limited",
+    name: "TP Materials",
+    legalName: "TP Materials Private Limited",
     companyType: "trading",
     gstRegistrations: [
       {
@@ -75,8 +75,8 @@ const branches: BranchProfile[] = [
   {
     id: "branch-kayamkulam",
     companyId: companies[0]!.id,
-    name: "Kayamkulam",
-    address: "Kayamkulam, Kerala",
+    name: "Kalpetta",
+    address: "Kalpetta, Kerala",
     operatingCompanyIds: companies.slice(0, 2).map((x) => x.id),
     isSharedPremises: true,
     managerUserId: "user-2",
@@ -85,8 +85,8 @@ const branches: BranchProfile[] = [
   {
     id: "branch-kollam",
     companyId: companies[0]!.id,
-    name: "Kollam",
-    address: "Kollam, Kerala",
+    name: "Sulthan Bathery",
+    address: "Sulthan Bathery, Kerala",
     operatingCompanyIds: [companies[0]!.id, companies[2]!.id],
     isSharedPremises: true,
     managerUserId: "user-3",
@@ -95,8 +95,8 @@ const branches: BranchProfile[] = [
   {
     id: "branch-kochi",
     companyId: companies[2]!.id,
-    name: "Kochi",
-    address: "Kochi, Kerala",
+    name: "Calicut",
+    address: "Calicut, Kerala",
     operatingCompanyIds: companies.map((x) => x.id),
     isSharedPremises: true,
     managerUserId: "user-4",
@@ -104,8 +104,8 @@ const branches: BranchProfile[] = [
   },
 ];
 const group: Group = {
-  id: "group-hhys",
-  name: "HHYS Group",
+  id: "group-tp",
+  name: "TP Group",
   baseCurrency: "INR",
   defaultFinancialYearStart: "04-01",
   settings: { eliminateInterCompany: true, creditExposurePolicy: "both" },

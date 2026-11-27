@@ -8,13 +8,10 @@ import { cn } from "@/lib/utils";
 const roleIcons: Record<string, IconName> = {
   "owner-admin": "ShieldCheck",
   "company-manager": "Building2",
-  "branch-manager": "Store",
   "sales-executive": "Kanban",
   "billing-clerk": "Receipt",
   "warehouse-staff": "Boxes",
-  "purchase-officer": "Truck",
   accountant: "Landmark",
-  viewer: "Eye",
 };
 
 /** Demo sign-in: one card per role, keyboard-operable as a radio group. */
