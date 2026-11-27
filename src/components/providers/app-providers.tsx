@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "next-themes";
+import { Toaster } from "sonner";
+import { Button, Skeleton, TooltipProvider } from "@/components/ui/primitives";
+import { apiConfig } from "@/lib/api/client";
+import { messages } from "@/lib/messages";
+import { prepareDataLayer } from "@/services/registry";
+import { useAppStore } from "@/store/use-app-store";
+
+function StoreHydrator() {
+  const density = useAppStore((state) => state.density);
+  useEffect(() => {
+    Promise.resolve(useAppStore.persist.rehydrate()).finally(() =>
+      useAppStore.getState().setHydrated(true),
+    );
+  }, []);
+  useEffect(() => {
+    document.documentElement.dataset.density = density;
+  }, [density]);
+  return null;
+}
+
+const dataLayerTimeoutMs = 15_000;
+
+/** In msw mode, requests fail until the service worker is active. */
+function useDataLayerState() {
+  const [state, setState] = useState<"starting" | "ready" | "failed">(
+    apiConfig.mode === "msw" ? "starting" : "ready",
+  );
+  useEffect(() => {
+    // Mock mode: start fetching the mock data chunk without holding the page.
+    if (apiConfig.mode === "mock") void prepareDataLayer();
+  }, []);
+  useEffect(() => {
+    if (state !== "starting") return;
+    const timeout = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("timeout")), dataLayerTimeoutMs),
+    );
+    void Promise.race([prepareDataLayer(), timeout]).then(
+      () => setState("ready"),
+      (error: unknown) => {
+        console.error("Mock API did not start", error);
+        setState("failed");
+      },
+    );
+  }, [state]);
+  return state;
+}
+
+export function AppProviders({ children }: { children: ReactNode }) {
+  const dataLayer = useDataLayerState();
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { staleTime: 30_000, retry: 0, refetchOnWindowFocus: false },
+        },
+      }),
+  );
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <TooltipProvider>
+          <StoreHydrator />
+          {dataLayer === "ready" ? (
+            children
+          ) : dataLayer === "failed" ? (
+            <main className="grid min-h-screen place-items-center p-6 text-center">
+              <div className="max-w-sm space-y-3" role="alert">
+                <p className="font-semibold">{messages.errors.title}</p>
+                <p className="text-muted-foreground text-sm">
+                  {messages.errors.mockApiUnavailable}
+                </p>
+                <Button onClick={() => window.location.reload()}>
+                  {messages.errors.retry}
+                </Button>
+              </div>
+            </main>
+          ) : (
+            <main
+              className="grid min-h-screen place-items-center"
+              aria-label={messages.common.loading}
+            >
+              <Skeleton className="h-6 w-44" />
+            </main>
+          )}
+          <Toaster position="top-right" closeButton />
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
+}

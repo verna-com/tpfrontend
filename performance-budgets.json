@@ -1,0 +1,28 @@
+{
+  "$comment": "Budgets enforced in CI. Raise one only with a reason in the PR; see docs/PERFORMANCE.md.",
+  "bundle": {
+    "firstLoadGzipKb": {
+      "default": 310,
+      "/dashboard": 270,
+      "/login": 300,
+      "/products/new": 330,
+      "/products/[productId]/edit": 330,
+      "/dev/components": 350
+    },
+    "largestChunkGzipKb": 80
+  },
+  "lighthouse": {
+    "version": "12.8.2",
+    "routes": ["/login", "/dashboard", "/invoices", "/stock", "/products"],
+    "minScores": {
+      "performance": 0.85,
+      "accessibility": 0.95,
+      "best-practices": 0.9
+    },
+    "maxMetrics": {
+      "largest-contentful-paint": 2500,
+      "total-blocking-time": 200,
+      "cumulative-layout-shift": 0.1
+    }
+  }
+}

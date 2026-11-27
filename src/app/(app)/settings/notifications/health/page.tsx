@@ -1,0 +1,4 @@
+import { HelpPage } from "@/features/settings/settings-pages";
+export default function Page() {
+  return <HelpPage />;
+}

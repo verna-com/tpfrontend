@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+next-env.d.ts
+public/mockServiceWorker.js
+api-contract/openapi.yaml
+playwright-report
+test-results
+lighthouse-report

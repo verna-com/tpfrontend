@@ -1,0 +1,56 @@
+import { canViewGroup } from "@/lib/permissions";
+import { branches, companies } from "@/mocks/seed";
+import { mockAuthService } from "@/services/mock-auth-service";
+import { useAppStore } from "@/store/use-app-store";
+import type { User } from "@/types/domain";
+
+/** What a server would derive from the session cookie: never sent by the client. */
+export interface Grants {
+  allowedCompanyIds: string[];
+  allowedBranchIds: string[];
+}
+
+export interface DemoIdentity {
+  user: User | null;
+}
+
+/** The signed-in user. The role comes from the account; there is no switching. */
+export function resolveDemoIdentity(state: {
+  userId: string | null;
+}): DemoIdentity {
+  return {
+    user: state.userId ? mockAuthService.getUserById(state.userId) : null,
+  };
+}
+
+/** Demo sign-in: picks the seeded user for a role. Not available with a real backend. */
+export function demoUserForRole(roleId: string): User | null {
+  return mockAuthService.findUserForRole(roleId);
+}
+
+export function accessibleCompaniesFor(user: User | null) {
+  return companies.filter((item) => user?.companyAccess.includes(item.id));
+}
+
+/** Branches the user may work in for the selected company, or across the group when none is selected. */
+export function accessibleBranchesFor(
+  identity: DemoIdentity,
+  companyId: string | null,
+) {
+  const groupView = companyId === null && canViewGroup(identity.user);
+  return branches.filter(
+    (branch) =>
+      (identity.user?.branchAccess.includes(branch.id) ?? false) &&
+      (groupView || branch.companyId === companyId),
+  );
+}
+
+export function demoGrants(companyId: string | null | undefined): Grants {
+  const identity = resolveDemoIdentity(useAppStore.getState());
+  return {
+    allowedCompanyIds: identity.user?.companyAccess ?? [],
+    allowedBranchIds: accessibleBranchesFor(identity, companyId ?? null).map(
+      (branch) => branch.id,
+    ),
+  };
+}

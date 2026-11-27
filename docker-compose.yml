@@ -1,0 +1,8 @@
+services:
+  hhys-web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_DATA_MODE: mock
+        NEXT_PUBLIC_APP_VERSION: 0.1.0
+    ports: ["3000:3000"]

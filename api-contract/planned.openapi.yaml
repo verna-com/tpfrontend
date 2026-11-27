@@ -1,0 +1,272 @@
+openapi: 3.1.0
+info:
+  title: HHYS Inframart API
+  version: 1.0.0
+  description: Contract-only API. Server-side authorization, scope and business rules are mandatory.
+servers:
+  - url: https://api.example.invalid/v1
+tags:
+  - name: Auth
+  - name: Organisation
+  - name: Sales
+  - name: Inventory
+  - name: Accounts
+  - name: Workflow
+  - name: Reports
+  - name: System
+paths:
+  /meta:
+    get:
+      tags: [System]
+      responses:
+        "200":
+          description: API metadata
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Meta" } },
+            }
+  /me:
+    get:
+      tags: [Auth]
+      responses:
+        "200":
+          description: Effective user and grants
+          content:
+            {
+              application/json: { schema: { $ref: "#/components/schemas/Me" } },
+            }
+  /invoices:
+    get:
+      tags: [Sales]
+      parameters:
+        [
+          { $ref: "#/components/parameters/Limit" },
+          { $ref: "#/components/parameters/Cursor" },
+        ]
+      responses:
+        "200":
+          {
+            description: Invoice collection,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Page" } },
+              },
+          }
+  /invoices/{id}/post:
+    post:
+      tags: [Sales]
+      parameters:
+        [
+          { $ref: "#/components/parameters/ResourceId" },
+          { $ref: "#/components/parameters/IdempotencyKey" },
+          { $ref: "#/components/parameters/ApprovalRequestId" },
+        ]
+      responses:
+        "200":
+          {
+            description: Posted invoice,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Document" } },
+              },
+          }
+        "409": { $ref: "#/components/responses/Problem" }
+  /approvals:
+    get:
+      {
+        tags: [Workflow],
+        responses:
+          {
+            "200":
+              {
+                description: Approval requests,
+                content:
+                  {
+                    application/json:
+                      { schema: { $ref: "#/components/schemas/Page" } },
+                  },
+              },
+          },
+      }
+  /approvals/{id}/decisions:
+    post:
+      tags: [Workflow]
+      parameters:
+        [
+          { $ref: "#/components/parameters/ResourceId" },
+          { $ref: "#/components/parameters/IdempotencyKey" },
+        ]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                { schema: { $ref: "#/components/schemas/Decision" } },
+            },
+        }
+      responses:
+        {
+          "200": { description: Decision accepted },
+          "409": { $ref: "#/components/responses/Problem" },
+        }
+  /reports/{id}/run:
+    post:
+      {
+        tags: [Reports],
+        parameters: [{ $ref: "#/components/parameters/ResourceId" }],
+        responses:
+          {
+            "200":
+              {
+                description: Report result,
+                content:
+                  {
+                    application/json:
+                      { schema: { $ref: "#/components/schemas/ReportResult" } },
+                  },
+              },
+          },
+      }
+  /jobs/{id}:
+    get:
+      {
+        tags: [System],
+        parameters: [{ $ref: "#/components/parameters/ResourceId" }],
+        responses:
+          {
+            "200":
+              {
+                description: Job status,
+                content:
+                  {
+                    application/json:
+                      { schema: { $ref: "#/components/schemas/Job" } },
+                  },
+              },
+          },
+      }
+components:
+  parameters:
+    ResourceId: { name: id, in: path, required: true, schema: { type: string } }
+    Limit:
+      {
+        name: limit,
+        in: query,
+        schema: { type: integer, maximum: 200, default: 50 },
+      }
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+    IdempotencyKey:
+      {
+        name: Idempotency-Key,
+        in: header,
+        required: true,
+        schema: { type: string },
+      }
+    ApprovalRequestId:
+      { name: X-Approval-Request-Id, in: header, schema: { type: string } }
+  responses:
+    Problem:
+      {
+        description: RFC 9457 problem,
+        content:
+          {
+            application/problem+json:
+              { schema: { $ref: "#/components/schemas/Problem" } },
+          },
+      }
+  schemas:
+    Meta:
+      {
+        type: object,
+        required: [apiVersion, build, serverTime],
+        properties:
+          {
+            apiVersion: { type: string },
+            build: { type: string },
+            serverTime: { type: string, format: date-time },
+            maintenance: { type: boolean },
+          },
+      }
+    Me:
+      {
+        type: object,
+        properties:
+          {
+            id: { type: string },
+            permissions: { type: array, items: { type: string } },
+            scopes: { type: array, items: { type: string } },
+          },
+      }
+    Page:
+      {
+        type: object,
+        properties:
+          {
+            rows:
+              {
+                type: array,
+                items: { type: object, additionalProperties: true },
+              },
+            total: { type: integer },
+            nextCursor: { type: string },
+          },
+      }
+    Document:
+      {
+        type: object,
+        properties:
+          {
+            id: { type: string },
+            status: { type: string },
+            version: { type: integer },
+          },
+      }
+    Decision:
+      {
+        type: object,
+        required: [action],
+        properties:
+          {
+            action:
+              { type: string, enum: [approve, reject, requested-changes] },
+            comment: { type: string },
+          },
+      }
+    ReportResult:
+      {
+        type: object,
+        properties:
+          {
+            rows: { type: array, items: { type: object } },
+            totals: { type: object, additionalProperties: { type: integer } },
+          },
+      }
+    Job:
+      {
+        type: object,
+        properties:
+          {
+            id: { type: string },
+            status: { type: string },
+            progress: { type: integer },
+          },
+      }
+    Problem:
+      {
+        type: object,
+        required: [status, code, correlationId],
+        properties:
+          {
+            type: { type: string },
+            title: { type: string },
+            status: { type: integer },
+            code: { type: string },
+            detail: { type: string },
+            correlationId: { type: string },
+            fieldErrors: { type: object },
+          },
+      }

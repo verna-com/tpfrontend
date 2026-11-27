@@ -1,0 +1,37 @@
+import "@/lib/zod-config";
+import { z } from "zod";
+export const customerLiteSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  name: z.string().min(1),
+  type: z.enum(["retail", "contractor", "dealer", "project", "institution"]),
+  phone: z.string().min(1),
+  email: z.string().email().optional(),
+  gstin: z.string().optional(),
+  billingAddress: z.string().min(1),
+  shippingAddresses: z.array(z.string()),
+  state: z.string().min(1),
+  stateCode: z.string().min(1),
+  priceListId: z.string().min(1),
+  creditLimit: z.number().nonnegative(),
+  creditDays: z.number().int().nonnegative(),
+  status: z.enum(["active", "inactive"]),
+});
+export const salesLineSchema = z.object({
+  variantId: z.string().min(1),
+  description: z.string().min(1),
+  hsnCode: z.string(),
+  quantity: z.number().positive(),
+  unit: z.string().min(1),
+  baseQuantity: z.number().positive(),
+  rate: z.number().int().nonnegative(),
+  discountType: z.enum(["percent", "amount"]),
+  discountValue: z.number().nonnegative(),
+  taxId: z.string(),
+  cgst: z.number().nonnegative(),
+  sgst: z.number().nonnegative(),
+  igst: z.number().nonnegative(),
+  cess: z.number().nonnegative(),
+  taxableValue: z.number().nonnegative(),
+  lineTotal: z.number().nonnegative(),
+});

@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-shell: var(--shell);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-accent-gradient-from: var(--accent-gradient-from);
+  --color-accent-gradient-to: var(--accent-gradient-to);
+  --color-auth-panel: var(--auth-panel);
+  --color-auth-accent: var(--auth-accent);
+  --color-auth-ink: var(--auth-ink);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-shell: var(--radius-shell);
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+}
+
+:root {
+  color-scheme: light;
+  --font-geist: "Geist", "Inter", Arial, sans-serif;
+  --background: #ebf0f4;
+  --foreground: #010001;
+  --shell: #f3f6f9;
+  --card: #ffffff;
+  --card-foreground: #010001;
+  --muted: #f3f6f9;
+  --muted-foreground: #616b78;
+  --primary: #010001;
+  --primary-foreground: #ffffff;
+  --brand: #010001;
+  --accent: #f95b15;
+  --accent-gradient-from: #fe9968;
+  --accent-gradient-to: #ed5515;
+  --auth-panel: #111318;
+  --auth-accent: #ff9467;
+  --auth-ink: #111318;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #22262d;
+  --destructive: #b3332f;
+  --success: #0f6b3e;
+  --warning: #8f5c00;
+  --info: #2762a9;
+  --success-soft: #dcfce7;
+  --warning-soft: #fef3c7;
+  --danger-soft: #fee2e2;
+  --border: #e3e8ee;
+  --input: #e3e8ee;
+  --ring: #f95b15;
+  --radius-shell: 2.5rem;
+  --radius-card: 1.6rem;
+  --radius-control: 9999px;
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 4%), 0 8px 24px rgb(16 24 40 / 5%);
+  --shadow-lift: 0 14px 34px rgb(16 24 40 / 9%);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b0d10;
+  --foreground: #f5f7fa;
+  --shell: #101317;
+  --card: #14171c;
+  --card-foreground: #f5f7fa;
+  --muted: #1c2026;
+  --muted-foreground: #9aa4b2;
+  --primary: #f5f7fa;
+  --primary-foreground: #101114;
+  --brand: #f5f7fa;
+  --accent: #f95b15;
+  --accent-gradient-from: #fe9968;
+  --accent-gradient-to: #ed5515;
+  --auth-panel: #111318;
+  --auth-accent: #ff9467;
+  --auth-ink: #111318;
+  --secondary: #1c2026;
+  --secondary-foreground: #f5f7fa;
+  --destructive: #ef6a63;
+  --success: #4ade80;
+  --warning: #f5b301;
+  --info: #7db5ff;
+  --success-soft: rgb(74 222 128 / 14%);
+  --warning-soft: rgb(245 179 1 / 14%);
+  --danger-soft: rgb(239 106 99 / 14%);
+  --border: #2a3038;
+  --input: #2a3038;
+  --ring: #ff8048;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 20%), 0 8px 24px rgb(0 0 0 / 22%);
+  --shadow-lift: 0 14px 34px rgb(0 0 0 / 35%);
+}
+
+/* Element defaults sit in the base layer so Tailwind utilities can override them. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist), Arial, sans-serif;
+    font-feature-settings: "ss01" on;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  .lucide {
+    stroke-width: 1.75;
+  }
+  button {
+    cursor: pointer;
+  }
+  ::selection {
+    color: var(--primary-foreground);
+    background: var(--brand);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+.surface-shadow {
+  box-shadow: var(--shadow-soft);
+}
+.surface-lift {
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+.surface-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+/*
+ * On a card that scrolls with its scrollbar hidden: a soft shadow at the top or
+ * bottom edge while there is more to scroll that way. The card-coloured covers
+ * scroll with the content and hide each shadow at that end. Keeps the card's
+ * background colour.
+ */
+.scroll-shadow-y {
+  --scroll-shadow: color-mix(in oklab, var(--foreground) 16%, transparent);
+  background-image:
+    linear-gradient(var(--card) 30%, transparent),
+    linear-gradient(transparent, var(--card) 70%),
+    radial-gradient(farthest-side at 50% 0, var(--scroll-shadow), transparent),
+    radial-gradient(
+      farthest-side at 50% 100%,
+      var(--scroll-shadow),
+      transparent
+    );
+  background-position: top, bottom, top, bottom;
+  background-size:
+    100% 2.5rem,
+    100% 2.5rem,
+    100% 0.875rem,
+    100% 0.875rem;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+}
+[data-density="compact"] .table-row {
+  min-height: 2.35rem;
+  font-size: 0.8125rem;
+}
+[data-density="comfortable"] .table-row {
+  min-height: 3.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,13 @@
+# What `vercel deploy` leaves out: the same as .gitignore, plus local files
+# that are not part of the app.
+node_modules/
+.next/
+coverage/
+playwright-report/
+lighthouse-report/
+test-results/
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+*.skill

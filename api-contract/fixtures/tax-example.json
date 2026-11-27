@@ -1,0 +1,4 @@
+{
+  "input": { "taxablePaise": 100000, "ratePercent": 18, "sameState": true },
+  "expected": { "cgstPaise": 9000, "sgstPaise": 9000, "igstPaise": 0 }
+}
