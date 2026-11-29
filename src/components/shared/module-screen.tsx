@@ -46,6 +46,7 @@ export function AddButton({
 export interface PrimaryAction {
   label: string;
   permission: Permission;
+  onClick?: () => void;
 }
 
 export function ModuleScreen({
@@ -82,7 +83,9 @@ export function ModuleScreen({
           showAction || actions ? (
             <>
               {actions}
-              {showAction ? <AddButton label={action.label} /> : null}
+              {showAction ? (
+                <AddButton label={action.label} onClick={action.onClick} />
+              ) : null}
             </>
           ) : null
         }

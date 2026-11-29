@@ -100,6 +100,41 @@ export interface Allocation {
   openItemId: string;
   amount: Paise;
 }
+
+export interface PaymentAllocationRequest {
+  allocations: Allocation[];
+  allocationMode?: "automatic" | "manual";
+}
+
+export interface ReceiptRequest {
+  customerId: string;
+  amount: Paise;
+  mode: PaymentMode;
+  reference?: string;
+  allocations?: Allocation[];
+  allocationMode?: "automatic" | "manual";
+}
+
+export interface SupplierPaymentRequest {
+  supplierId: string;
+  amount: Paise;
+  mode: PaymentMode;
+  reference?: string;
+  allocations?: Allocation[];
+  allocationMode?: "automatic" | "manual";
+}
+
+export interface ReconciliationResult {
+  stock: { checked: number; differences: unknown[] };
+  parties: { checked: number; differences: unknown[] };
+  openItems: {
+    checked: number;
+    differences: unknown[];
+    orphanAllocations: Array<{ paymentId: string; openItemId: string }>;
+  };
+  payments: { checked: number; differences: unknown[]; advances: Paise };
+  reconciled: boolean;
+}
 export interface Receipt {
   id: string;
   receiptNo: string;

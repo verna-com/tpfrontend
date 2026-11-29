@@ -3,9 +3,15 @@ import {
   actions,
   resources,
   type ActionId,
+  type ActionSpec,
   type ResourceSpec,
 } from "@/services/api/resources";
-import type { InventoryQuery, Scope, Services } from "@/services/ports";
+import type {
+  InventoryQuery,
+  Scope,
+  Services,
+  WriteOptions,
+} from "@/services/ports";
 
 /**
  * A mock /v1 API answered by an in-memory implementation of the ports. The
@@ -22,6 +28,7 @@ interface RequestContext {
   scope: Scope;
   params: Record<string, string>;
   body: unknown;
+  options: WriteOptions;
 }
 
 function scopeFrom(request: Request): Scope {
@@ -57,6 +64,7 @@ function problem(request: Request, status: number, detail: string) {
   const titles: Record<number, string> = {
     403: "Forbidden",
     404: "Not found",
+    409: "Conflict",
     422: "Unprocessable content",
   };
   return HttpResponse.json(
@@ -73,8 +81,13 @@ function problem(request: Request, status: number, detail: string) {
 
 /** Mock service errors are plain Errors; map them to the statuses a server would use. */
 function statusFor(message: string) {
+  if (/idempotency key/i.test(message)) return 409;
   if (/not found/i.test(message)) return 404;
-  if (/outside the current organization scope|permission/i.test(message))
+  if (
+    /outside the (current organization|permitted) scope|permission/i.test(
+      message,
+    )
+  )
     return 403;
   return 422;
 }
@@ -86,6 +99,7 @@ async function respond(
 ) {
   try {
     const result = await run();
+    if (result instanceof Response) return result;
     if (result === undefined) return new HttpResponse(null, { status: 204 });
     if (result === null) return problem(request, 404, "Not found.");
     return HttpResponse.json(result, { status: success });
@@ -108,6 +122,11 @@ async function contextOf(
       Object.entries(params).map(([name, value]) => [name, String(value)]),
     ),
     body: text ? JSON.parse(text) : undefined,
+    options: {
+      ...(request.headers.get("Idempotency-Key")
+        ? { idempotencyKey: request.headers.get("Idempotency-Key")! }
+        : {}),
+    },
   };
 }
 
@@ -189,7 +208,8 @@ function resourceHandlers(
 function actionHandlers(
   services: Services,
 ): Record<ActionId, (context: RequestContext) => Promise<unknown>> {
-  const { catalog, inventory, sales, purchasing, accounts } = services;
+  const { catalog, inventory, sales, purchasing, accounts, attendance } =
+    services;
   return {
     "catalog.prices.previewBulkAdjustment": (c) =>
       catalog.prices.previewBulkAdjustment(c.body as never, c.scope),
@@ -200,9 +220,77 @@ function actionHandlers(
     "inventory.settings.get": (c) => inventory.settings.get(c.scope),
     "sales.settings.get": (c) => sales.settings.get(c.scope),
     "sales.invoices.counterSale": (c) =>
-      sales.invoices.create(c.body as never, c.scope),
+      sales.invoices.create(c.body as never, c.scope, c.options),
+    "sales.invoices.createDraft": (c) =>
+      sales.invoices.createDraft(c.body as never, c.scope, c.options),
+    "sales.invoices.confirm": (c) =>
+      sales.invoices.confirm(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
     "purchasing.settings.get": (c) => purchasing.settings.get(c.scope),
+    "purchasing.goods-receipts.create": (c) =>
+      purchasing.goodsReceipts.create(c.body as never, c.scope, c.options),
+    "purchasing.goods-receipts.confirm": (c) =>
+      purchasing.goodsReceipts.confirm(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
+    "purchasing.supplier-bills.create": (c) =>
+      purchasing.supplierBills.create(c.body as never, c.scope, c.options),
+    "purchasing.supplier-bills.confirm": (c) =>
+      purchasing.supplierBills.confirm(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
     "accounts.settings.get": (c) => accounts.settings.get(c.scope),
+    "accounts.receipts.record": (c) =>
+      accounts.receipts.record(c.body as never, c.scope, c.options),
+    "accounts.payments.record": (c) =>
+      accounts.payments.record(c.body as never, c.scope, c.options),
+    "accounts.payments.allocate": (c) =>
+      accounts.payments.allocate(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
+    "accounts.reconciliation.get": (c) => accounts.reconcile(c.scope),
+    "attendance.punches.record": (c) =>
+      attendance.punches.record(c.body as never, c.scope, c.options),
+    "attendance.leaves.apply": (c) =>
+      attendance.leaves.apply(c.body as never, c.scope, c.options),
+    "attendance.leaves.decide": (c) =>
+      attendance.leaves.decide(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
+    "attendance.permissions.apply": (c) =>
+      attendance.permissions.apply(c.body as never, c.scope, c.options),
+    "attendance.permissions.decide": (c) =>
+      attendance.permissions.decide(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
+    "attendance.comp-offs.apply": (c) =>
+      attendance.compOffs.apply(c.body as never, c.scope, c.options),
+    "attendance.comp-offs.decide": (c) =>
+      attendance.compOffs.decide(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
     "reporting.run": (c) =>
       services.reporting.run(c.params.id ?? "", c.body as never),
     "dashboard.snapshot": (c) => services.dashboard.snapshot(c.scope),
@@ -227,7 +315,7 @@ export function createHandlers(
   );
   const implementations = actionHandlers(services);
   const actionList = (Object.keys(actions) as ActionId[]).map((id) => {
-    const spec = actions[id];
+    const spec: ActionSpec = actions[id];
     const path = `${baseUrl}${spec.path.replace(/\{(\w+)\}/g, ":$1")}`;
     const method = spec.method === "get" ? http.get : http.post;
     return method(path, async ({ request, params }) => {
@@ -235,7 +323,7 @@ export function createHandlers(
       return respond(
         request,
         () => implementations[id](context),
-        spec.method === "post" && id.endsWith(".record") ? 201 : 200,
+        spec.successStatus ?? 200,
       );
     });
   });

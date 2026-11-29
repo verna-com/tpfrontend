@@ -14,7 +14,7 @@ describe("Can", () => {
   beforeEach(() => useAppStore.setState({ userId: null }));
 
   it("shows restricted content to roles that hold the permission", () => {
-    signInAs("owner-admin");
+    signInAs("admin");
     render(
       <Can permission="products:viewCost" fallback={<span>Hidden</span>}>
         <span>Cost ₹420</span>

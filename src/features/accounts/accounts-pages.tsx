@@ -1,12 +1,15 @@
 "use client";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
+import Link from "next/link";
 import {
+  Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   Skeleton,
 } from "@/components/ui/primitives";
+import { usePermission } from "@/components/shared/can";
 import { ModuleScreen, ResourceTable } from "@/components/shared/module-screen";
 import { StatCard } from "@/components/shared/stat-card";
 import { formatINR } from "@/lib/formatters";
@@ -20,6 +23,23 @@ import {
   usePaymentTerms,
   useReceipts,
 } from "@/hooks/use-accounts";
+import { CustomerFormDialog } from "@/features/accounts/customer-workflows";
+import {
+  BankAccountDialog,
+  PaymentModeDialog,
+  PaymentTermDialog,
+} from "@/features/accounts/payment-master-workflows";
+import {
+  ReceiptRecordDialog,
+  SupplierPaymentRecordDialog,
+} from "@/features/accounts/payment-recording-workflows";
+import type {
+  BankAccount,
+  Customer,
+  PaymentModeMaster,
+  PaymentTerm,
+} from "@/types/accounts";
+
 type Mode =
   | "receivables"
   | "customers"
@@ -58,10 +78,28 @@ export function AccountsPage({ mode }: { mode: Mode }) {
   if (mode === "settings") return <Settings />;
   return <Overview />;
 }
+
 function Customers() {
   const q = useCustomers({ pageSize: 100 });
+  const canCreate = usePermission("customers:create");
+  const canEdit = usePermission("customers:edit");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<Customer | null>(null);
+
   return (
-    <Screen mode="customers" query={q}>
+    <Screen
+      mode="customers"
+      query={q}
+      action={
+        canCreate
+          ? {
+              label: "New customer",
+              permission: "customers:create",
+              onClick: () => setCreateOpen(true),
+            }
+          : undefined
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle>
@@ -71,28 +109,89 @@ function Customers() {
         <CardContent>
           <ResourceTable
             rows={(q.data?.rows ?? []).map((x) => ({
+              id: x.id,
               code: x.code,
               customer: x.name,
               type: x.type,
+              phone: x.phone,
               credit: x.creditHold ? "On hold" : formatINR(x.creditLimit),
+              status: x.status,
+              _raw: x,
             }))}
             columns={[
               { key: "code", label: "Code" },
-              { key: "customer", label: "Customer" },
+              {
+                key: "customer",
+                label: "Customer",
+                render: (v, row) => (
+                  <Link
+                    href={`/customers/${String(row.id)}`}
+                    className="text-brand font-medium hover:underline"
+                  >
+                    {String(v)}
+                  </Link>
+                ),
+              },
               { key: "type", label: "Type" },
+              { key: "phone", label: "Phone" },
               { key: "credit", label: "Credit" },
+              { key: "status", label: "Status" },
+              ...(canEdit
+                ? [
+                    {
+                      key: "_actions",
+                      label: "Actions",
+                      render: (_: unknown, row: Record<string, unknown>) => (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditing(row._raw as Customer)}
+                        >
+                          Edit
+                        </Button>
+                      ),
+                    },
+                  ]
+                : []),
             ]}
             total={q.data?.total}
           />
         </CardContent>
       </Card>
+      {createOpen ? (
+        <CustomerFormDialog open={createOpen} onOpenChange={setCreateOpen} />
+      ) : null}
+      {editing ? (
+        <CustomerFormDialog
+          key={editing.id}
+          open={Boolean(editing)}
+          onOpenChange={(open) => !open && setEditing(null)}
+          customer={editing}
+        />
+      ) : null}
     </Screen>
   );
 }
+
 function Receipts() {
   const q = useReceipts({ pageSize: 100 });
+  const canCreate = usePermission("receipts:create");
+  const [recordOpen, setRecordOpen] = useState(false);
+
   return (
-    <Screen mode="receipts" query={q}>
+    <Screen
+      mode="receipts"
+      query={q}
+      action={
+        canCreate
+          ? {
+              label: "Record receipt",
+              permission: "receipts:create",
+              onClick: () => setRecordOpen(true),
+            }
+          : undefined
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle>Posted receipts</CardTitle>
@@ -105,6 +204,7 @@ function Receipts() {
               customer: r.customerId,
               amount: r.amount,
               mode: r.mode,
+              date: r.date,
             }))}
             columns={[
               { key: "receipt", label: "Receipt" },
@@ -115,18 +215,36 @@ function Receipts() {
                 render: (v) => formatINR(Number(v)),
               },
               { key: "mode", label: "Mode" },
+              { key: "date", label: "Date" },
             ]}
             total={q.data?.total}
           />
         </CardContent>
       </Card>
+      <ReceiptRecordDialog open={recordOpen} onOpenChange={setRecordOpen} />
     </Screen>
   );
 }
+
 function Payments() {
   const q = usePayments({ pageSize: 100 });
+  const canCreate = usePermission("supplierPayments:create");
+  const [recordOpen, setRecordOpen] = useState(false);
+
   return (
-    <Screen mode="payments" query={q}>
+    <Screen
+      mode="payments"
+      query={q}
+      action={
+        canCreate
+          ? {
+              label: "Record payment",
+              permission: "supplierPayments:create",
+              onClick: () => setRecordOpen(true),
+            }
+          : undefined
+      }
+    >
       <Card>
         <CardHeader>
           <CardTitle>Supplier payment history</CardTitle>
@@ -139,6 +257,7 @@ function Payments() {
               supplier: r.supplierId,
               amount: r.amount,
               mode: r.mode,
+              date: r.date,
             }))}
             columns={[
               { key: "payment", label: "Payment" },
@@ -149,14 +268,20 @@ function Payments() {
                 render: (v) => formatINR(Number(v)),
               },
               { key: "mode", label: "Mode" },
+              { key: "date", label: "Date" },
             ]}
             total={q.data?.total}
           />
         </CardContent>
       </Card>
+      <SupplierPaymentRecordDialog
+        open={recordOpen}
+        onOpenChange={setRecordOpen}
+      />
     </Screen>
   );
 }
+
 function Overview() {
   const items = useOpenItems({ pageSize: 500 });
   const receipts = useReceipts({ pageSize: 500 });
@@ -227,11 +352,20 @@ function Overview() {
     </Screen>
   );
 }
+
 /** PDF 1 §13: payment modes with reference rules, terms, and bank/cash accounts. */
 function PaymentMasters() {
   const modes = usePaymentModes({ pageSize: 100 });
   const terms = usePaymentTerms({ pageSize: 100 });
   const banks = useBankAccounts({ pageSize: 100 });
+  const canManage = usePermission("payments:view");
+  const [modeOpen, setModeOpen] = useState(false);
+  const [editMode, setEditMode] = useState<PaymentModeMaster | null>(null);
+  const [termOpen, setTermOpen] = useState(false);
+  const [editTerm, setEditTerm] = useState<PaymentTerm | null>(null);
+  const [bankOpen, setBankOpen] = useState(false);
+  const [editBank, setEditBank] = useState<BankAccount | null>(null);
+
   const loading = modes.isLoading || terms.isLoading || banks.isLoading;
   const error = modes.isError || terms.isError || banks.isError;
   return (
@@ -247,8 +381,13 @@ function PaymentMasters() {
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>Payment modes</CardTitle>
+            {canManage ? (
+              <Button size="sm" onClick={() => setModeOpen(true)}>
+                Add mode
+              </Button>
+            ) : null}
           </CardHeader>
           <CardContent>
             <ResourceTable
@@ -259,20 +398,45 @@ function PaymentMasters() {
                   ? `Required — ${mode.referenceLabel ?? "reference"}`
                   : "Not required",
                 bank: mode.affectsBankBalance ? "Updates bank balance" : "—",
+                _raw: mode,
               }))}
               columns={[
                 { key: "mode", label: "Mode" },
                 { key: "code", label: "Code" },
                 { key: "reference", label: "Reference" },
                 { key: "bank", label: "Bank effect" },
+                ...(canManage
+                  ? [
+                      {
+                        key: "_actions",
+                        label: "",
+                        render: (_: unknown, row: Record<string, unknown>) => (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              setEditMode(row._raw as PaymentModeMaster)
+                            }
+                          >
+                            Edit
+                          </Button>
+                        ),
+                      },
+                    ]
+                  : []),
               ]}
               total={modes.data?.total}
             />
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>Payment terms</CardTitle>
+            {canManage ? (
+              <Button size="sm" onClick={() => setTermOpen(true)}>
+                Add term
+              </Button>
+            ) : null}
           </CardHeader>
           <CardContent>
             <ResourceTable
@@ -283,11 +447,29 @@ function PaymentMasters() {
                   term.days === 0
                     ? "Due immediately"
                     : `${term.days} days credit`,
+                _raw: term,
               }))}
               columns={[
                 { key: "term", label: "Term" },
                 { key: "code", label: "Code" },
                 { key: "days", label: "Credit period" },
+                ...(canManage
+                  ? [
+                      {
+                        key: "_actions",
+                        label: "",
+                        render: (_: unknown, row: Record<string, unknown>) => (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setEditTerm(row._raw as PaymentTerm)}
+                          >
+                            Edit
+                          </Button>
+                        ),
+                      },
+                    ]
+                  : []),
               ]}
               total={terms.data?.total}
             />
@@ -295,8 +477,13 @@ function PaymentMasters() {
         </Card>
       </div>
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle>Bank & cash accounts</CardTitle>
+          {canManage ? (
+            <Button size="sm" onClick={() => setBankOpen(true)}>
+              Add account
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent>
           <ResourceTable
@@ -307,6 +494,7 @@ function PaymentMasters() {
               account: account.accountNo,
               opening: account.openingBalance,
               current: account.currentBalance,
+              _raw: account,
             }))}
             columns={[
               { key: "name", label: "Account" },
@@ -323,14 +511,66 @@ function PaymentMasters() {
                 label: "Current balance",
                 render: (v) => formatINR(Number(v)),
               },
+              ...(canManage
+                ? [
+                    {
+                      key: "_actions",
+                      label: "",
+                      render: (_: unknown, row: Record<string, unknown>) => (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditBank(row._raw as BankAccount)}
+                        >
+                          Edit
+                        </Button>
+                      ),
+                    },
+                  ]
+                : []),
             ]}
             total={banks.data?.total}
           />
         </CardContent>
       </Card>
+
+      {modeOpen ? (
+        <PaymentModeDialog open={modeOpen} onOpenChange={setModeOpen} />
+      ) : null}
+      {editMode ? (
+        <PaymentModeDialog
+          key={editMode.id}
+          open={Boolean(editMode)}
+          onOpenChange={(open) => !open && setEditMode(null)}
+          mode={editMode}
+        />
+      ) : null}
+      {termOpen ? (
+        <PaymentTermDialog open={termOpen} onOpenChange={setTermOpen} />
+      ) : null}
+      {editTerm ? (
+        <PaymentTermDialog
+          key={editTerm.id}
+          open={Boolean(editTerm)}
+          onOpenChange={(open) => !open && setEditTerm(null)}
+          term={editTerm}
+        />
+      ) : null}
+      {bankOpen ? (
+        <BankAccountDialog open={bankOpen} onOpenChange={setBankOpen} />
+      ) : null}
+      {editBank ? (
+        <BankAccountDialog
+          key={editBank.id}
+          open={Boolean(editBank)}
+          onOpenChange={(open) => !open && setEditBank(null)}
+          account={editBank}
+        />
+      ) : null}
     </Screen>
   );
 }
+
 function Settings() {
   const q = useAccountsSettings();
   return (

@@ -31,6 +31,7 @@ export type SectionId =
   | "procurement"
   | "finance"
   | "reports"
+  | "attendance"
   | "admin";
 
 export interface NavSection {
@@ -207,6 +208,56 @@ export const sections: NavSection[] = [
     ],
   },
   {
+    id: "attendance",
+    label: messages.sections.attendance,
+    icon: "CalendarClock",
+    pages: [
+      single(
+        "live-track",
+        p.liveTrack,
+        "Activity",
+        "/attendance/live",
+        "attendance:view",
+      ),
+      single(
+        "attendance-details",
+        p.attendanceDetails,
+        "Clock",
+        "/attendance",
+        "attendance:view",
+        [{ prefix: "/attendance/details/", permission: "attendance:view" }],
+      ),
+      single(
+        "leave",
+        p.leave,
+        "CalendarClock",
+        "/attendance/leave",
+        "attendance:view",
+      ),
+      single(
+        "permission",
+        p.permissionRequests,
+        "Clock",
+        "/attendance/permission",
+        "attendance:view",
+      ),
+      single(
+        "comp-off",
+        p.compOff,
+        "Repeat",
+        "/attendance/comp-off",
+        "attendance:view",
+      ),
+      single(
+        "holidays",
+        p.holidays,
+        "Sun",
+        "/attendance/holidays",
+        "attendance:view",
+      ),
+    ],
+  },
+  {
     id: "admin",
     label: messages.sections.admin,
     icon: "Settings",
@@ -219,6 +270,8 @@ export const sections: NavSection[] = [
         tab(p.taxHsn, "/masters/taxes", "taxes:manage"),
         tab(p.priceLists, "/masters/price-lists", "masters:manage"),
         tab(p.divisions, "/masters/divisions", "masters:manage"),
+        tab(p.branches, "/masters/branches", "masters:manage"),
+        tab(p.locations, "/masters/locations", "masters:manage"),
       ]),
       single("users", p.usersRoles, "UserCog", "/users-roles", "users:view"),
       page(

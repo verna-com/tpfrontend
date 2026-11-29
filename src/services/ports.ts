@@ -17,15 +17,36 @@ import type {
   LedgerEntry,
   OpenItem,
   Payment,
+  PaymentAllocationRequest,
   PaymentModeMaster,
   PaymentTerm,
   Receipt,
+  ReceiptRequest,
+  ReconciliationResult,
+  SupplierPaymentRequest,
 } from "@/types/accounts";
 import type {
+  AttendanceDay,
+  AttendanceDecisionRequest,
+  AttendanceEmployee,
+  AttendancePunch,
+  CompOffApplyRequest,
+  CompOffRequest,
+  Holiday,
+  LeaveApplyRequest,
+  LeaveRequest,
+  PermissionApplyRequest,
+  PermissionRequest,
+  PunchRequest,
+} from "@/types/attendance";
+import type {
+  Branch,
+  Company,
   DashboardSnapshot,
   Division,
   ListResult,
   DemoProduct,
+  User,
 } from "@/types/domain";
 import type {
   CostingSettings,
@@ -54,11 +75,15 @@ import type {
 } from "@/types/product-master";
 import type {
   GoodsReceipt,
+  GoodsReceiptConfirmRequest,
+  GoodsReceiptRequest,
   PurchaseOrder,
   PurchaseReturn,
   PurchaseSettings,
   Supplier,
   SupplierBill,
+  SupplierBillConfirmRequest,
+  SupplierBillRequest,
   SupplierItem,
   SupplierPaymentLite,
 } from "@/types/purchasing";
@@ -67,6 +92,8 @@ import type {
   CounterSaleRequest,
   CustomerLite,
   SalesInvoice,
+  SalesInvoiceConfirmRequest,
+  SalesInvoiceRequest,
   SalesSettings,
 } from "@/types/sales";
 
@@ -78,6 +105,10 @@ export interface Scope {
 }
 
 export type ListFilters = Record<string, string | number | boolean | undefined>;
+
+export interface WriteOptions {
+  idempotencyKey?: string;
+}
 
 export interface ListQuery extends Scope {
   page: number;
@@ -160,52 +191,227 @@ export interface CatalogPort {
 }
 
 export interface InventoryPort {
-  balances: ListPort<StockBalance, InventoryQuery>;
+  balances: ListPort<StockBalance, InventoryQuery> & {
+    updateThreshold(
+      variantId: string,
+      locationId: string,
+      purchaseThreshold: number,
+      scope: Scope,
+    ): Promise<void>;
+  };
   /** Shade lots and other batches, filterable by variantId. */
   batches: ListPort<StockBatch, InventoryQuery>;
   movements: ListPort<StockMovement, InventoryQuery> & {
     post(request: StockPostingRequest, scope: Scope): Promise<StockMovement>;
   };
-  locations: ListPort<Location, InventoryQuery>;
+  locations: ListPort<Location, InventoryQuery> & {
+    create(data: Omit<Location, "id">, scope: Scope): Promise<Location>;
+    update(
+      id: string,
+      patch: Partial<Location>,
+      scope: Scope,
+    ): Promise<Location>;
+  };
   settings: SettingsPort<CostingSettings>;
 }
 
 export interface SalesPort {
   customers: ReadPort<CustomerLite>;
   invoices: ReadPort<SalesInvoice> & {
-    /**
-     * Confirm a counter sale (PDF 2 §5): posts the invoice, the stock OUT
-     * movements and, when money is received, the payment receipt atomically.
-     * Discounts are capped at the signed-in user's maxDiscount% (PDF 1 §3).
-     */
-    create(request: CounterSaleRequest, scope: Scope): Promise<SalesInvoice>;
+    /** Confirm a counter sale and its stock/payment effects atomically. */
+    create(
+      request: CounterSaleRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<SalesInvoice>;
+    createDraft(
+      request: SalesInvoiceRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<SalesInvoice>;
+    confirm(
+      id: string,
+      request: SalesInvoiceConfirmRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<SalesInvoice>;
   };
   settings: SettingsPort<SalesSettings>;
 }
 
 export interface PurchasingPort {
-  suppliers: ReadPort<Supplier>;
+  suppliers: ReadPort<Supplier> & {
+    create(data: Omit<Supplier, "id">, scope: Scope): Promise<Supplier>;
+    update(
+      id: string,
+      patch: Partial<Supplier>,
+      scope: Scope,
+    ): Promise<Supplier>;
+  };
   supplierItems: ReadPort<SupplierItem>;
-  purchaseOrders: ReadPort<PurchaseOrder>;
-  goodsReceipts: ReadPort<GoodsReceipt>;
-  supplierBills: ReadPort<SupplierBill>;
-  returns: ReadPort<PurchaseReturn>;
+  purchaseOrders: ReadPort<PurchaseOrder> & {
+    create(
+      data: Omit<PurchaseOrder, "id" | "poNo" | "revision">,
+      scope: Scope,
+    ): Promise<PurchaseOrder>;
+    update(
+      id: string,
+      patch: Partial<PurchaseOrder>,
+      scope: Scope,
+    ): Promise<PurchaseOrder>;
+  };
+  goodsReceipts: ReadPort<GoodsReceipt> & {
+    create(
+      request: GoodsReceiptRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<GoodsReceipt>;
+    confirm(
+      id: string,
+      request: GoodsReceiptConfirmRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<GoodsReceipt>;
+  };
+  supplierBills: ReadPort<SupplierBill> & {
+    create(
+      request: SupplierBillRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<SupplierBill>;
+    confirm(
+      id: string,
+      request: SupplierBillConfirmRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<SupplierBill>;
+  };
+  returns: ReadPort<PurchaseReturn> & {
+    create(
+      data: Omit<PurchaseReturn, "id" | "debitNoteNo">,
+      scope: Scope,
+    ): Promise<PurchaseReturn>;
+  };
   payments: ReadPort<SupplierPaymentLite>;
   settings: SettingsPort<PurchaseSettings>;
 }
 
 export interface AccountsPort {
-  customers: ReadPort<Customer>;
+  customers: ReadPort<Customer> & {
+    create(data: Omit<Customer, "id">, scope: Scope): Promise<Customer>;
+    update(
+      id: string,
+      patch: Partial<Customer>,
+      scope: Scope,
+    ): Promise<Customer>;
+  };
   openItems: ListPort<OpenItem>;
   ledger: ListPort<LedgerEntry>;
-  receipts: ListPort<Receipt>;
-  payments: ListPort<Payment>;
-  bankAccounts: ListPort<BankAccount>;
+  receipts: ListPort<Receipt> & {
+    record(
+      request: ReceiptRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<Receipt>;
+  };
+  payments: ListPort<Payment> & {
+    record(
+      request: SupplierPaymentRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<Payment>;
+    allocate(
+      id: string,
+      request: PaymentAllocationRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<Payment>;
+  };
+  reconcile(scope: Scope): Promise<ReconciliationResult>;
+  bankAccounts: ListPort<BankAccount> & {
+    create(data: Omit<BankAccount, "id">, scope: Scope): Promise<BankAccount>;
+    update(
+      id: string,
+      patch: Partial<BankAccount>,
+      scope: Scope,
+    ): Promise<BankAccount>;
+  };
   /** PDF 1 §13 payment mode master with UTR/cheque reference rules. */
-  paymentModes: ListPort<PaymentModeMaster>;
+  paymentModes: ListPort<PaymentModeMaster> & {
+    create(
+      data: Omit<PaymentModeMaster, "id">,
+      scope: Scope,
+    ): Promise<PaymentModeMaster>;
+    update(
+      id: string,
+      patch: Partial<PaymentModeMaster>,
+      scope: Scope,
+    ): Promise<PaymentModeMaster>;
+  };
   /** PDF 1 §13 payment terms master: Advance / Immediate / Net 15 / Net 30. */
-  paymentTerms: ListPort<PaymentTerm>;
+  paymentTerms: ListPort<PaymentTerm> & {
+    create(data: Omit<PaymentTerm, "id">, scope: Scope): Promise<PaymentTerm>;
+    update(
+      id: string,
+      patch: Partial<PaymentTerm>,
+      scope: Scope,
+    ): Promise<PaymentTerm>;
+  };
   settings: SettingsPort<AccountsSettings>;
+}
+
+/** Attendance Management (Attendance PDF): six sub-divisions, no payroll. */
+export interface AttendancePort {
+  employees: ReadPort<AttendanceEmployee>;
+  /** One record per employee per day; filter by employeeId, date or month. */
+  days: ReadPort<AttendanceDay>;
+  punches: ListPort<AttendancePunch> & {
+    record(
+      request: PunchRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<AttendanceDay>;
+  };
+  leaves: ReadPort<LeaveRequest> & {
+    apply(
+      request: LeaveApplyRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<LeaveRequest>;
+    decide(
+      id: string,
+      request: AttendanceDecisionRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<LeaveRequest>;
+  };
+  permissions: ReadPort<PermissionRequest> & {
+    apply(
+      request: PermissionApplyRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<PermissionRequest>;
+    decide(
+      id: string,
+      request: AttendanceDecisionRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<PermissionRequest>;
+  };
+  compOffs: ReadPort<CompOffRequest> & {
+    apply(
+      request: CompOffApplyRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<CompOffRequest>;
+    decide(
+      id: string,
+      request: AttendanceDecisionRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<CompOffRequest>;
+  };
+  holidays: CrudPort<Holiday>;
 }
 
 export interface ReportingPort {
@@ -218,12 +424,31 @@ export interface DashboardPort {
   showcaseProducts: ListPort<DemoProduct>;
 }
 
+export interface AdminPort {
+  companies: {
+    list(): Promise<Company[]>;
+    update(id: string, patch: Partial<Company>): Promise<Company>;
+  };
+  branches: {
+    list(): Promise<Branch[]>;
+    create(data: Omit<Branch, "id">): Promise<Branch>;
+    update(id: string, patch: Partial<Branch>): Promise<Branch>;
+  };
+  users: {
+    list(): Promise<User[]>;
+    create(data: Omit<User, "id">): Promise<User>;
+    update(id: string, patch: Partial<User>): Promise<User>;
+  };
+}
+
 export interface Services {
   catalog: CatalogPort;
   inventory: InventoryPort;
   sales: SalesPort;
   purchasing: PurchasingPort;
   accounts: AccountsPort;
+  attendance: AttendancePort;
   reporting: ReportingPort;
   dashboard: DashboardPort;
+  admin: AdminPort;
 }

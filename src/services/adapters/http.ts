@@ -13,6 +13,7 @@ import type {
   ReadPort,
   Scope,
   Services,
+  WriteOptions,
 } from "@/services/ports";
 import type { ListResult } from "@/types/domain";
 
@@ -94,17 +95,19 @@ function action<T>(
     params?: Record<string, string>;
     body?: unknown;
     search?: string;
+    options?: WriteOptions;
   } = {},
 ) {
   const path = `${actionPath(id, init.params)}${init.search ? `?${init.search}` : ""}`;
   return apiFetch<T>(
     path,
     init.body === undefined ? {} : { method: "POST", body: body(init.body) },
-    scope ? { scope } : {},
+    scope ? { scope, idempotencyKey: init.options?.idempotencyKey } : {},
   );
 }
 
-const { catalog, inventory, sales, purchasing, accounts } = resources;
+const { catalog, inventory, sales, purchasing, accounts, attendance } =
+  resources;
 
 export const httpServices: Services = {
   catalog: {
@@ -163,45 +166,275 @@ export const httpServices: Services = {
     activityLogs: listHttp(catalog.activityLogs),
   },
   inventory: {
-    balances: listHttp(inventory.balances),
+    balances: {
+      ...listHttp(inventory.balances),
+      updateThreshold: (variantId, locationId, purchaseThreshold, scope) =>
+        apiFetch<void>(
+          `${inventory.balances.path}/threshold`,
+          {
+            method: "PATCH",
+            body: body({ variantId, locationId, purchaseThreshold }),
+          },
+          { scope },
+        ),
+    },
     batches: listHttp(inventory.batches),
     movements: {
       ...listHttp(inventory.movements),
       post: (request, scope) =>
         action("inventory.movements.post", scope, { body: request }),
     },
-    locations: listHttp(inventory.locations),
+    locations: {
+      ...listHttp(inventory.locations),
+      create: (data, scope) =>
+        apiFetch(
+          inventory.locations.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+      update: (id, patch, scope) =>
+        apiFetch(
+          itemPath(inventory.locations, [id]),
+          { method: "PATCH", body: body(patch) },
+          { scope },
+        ),
+    },
     settings: { get: (scope) => action("inventory.settings.get", scope) },
   },
   sales: {
     customers: readHttp(sales.customers),
     invoices: {
       ...readHttp(sales.invoices),
-      create: (request, scope) =>
-        action("sales.invoices.counterSale", scope, { body: request }),
+      create: (request, scope, options) =>
+        action("sales.invoices.counterSale", scope, {
+          body: request,
+          options,
+        }),
+      createDraft: (request, scope, options) =>
+        action("sales.invoices.createDraft", scope, {
+          body: request,
+          options,
+        }),
+      confirm: (id, request, scope, options) =>
+        action("sales.invoices.confirm", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
     },
     settings: { get: (scope) => action("sales.settings.get", scope) },
   },
   purchasing: {
-    suppliers: readHttp(purchasing.suppliers),
+    suppliers: {
+      ...readHttp(purchasing.suppliers),
+      create: (data, scope) =>
+        apiFetch(
+          purchasing.suppliers.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+      update: (id, patch, scope) =>
+        apiFetch(
+          itemPath(purchasing.suppliers, [id]),
+          { method: "PATCH", body: body(patch) },
+          { scope },
+        ),
+    },
     supplierItems: readHttp(purchasing.supplierItems),
-    purchaseOrders: readHttp(purchasing.purchaseOrders),
-    goodsReceipts: readHttp(purchasing.goodsReceipts),
-    supplierBills: readHttp(purchasing.supplierBills),
-    returns: readHttp(purchasing.returns),
+    purchaseOrders: {
+      ...readHttp(purchasing.purchaseOrders),
+      create: (data, scope) =>
+        apiFetch(
+          purchasing.purchaseOrders.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+      update: (id, patch, scope) =>
+        apiFetch(
+          itemPath(purchasing.purchaseOrders, [id]),
+          { method: "PATCH", body: body(patch) },
+          { scope },
+        ),
+    },
+    goodsReceipts: {
+      ...readHttp(purchasing.goodsReceipts),
+      create: (request, scope, options) =>
+        action("purchasing.goods-receipts.create", scope, {
+          body: request,
+          options,
+        }),
+      confirm: (id, request, scope, options) =>
+        action("purchasing.goods-receipts.confirm", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
+    },
+    supplierBills: {
+      ...readHttp(purchasing.supplierBills),
+      create: (request, scope, options) =>
+        action("purchasing.supplier-bills.create", scope, {
+          body: request,
+          options,
+        }),
+      confirm: (id, request, scope, options) =>
+        action("purchasing.supplier-bills.confirm", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
+    },
+    returns: {
+      ...readHttp(purchasing.returns),
+      create: (data, scope) =>
+        apiFetch(
+          purchasing.returns.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+    },
     payments: readHttp(purchasing.payments),
     settings: { get: (scope) => action("purchasing.settings.get", scope) },
   },
   accounts: {
-    customers: readHttp(accounts.customers),
+    customers: {
+      ...readHttp(accounts.customers),
+      create: (data, scope) =>
+        apiFetch(
+          accounts.customers.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+      update: (id, patch, scope) =>
+        apiFetch(
+          itemPath(accounts.customers, [id]),
+          { method: "PATCH", body: body(patch) },
+          { scope },
+        ),
+    },
     openItems: listHttp(accounts.openItems),
     ledger: listHttp(accounts.ledger),
-    receipts: listHttp(accounts.receipts),
-    payments: listHttp(accounts.payments),
-    bankAccounts: listHttp(accounts.bankAccounts),
-    paymentModes: listHttp(accounts.paymentModes),
-    paymentTerms: listHttp(accounts.paymentTerms),
+    receipts: {
+      ...listHttp(accounts.receipts),
+      record: (request, scope, options) =>
+        action("accounts.receipts.record", scope, {
+          body: request,
+          options,
+        }),
+    },
+    payments: {
+      ...listHttp(accounts.payments),
+      record: (request, scope, options) =>
+        action("accounts.payments.record", scope, {
+          body: request,
+          options,
+        }),
+      allocate: (id, request, scope, options) =>
+        action("accounts.payments.allocate", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
+    },
+    reconcile: (scope) => action("accounts.reconciliation.get", scope),
+    bankAccounts: {
+      ...listHttp(accounts.bankAccounts),
+      create: (data, scope) =>
+        apiFetch(
+          accounts.bankAccounts.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+      update: (id, patch, scope) =>
+        apiFetch(
+          itemPath(accounts.bankAccounts, [id]),
+          { method: "PATCH", body: body(patch) },
+          { scope },
+        ),
+    },
+    paymentModes: {
+      ...listHttp(accounts.paymentModes),
+      create: (data, scope) =>
+        apiFetch(
+          accounts.paymentModes.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+      update: (id, patch, scope) =>
+        apiFetch(
+          itemPath(accounts.paymentModes, [id]),
+          { method: "PATCH", body: body(patch) },
+          { scope },
+        ),
+    },
+    paymentTerms: {
+      ...listHttp(accounts.paymentTerms),
+      create: (data, scope) =>
+        apiFetch(
+          accounts.paymentTerms.path,
+          { method: "POST", body: body(data) },
+          { scope },
+        ),
+      update: (id, patch, scope) =>
+        apiFetch(
+          itemPath(accounts.paymentTerms, [id]),
+          { method: "PATCH", body: body(patch) },
+          { scope },
+        ),
+    },
     settings: { get: (scope) => action("accounts.settings.get", scope) },
+  },
+  attendance: {
+    employees: readHttp(attendance.employees),
+    days: readHttp(attendance.days),
+    punches: {
+      ...listHttp(attendance.punches),
+      record: (request, scope, options) =>
+        action("attendance.punches.record", scope, {
+          body: request,
+          options,
+        }),
+    },
+    leaves: {
+      ...readHttp(attendance.leaves),
+      apply: (request, scope, options) =>
+        action("attendance.leaves.apply", scope, { body: request, options }),
+      decide: (id, request, scope, options) =>
+        action("attendance.leaves.decide", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
+    },
+    permissions: {
+      ...readHttp(attendance.permissions),
+      apply: (request, scope, options) =>
+        action("attendance.permissions.apply", scope, {
+          body: request,
+          options,
+        }),
+      decide: (id, request, scope, options) =>
+        action("attendance.permissions.decide", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
+    },
+    compOffs: {
+      ...readHttp(attendance.compOffs),
+      apply: (request, scope, options) =>
+        action("attendance.comp-offs.apply", scope, {
+          body: request,
+          options,
+        }),
+      decide: (id, request, scope, options) =>
+        action("attendance.comp-offs.decide", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
+    },
+    holidays: crudHttp(attendance.holidays),
   },
   reporting: {
     run: (id, params) =>
@@ -210,5 +443,41 @@ export const httpServices: Services = {
   dashboard: {
     snapshot: (scope) => action("dashboard.snapshot", scope),
     showcaseProducts: listHttp(resources.dashboard.showcaseProducts),
+  },
+  admin: {
+    companies: {
+      list: () => apiFetch("/v1/admin/companies"),
+      update: (id, patch) =>
+        apiFetch(`/v1/admin/companies/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: body(patch),
+        }),
+    },
+    branches: {
+      list: () => apiFetch("/v1/admin/branches"),
+      create: (data) =>
+        apiFetch("/v1/admin/branches", {
+          method: "POST",
+          body: body(data),
+        }),
+      update: (id, patch) =>
+        apiFetch(`/v1/admin/branches/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: body(patch),
+        }),
+    },
+    users: {
+      list: () => apiFetch("/v1/admin/users"),
+      create: (data) =>
+        apiFetch("/v1/admin/users", {
+          method: "POST",
+          body: body(data),
+        }),
+      update: (id, patch) =>
+        apiFetch(`/v1/admin/users/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: body(patch),
+        }),
+    },
   },
 };

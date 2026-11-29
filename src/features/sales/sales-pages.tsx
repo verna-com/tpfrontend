@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
+
 import {
   columns,
   computedMoneyColumn,
@@ -21,9 +22,14 @@ import {
 } from "@/components/ui/primitives";
 import { usePermission } from "@/components/shared/can";
 import { sumBy } from "@/lib/collections";
+import { downloadGstInvoicePdf } from "@/lib/export-utils";
 import { formatINR } from "@/lib/formatters";
 import { useBatches } from "@/hooks/use-inventory";
-import { useBranch, useEffectiveDemoUser } from "@/hooks/use-org-context";
+import {
+  useBranch,
+  useCompany,
+  useEffectiveDemoUser,
+} from "@/hooks/use-org-context";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   usePriceEntries,
@@ -34,8 +40,12 @@ import {
   useVariants,
 } from "@/hooks/use-product-master";
 import { useQueryScope } from "@/hooks/use-query-scope";
-import { useCustomers, useInvoices, useSalesSettings } from "@/hooks/use-sales";
-import { services } from "@/services/registry";
+import {
+  useCreateCounterSale,
+  useCustomers,
+  useInvoices,
+  useSalesSettings,
+} from "@/hooks/use-sales";
 import {
   calculateDocument,
   calculateLine,
@@ -46,10 +56,13 @@ import type { StockBatch } from "@/types/inventory";
 import type { Paise } from "@/types/money";
 import type {
   CounterPaymentMode,
-  CounterSaleRequest,
   SalesInvoice,
   SalesLine,
 } from "@/types/sales";
+import {
+  InvoiceConfirmDialog,
+  InvoiceCreateDialog,
+} from "@/features/sales/invoice-workflows";
 
 type Mode = "invoices" | "counter";
 const titles: Record<Mode, string> = {
@@ -74,20 +87,96 @@ const marginColumn = computedMoneyColumn<SalesInvoice>(
 function Invoices() {
   const table = useServerTable();
   const query = useInvoices(table.options);
+  const customersQuery = useCustomers({ pageSize: 500 });
+  const { company } = useCompany();
+  const { accessibleBranches } = useBranch();
   const canCost = usePermission("sales:viewCost");
+  const canPost = usePermission("invoices:post");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [selected, setSelected] = useState<SalesInvoice | null>(null);
+  const customerMap = useMemo(
+    () =>
+      new Map((customersQuery.data?.rows ?? []).map((item) => [item.id, item])),
+    [customersQuery.data],
+  );
+  const confirmColumn = useMemo<ColumnDef<SalesInvoice>>(
+    () => ({
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => {
+        const inv = row.original;
+        if (inv.status === "draft") {
+          return canPost ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setSelected(inv)}
+            >
+              Confirm
+            </Button>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          );
+        }
+        if (inv.status === "posted") {
+          const br = accessibleBranches.find((b) => b.id === inv.branchId);
+          const cus = customerMap.get(inv.customerId);
+          return (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                void downloadGstInvoicePdf(inv, {
+                  companyName: company?.name ?? "TP Group",
+                  companyGstin: company?.gstin ?? "32AAAAA0000A1Z5",
+                  branchName: br?.name ?? inv.branchId,
+                  branchAddress: br?.address ?? "",
+                  customerName: cus?.name ?? inv.customerId,
+                  customerGstin: cus?.gstin,
+                })
+              }
+            >
+              GST PDF
+            </Button>
+          );
+        }
+        return <span className="text-muted-foreground">—</span>;
+      },
+    }),
+    [accessibleBranches, canPost, company, customerMap],
+  );
   const shown = useMemo(
-    () => (canCost ? [...invoiceColumns, marginColumn] : invoiceColumns),
-    [canCost],
+    () => [
+      ...invoiceColumns,
+      ...(canCost ? [marginColumn] : []),
+      confirmColumn,
+    ],
+    [canCost, confirmColumn],
   );
   return (
-    <ListScreen
-      title={titles.invoices}
-      description="Tax invoices, bill of supply and cash memos. Posted invoices are locked."
-      action={{ label: "New invoice", permission: "invoices:create" }}
-      query={query}
-      table={table}
-      columns={shown}
-    />
+    <>
+      <ListScreen
+        title={titles.invoices}
+        description="Tax invoices, bill of supply and cash memos. Posted invoices are locked."
+        action={{
+          label: "New invoice",
+          permission: "invoices:create",
+          onClick: () => setCreateOpen(true),
+        }}
+        query={query}
+        table={table}
+        columns={shown}
+      />
+      <InvoiceCreateDialog open={createOpen} onOpenChange={setCreateOpen} />
+      {selected ? (
+        <InvoiceConfirmDialog
+          key={selected.id}
+          invoice={selected}
+          onClose={() => setSelected(null)}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -119,11 +208,11 @@ const selectClass =
 /** PDF 2 §5 counter billing: walk-in or customer, GST auto, discount hard-capped at the user's maxDiscount% (PDF 1 §3). */
 function Counter() {
   const { user } = useEffectiveDemoUser();
+  const { company } = useCompany();
   const { branchId, accessibleBranches } = useBranch();
   const { scope } = useQueryScope();
-  const client = useQueryClient();
   const canBill = usePermission("invoices:create");
-  const maxDiscountPct = user?.maxDiscountPct; // undefined = unlimited (owner)
+  const maxDiscountPct = user?.maxDiscountPct; // undefined = unlimited (admin)
 
   const effectiveBranchId =
     branchId ??
@@ -289,22 +378,12 @@ function Counter() {
     );
   }
 
-  const createSale = useMutation({
-    mutationFn: (request: CounterSaleRequest) =>
-      services.sales.invoices.create(request, {
-        ...scope,
-        branchId: effectiveBranchId,
-      }),
-    onSuccess: (invoice) => {
-      setLastInvoice(invoice);
-      setCart([]);
-      setReceived("");
-      setReference("");
-      setNotes("");
-      void client.invalidateQueries({ queryKey: ["sales"] });
-      void client.invalidateQueries({ queryKey: ["inventory"] });
-      void client.invalidateQueries({ queryKey: ["dashboard"] });
-    },
+  const createSale = useCreateCounterSale((invoice) => {
+    setLastInvoice(invoice);
+    setCart([]);
+    setReceived("");
+    setReference("");
+    setNotes("");
   });
 
   const needsReference =
@@ -324,21 +403,24 @@ function Counter() {
     !createSale.isPending;
 
   function confirm() {
-    createSale.mutate({
-      ...(customerId ? { customerId } : {}),
-      lines: cart.map((row) => ({
-        variantId: row.variantId,
-        ...(row.batchId ? { batchId: row.batchId } : {}),
-        quantity: Number(row.quantity),
-        unit: row.unit,
-        discountType: "percent",
-        discountValue: Number(row.discountValue) || 0,
-      })),
-      paymentMode,
-      ...(reference.trim() ? { reference: reference.trim() } : {}),
-      amountReceived: receivedPaise,
-      ...(notes.trim() ? { notes: notes.trim() } : {}),
-    });
+    createSale.mutate(
+      {
+        ...(customerId ? { customerId } : {}),
+        lines: cart.map((row) => ({
+          variantId: row.variantId,
+          ...(row.batchId ? { batchId: row.batchId } : {}),
+          quantity: Number(row.quantity),
+          unit: row.unit,
+          discountType: "percent",
+          discountValue: Number(row.discountValue) || 0,
+        })),
+        paymentMode,
+        ...(reference.trim() ? { reference: reference.trim() } : {}),
+        amountReceived: receivedPaise,
+        ...(notes.trim() ? { notes: notes.trim() } : {}),
+      },
+      { ...scope, branchId: effectiveBranchId },
+    );
   }
 
   if (!effectiveBranchId) {
@@ -365,7 +447,7 @@ function Counter() {
         title={titles.counter}
         description={`Counter billing · ${branch?.name ?? ""} · discount ${
           maxDiscountPct === undefined
-            ? "unlimited (owner)"
+            ? "unlimited (admin)"
             : `capped at ${maxDiscountPct}%`
         }`}
       />
@@ -387,7 +469,24 @@ function Counter() {
                   ? `Partially paid; balance ${formatINR(lastInvoice.balanceAmount)}.`
                   : `On credit; balance ${formatINR(lastInvoice.balanceAmount)}.`}
             </p>
-            <Button onClick={() => setLastInvoice(null)}>New bill</Button>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  void downloadGstInvoicePdf(lastInvoice, {
+                    companyName: company?.name ?? "TP Group",
+                    companyGstin: company?.gstin ?? "32AAAAA0000A1Z5",
+                    branchName: branch?.name ?? lastInvoice.branchId,
+                    branchAddress: branch?.address ?? "",
+                    customerName: customer?.name ?? "Walk-in Customer",
+                    customerGstin: customer?.gstin,
+                  })
+                }
+              >
+                Download GST Invoice PDF
+              </Button>
+              <Button onClick={() => setLastInvoice(null)}>New bill</Button>
+            </div>
           </CardContent>
         </Card>
       ) : (

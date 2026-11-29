@@ -153,6 +153,43 @@ export const resources = {
       ops: list,
     },
   },
+  attendance: {
+    employees: {
+      path: "/v1/attendance/employees",
+      schema: "AttendanceEmployee",
+      ops: read,
+    },
+    days: {
+      path: "/v1/attendance/days",
+      schema: "AttendanceDay",
+      ops: read,
+    },
+    punches: {
+      path: "/v1/attendance/punches",
+      schema: "AttendancePunch",
+      ops: list,
+    },
+    leaves: {
+      path: "/v1/attendance/leaves",
+      schema: "LeaveRequest",
+      ops: read,
+    },
+    permissions: {
+      path: "/v1/attendance/permissions",
+      schema: "PermissionRequest",
+      ops: read,
+    },
+    compOffs: {
+      path: "/v1/attendance/comp-offs",
+      schema: "CompOffRequest",
+      ops: read,
+    },
+    holidays: {
+      path: "/v1/attendance/holidays",
+      schema: "Holiday",
+      ops: crud,
+    },
+  },
   dashboard: {
     showcaseProducts: {
       path: "/v1/dev/showcase-products",
@@ -170,6 +207,7 @@ export interface ActionSpec {
   response: string;
   /** Response is `{ rows, total }` of `response` items. */
   listResponse?: boolean;
+  successStatus?: 200 | 201;
 }
 
 /** Endpoints that are not plain collection operations. */
@@ -214,6 +252,22 @@ export const actions = {
       "Confirm a counter sale: invoice, stock OUT and payment in one step",
     request: "CounterSaleRequest",
     response: "SalesInvoice",
+    successStatus: 201,
+  },
+  "sales.invoices.createDraft": {
+    method: "post",
+    path: "/v1/sales/invoices",
+    summary: "Create a draft credit invoice",
+    request: "SalesInvoiceRequest",
+    response: "SalesInvoice",
+    successStatus: 201,
+  },
+  "sales.invoices.confirm": {
+    method: "post",
+    path: "/v1/sales/invoices/{id}/confirm",
+    summary: "Post a draft invoice and its stock and ledger effects",
+    request: "SalesInvoiceConfirmRequest",
+    response: "SalesInvoice",
   },
   "purchasing.settings.get": {
     method: "get",
@@ -221,11 +275,123 @@ export const actions = {
     summary: "Purchasing settings for the selected company",
     response: "PurchaseSettings",
   },
+  "purchasing.goods-receipts.create": {
+    method: "post",
+    path: "/v1/purchasing/goods-receipts",
+    summary: "Create a draft goods receipt",
+    request: "GoodsReceiptRequest",
+    response: "GoodsReceipt",
+    successStatus: 201,
+  },
+  "purchasing.goods-receipts.confirm": {
+    method: "post",
+    path: "/v1/purchasing/goods-receipts/{id}/confirm",
+    summary: "Confirm a goods receipt and post accepted and damaged stock",
+    request: "GoodsReceiptConfirmRequest",
+    response: "GoodsReceipt",
+  },
+  "purchasing.supplier-bills.create": {
+    method: "post",
+    path: "/v1/purchasing/supplier-bills",
+    summary: "Create a draft supplier bill from posted goods receipts",
+    request: "SupplierBillRequest",
+    response: "SupplierBill",
+    successStatus: 201,
+  },
+  "purchasing.supplier-bills.confirm": {
+    method: "post",
+    path: "/v1/purchasing/supplier-bills/{id}/confirm",
+    summary: "Post a supplier bill and its payable open item",
+    request: "SupplierBillConfirmRequest",
+    response: "SupplierBill",
+  },
   "accounts.settings.get": {
     method: "get",
     path: "/v1/accounts/settings",
     summary: "Receivables and payables settings",
     response: "AccountsSettings",
+  },
+  "accounts.receipts.record": {
+    method: "post",
+    path: "/v1/accounts/receipts",
+    summary: "Record a customer receipt and allocate open items",
+    request: "ReceiptRequest",
+    response: "Receipt",
+    successStatus: 201,
+  },
+  "accounts.payments.record": {
+    method: "post",
+    path: "/v1/accounts/payments",
+    summary: "Record a supplier payment and allocate payables",
+    request: "SupplierPaymentRequest",
+    response: "Payment",
+    successStatus: 201,
+  },
+  "accounts.payments.allocate": {
+    method: "post",
+    path: "/v1/accounts/payments/{id}/allocate",
+    summary: "Allocate an unallocated supplier payment to open items",
+    request: "PaymentAllocationRequest",
+    response: "Payment",
+  },
+  "accounts.reconciliation.get": {
+    method: "get",
+    path: "/v1/accounts/reconciliation",
+    summary: "Reconcile stock, party balances, open items and payments",
+    response: "ReconciliationResult",
+  },
+  "attendance.punches.record": {
+    method: "post",
+    path: "/v1/attendance/punches",
+    summary: "Record a biometric punch: first in, next out",
+    request: "PunchRequest",
+    response: "AttendanceDay",
+    successStatus: 201,
+  },
+  "attendance.leaves.apply": {
+    method: "post",
+    path: "/v1/attendance/leaves",
+    summary: "Apply for leave; holidays and weekly offs are not counted",
+    request: "LeaveApplyRequest",
+    response: "LeaveRequest",
+    successStatus: 201,
+  },
+  "attendance.leaves.decide": {
+    method: "post",
+    path: "/v1/attendance/leaves/{id}/decision",
+    summary: "Approve, reject or cancel a leave request",
+    request: "AttendanceDecisionRequest",
+    response: "LeaveRequest",
+  },
+  "attendance.permissions.apply": {
+    method: "post",
+    path: "/v1/attendance/permissions",
+    summary: "Apply for short-time permission during working hours",
+    request: "PermissionApplyRequest",
+    response: "PermissionRequest",
+    successStatus: 201,
+  },
+  "attendance.permissions.decide": {
+    method: "post",
+    path: "/v1/attendance/permissions/{id}/decision",
+    summary: "Approve or reject a permission request",
+    request: "AttendanceDecisionRequest",
+    response: "PermissionRequest",
+  },
+  "attendance.comp-offs.apply": {
+    method: "post",
+    path: "/v1/attendance/comp-offs",
+    summary: "Apply for compensatory off, separate from leave",
+    request: "CompOffApplyRequest",
+    response: "CompOffRequest",
+    successStatus: 201,
+  },
+  "attendance.comp-offs.decide": {
+    method: "post",
+    path: "/v1/attendance/comp-offs/{id}/decision",
+    summary: "Approve or reject a comp-off request",
+    request: "AttendanceDecisionRequest",
+    response: "CompOffRequest",
   },
   "reporting.run": {
     method: "post",

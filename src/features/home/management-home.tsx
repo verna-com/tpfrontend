@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { HomeHeader, TabbedPanel } from "@/features/home/home-widgets";
@@ -19,6 +20,8 @@ import { ChartContainer } from "@/components/ui/chart";
 import { useCan } from "@/components/shared/can";
 import { useBranch, useCompany, useDivision } from "@/hooks/use-org-context";
 import { useDashboardSnapshot } from "@/hooks/use-erp-queries";
+import { usePurchaseOrders, useSupplierBills } from "@/hooks/use-purchasing";
+import { useInvoices } from "@/hooks/use-sales";
 import { icons } from "@/lib/icons";
 import { formatINR } from "@/lib/formatters";
 import { messages } from "@/lib/messages";
@@ -43,19 +46,74 @@ const ageingBuckets = [
 const monthlyCollected = 184000000;
 const monthlyTarget = 255000000;
 
-/** Owner, company manager and branch manager: business health for the selected scope. */
+/** Admin, company manager and branch manager: business health for the selected scope. */
 export function ManagementHome() {
   const localeSettings = useLocaleSettings();
   const money = (value: number, compact = false) =>
     formatINR(value, compact, localeSettings);
   const { company, isGroupView } = useCompany();
-  const { branch } = useBranch();
+  const { branch, accessibleBranches } = useBranch();
   const { division } = useDivision();
+  const [dateRange, setDateRange] = useState<"today" | "week" | "month">(
+    "today",
+  );
   const snapshot = useDashboardSnapshot(
     company?.id ?? null,
     branch?.id ?? null,
     division?.id ?? null,
   );
+  const posQuery = usePurchaseOrders({ pageSize: 200 });
+  const billsQuery = useSupplierBills({ pageSize: 200 });
+  const invoicesQuery = useInvoices({ pageSize: 200 });
+
+  const pendingPOs = (posQuery.data?.rows ?? []).filter(
+    (p) =>
+      p.status !== "closed" &&
+      p.status !== "cancelled" &&
+      p.status !== "received",
+  ).length;
+  const unpaidBills = (billsQuery.data?.rows ?? []).filter(
+    (b) => b.paymentStatus !== "paid",
+  );
+  const pendingPayables = unpaidBills.reduce(
+    (sum, b) => sum + (b.balanceAmount ?? b.totals.grandTotal),
+    0,
+  );
+
+  const topProducts = useMemo(() => {
+    const map = new Map<string, { name: string; qty: number; total: number }>();
+    for (const inv of invoicesQuery.data?.rows ?? []) {
+      for (const line of inv.lines) {
+        const prev = map.get(line.description) ?? {
+          name: line.description,
+          qty: 0,
+          total: 0,
+        };
+        prev.qty += line.quantity;
+        prev.total += line.lineTotal;
+        map.set(line.description, prev);
+      }
+    }
+    return [...map.values()].sort((a, b) => b.total - a.total).slice(0, 4);
+  }, [invoicesQuery.data]);
+
+  const branchSales = useMemo(() => {
+    const map = new Map<string, { count: number; total: number }>();
+    for (const inv of invoicesQuery.data?.rows ?? []) {
+      const prev = map.get(inv.branchId) ?? { count: 0, total: 0 };
+      prev.count += 1;
+      prev.total += inv.totals.grandTotal;
+      map.set(inv.branchId, prev);
+    }
+    return accessibleBranches.map((b) => ({
+      id: b.id,
+      code: b.code,
+      name: b.name,
+      count: map.get(b.id)?.count ?? 0,
+      total: map.get(b.id)?.total ?? 0,
+    }));
+  }, [accessibleBranches, invoicesQuery.data]);
+
   const data = snapshot.data;
   const financialState = snapshot.isError ? "—" : undefined;
   const can = useCan();
@@ -74,13 +132,27 @@ export function ManagementHome() {
             : messages.dashboard.operationsOverview
         }
         actions={
-          <span className="bg-success-soft text-success inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold">
-            <span
-              className="bg-success size-1.5 rounded-full"
-              aria-hidden="true"
-            />
-            {messages.dashboard.systemsReady}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label={messages.common.selectDateRange}
+              className="border-border bg-background h-9 rounded-full border px-3 text-xs font-medium"
+              value={dateRange}
+              onChange={(e) =>
+                setDateRange(e.target.value as "today" | "week" | "month")
+              }
+            >
+              <option value="today">{messages.common.today}</option>
+              <option value="week">{messages.common.thisWeek}</option>
+              <option value="month">{messages.common.thisMonth}</option>
+            </select>
+            <span className="bg-success-soft text-success inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold">
+              <span
+                className="bg-success size-1.5 rounded-full"
+                aria-hidden="true"
+              />
+              {messages.dashboard.systemsReady}
+            </span>
+          </div>
         }
       />
 
@@ -282,6 +354,104 @@ export function ManagementHome() {
             },
           ]}
         />
+      </section>
+
+      <section className="mt-4 grid gap-4 md:grid-cols-3">
+        <Card className="surface-lift">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-base">Purchase status</CardTitle>
+            {can("purchaseOrders:view") ? (
+              <Link
+                href="/purchase-orders"
+                className="text-brand text-xs font-medium hover:underline"
+              >
+                View POs
+              </Link>
+            ) : null}
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Pending POs</span>
+              <span className="font-semibold tabular-nums">{pendingPOs}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">
+                Unpaid supplier bills
+              </span>
+              <span className="font-semibold tabular-nums">
+                {unpaidBills.length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Pending payables</span>
+              <span className="font-semibold tabular-nums">
+                {can("payables:view")
+                  ? money(pendingPayables, true)
+                  : messages.common.restricted}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="surface-lift">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-base">Top products</CardTitle>
+            <Link
+              href="/products"
+              className="text-brand text-xs font-medium hover:underline"
+            >
+              Catalogue
+            </Link>
+          </CardHeader>
+          <CardContent className="space-y-2.5 text-sm">
+            {topProducts.length ? (
+              topProducts.map((p) => (
+                <div
+                  key={p.name}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="truncate">{p.name}</span>
+                  <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                    {p.qty} · {money(p.total, true)}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <p className="text-muted-foreground text-xs">
+                No sales lines in current scope.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="surface-lift">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-base">Branch comparison</CardTitle>
+            {can("reports:view") ? (
+              <Link
+                href="/reports/sales-register"
+                className="text-brand text-xs font-medium hover:underline"
+              >
+                Sales report
+              </Link>
+            ) : null}
+          </CardHeader>
+          <CardContent className="space-y-2.5 text-sm">
+            {branchSales.map((b) => (
+              <div
+                key={b.id}
+                className="flex items-center justify-between gap-2"
+              >
+                <span className="truncate font-medium">
+                  {b.code} · {b.name}
+                </span>
+                <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                  {b.count} inv · {money(b.total, true)}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </section>
     </div>
   );

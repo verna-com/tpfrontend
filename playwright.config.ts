@@ -1,9 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** "msw" runs the same suite through the HTTP adapter and the MSW mock API. */
-export function createConfig(dataMode: "mock" | "msw") {
+/** "msw" runs the same suite through the HTTP adapter and the MSW mock API;
+ * "http" runs it against the real NestJS backend on localhost:8080. */
+export function createConfig(dataMode: "mock" | "msw" | "http") {
   const port = dataMode === "msw" ? 3001 : 3000;
-  const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${port}`;
+  const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${port}`;
+  // Workers inherit this so the shared sign-in helper can pick the flow.
+  process.env.NEXT_PUBLIC_DATA_MODE = dataMode;
   return defineConfig({
     testDir: "./tests/e2e",
     metadata: { dataMode },
@@ -40,7 +43,15 @@ export function createConfig(dataMode: "mock" | "msw") {
     ],
     webServer: {
       command: `npm run dev -- --port ${port}`,
-      env: { NEXT_PUBLIC_DATA_MODE: dataMode },
+      env: {
+        NEXT_PUBLIC_DATA_MODE: dataMode,
+        ...(dataMode === "http"
+          ? {
+              NEXT_PUBLIC_API_BASE_URL:
+                process.env.TPONE_API_BASE_URL ?? "http://localhost:8080/api",
+            }
+          : {}),
+      },
       url: `${baseURL}/login`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

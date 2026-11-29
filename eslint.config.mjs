@@ -31,6 +31,8 @@ export default defineConfig([
                 "!@/services/registry",
                 "!@/services/ports",
                 "!@/services/demo-session",
+                // Login/session against the real backend, like demo-session.
+                "!@/services/auth-client",
                 // Pure calculation engines, used for client-side previews.
                 "!@/services/*-engine",
                 "!@/services/sales-tax",

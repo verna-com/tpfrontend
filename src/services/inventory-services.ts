@@ -3,6 +3,7 @@ import { mockDelay } from "@/services/mock-latency";
 import { pageOf } from "@/services/mock-list";
 import { branches, companies, divisions } from "@/mocks/seed";
 import { productMasterSeed } from "@/mocks/product-master-seed";
+import type { Scope } from "@/services/ports";
 import type { Variant } from "@/types/product-master";
 import type {
   InventoryListParams,
@@ -189,6 +190,17 @@ export function purchaseThresholdFor(
   locationId?: string,
 ): number | undefined {
   return thresholdByVariantLocation.get(`${variantId}|${locationId ?? ""}`);
+}
+
+export function updatePurchaseThreshold(
+  variantId: string,
+  locationId: string,
+  purchaseThreshold: number,
+) {
+  thresholdByVariantLocation.set(
+    `${variantId}|${locationId}`,
+    purchaseThreshold,
+  );
 }
 
 /** Low/out counts for sellable locations in scope — the dashboard stock alert. */
@@ -531,6 +543,28 @@ export const locationService = {
       ),
       params,
     );
+  },
+  async create(data: Omit<Location, "id">, scope: Scope): Promise<Location> {
+    await wait();
+    const created: Location = {
+      ...data,
+      id: `loc-${Date.now()}-${inventorySeed.locations.length + 1}`,
+      companyId: data.companyId || scope.companyId || companies[0]!.id,
+    };
+    inventorySeed.locations.push(created);
+    return clone(created);
+  },
+  async update(id: string, patch: Partial<Location>): Promise<Location> {
+    await wait();
+    const idx = inventorySeed.locations.findIndex((item) => item.id === id);
+    if (idx === -1) throw new Error("Location not found");
+    const updated: Location = {
+      ...inventorySeed.locations[idx]!,
+      ...patch,
+      id,
+    };
+    inventorySeed.locations[idx] = updated;
+    return clone(updated);
   },
 };
 export const batchService = {

@@ -148,6 +148,8 @@ export interface SalesInvoice {
   notes?: string;
   createdBy: string;
   postedAt?: string;
+  postedBy?: string;
+  openItemId?: string;
 }
 export interface SalesTotals {
   subtotal: Paise;
@@ -225,6 +227,16 @@ export interface CounterSaleRequest {
   reference?: string;
   amountReceived: Paise;
   notes?: string;
+}
+
+export interface SalesInvoiceRequest {
+  customerId: string;
+  lines: CounterSaleLineInput[];
+  notes?: string;
+}
+
+export interface SalesInvoiceConfirmRequest {
+  locationId?: string;
 }
 export interface NumberSeries {
   id: string;

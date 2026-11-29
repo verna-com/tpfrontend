@@ -60,6 +60,51 @@ export interface PurchaseLine {
   taxId: string;
   expectedDate?: string;
 }
+
+export interface GoodsReceiptLineInput {
+  variantId: string;
+  orderedQty: number;
+  receivedQty: number;
+  acceptedQty: number;
+  damagedQty: number;
+  rejectedQty: number;
+  rate: Paise;
+  purchaseUnit: string;
+  supplierSku?: string;
+  description?: string;
+  hsnCode?: string;
+  taxId?: string;
+  discount?: Paise;
+  batchId?: string;
+  batchNo?: string;
+  shadeCode?: string;
+}
+
+export interface GoodsReceiptRequest {
+  poId?: string;
+  supplierId?: string;
+  locationId: string;
+  receivedAt?: string;
+  supplierDeliveryNoteNo?: string;
+  vehicleNo?: string;
+  lines: GoodsReceiptLineInput[];
+  inspection?: GoodsReceipt["inspection"];
+  landedCost?: GoodsReceipt["landedCost"];
+}
+
+export interface GoodsReceiptConfirmRequest {
+  damagedLocationId?: string;
+}
+
+export interface SupplierBillRequest {
+  grnIds: string[];
+  supplierId?: string;
+  supplierInvoiceNo: string;
+  supplierInvoiceDate?: string;
+  dueDate?: string;
+}
+
+export type SupplierBillConfirmRequest = Record<string, never>;
 export interface PurchaseRequisition {
   id: string;
   prNo: string;
@@ -104,6 +149,7 @@ export interface GoodsReceiptLine extends PurchaseLine {
   damagedQty: number;
   shortQty: number;
   excessQty: number;
+  batchId?: string;
   batchNo?: string;
   shadeCode?: string;
   lotNo?: string;
@@ -116,6 +162,8 @@ export interface GoodsReceiptLine extends PurchaseLine {
 export interface GoodsReceipt {
   id: string;
   grnNo: string;
+  companyId: string;
+  branchId: string;
   poId?: string;
   supplierId: string;
   locationId: string;
@@ -125,6 +173,9 @@ export interface GoodsReceipt {
   transporterId?: string;
   status: "draft" | "posted" | "cancelled";
   lines: GoodsReceiptLine[];
+  movementIds?: string[];
+  postedAt?: string;
+  postedBy?: string;
   inspection: {
     status: "pending" | "passed" | "failed";
     notes?: string;
@@ -144,6 +195,7 @@ export interface SupplierBill {
   supplierInvoiceNo: string;
   supplierInvoiceDate: string;
   companyId: string;
+  branchId: string;
   supplierId: string;
   poIds: string[];
   grnIds: string[];
@@ -164,6 +216,11 @@ export interface SupplierBill {
   itcEligible: boolean[];
   matchStatus: "matched" | "price-variance" | "qty-variance" | "unmatched";
   attachments: string[];
+  paidAmount?: Paise;
+  balanceAmount?: Paise;
+  openItemId?: string;
+  postedAt?: string;
+  postedBy?: string;
 }
 export interface PurchaseReturn {
   id: string;

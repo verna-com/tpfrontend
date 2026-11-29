@@ -7,7 +7,7 @@ import {
 } from "@/hooks/use-query-scope";
 import type { InventoryQuery } from "@/services/ports";
 import { services } from "@/services/registry";
-import type { StockPostingRequest } from "@/types/inventory";
+import type { Location, StockPostingRequest } from "@/types/inventory";
 
 type InventoryOptions = ListOptions &
   Pick<Partial<InventoryQuery>, "locationId">;
@@ -35,6 +35,62 @@ export function usePostStockMovement() {
   return useMutation({
     mutationFn: (request: StockPostingRequest) =>
       inventory.movements.post(request, scope),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["inventory"] }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["inventory"] });
+      void client.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+}
+
+export function useCreateLocation(onSuccess?: (loc: Location) => void) {
+  const client = useQueryClient();
+  const { scope } = useQueryScope();
+  return useMutation({
+    mutationFn: (data: Omit<Location, "id">) =>
+      inventory.locations.create(data, scope),
+    onSuccess: (data) => {
+      void client.invalidateQueries({ queryKey: ["inventory", "locations"] });
+      onSuccess?.(data);
+    },
+  });
+}
+
+export function useUpdateLocation(onSuccess?: (loc: Location) => void) {
+  const client = useQueryClient();
+  const { scope } = useQueryScope();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: Partial<Location> }) =>
+      inventory.locations.update(id, patch, scope),
+    onSuccess: (data) => {
+      void client.invalidateQueries({ queryKey: ["inventory", "locations"] });
+      onSuccess?.(data);
+    },
+  });
+}
+
+export function useUpdatePurchaseThreshold(onSuccess?: () => void) {
+  const client = useQueryClient();
+  const { scope } = useQueryScope();
+  return useMutation({
+    mutationFn: ({
+      variantId,
+      locationId,
+      purchaseThreshold,
+    }: {
+      variantId: string;
+      locationId: string;
+      purchaseThreshold: number;
+    }) =>
+      inventory.balances.updateThreshold(
+        variantId,
+        locationId,
+        purchaseThreshold,
+        scope,
+      ),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["inventory"] });
+      void client.invalidateQueries({ queryKey: ["dashboard"] });
+      onSuccess?.();
+    },
   });
 }

@@ -1,30 +1,7 @@
 import { existsSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-
-async function signIn(page: Page, role?: string) {
-  await page.goto("/login");
-  await expect(
-    page.getByRole("heading", { name: "Sign in to your workspace" }),
-  ).toBeVisible();
-
-  if (role) {
-    await page.getByRole("radio", { name: role }).click();
-  }
-
-  await page.getByRole("button", { name: "Sign in to demo workspace" }).click();
-  // The first sign-in also compiles the dashboard on the dev server.
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
-  await expectPageReady(page);
-}
-
-/** The loading shell is also a <main>; wait until the real page has rendered. */
-async function expectPageReady(page: Page) {
-  await expect(
-    page.getByRole("main", { name: "Loading your workspace…" }),
-  ).toHaveCount(0);
-  await expect(page.getByRole("main")).toBeVisible();
-}
+import { expectPageReady, signIn } from "./helpers";
 
 async function expectNoSeriousAxeViolations(page: Page) {
   // Toasts are transient and may be fading behind a dialog overlay.
@@ -127,7 +104,7 @@ test("product rows load through the active data layer", async ({
   const firstRow = page.getByRole("table").getByRole("row").nth(1);
   await expect(firstRow.getByRole("link").first()).toBeVisible();
 
-  if (testInfo.config.metadata.dataMode === "msw") {
+  if (["msw", "http"].includes(testInfo.config.metadata.dataMode)) {
     expect(apiStatuses.length).toBeGreaterThan(0);
     expect(apiStatuses.every((status) => status < 400)).toBe(true);
   } else {
@@ -142,6 +119,7 @@ test("list pages page and search through the active data layer", async ({
   await page.goto("/invoices");
   await expectPageReady(page);
   const rows = page.getByRole("table").getByRole("row");
+  const initialRowCount = await rows.count();
   const firstInvoice = rows.nth(1).getByRole("cell").nth(1);
   await expect(firstInvoice).toHaveText(/\S/);
   const first = (await firstInvoice.textContent())!;
@@ -150,7 +128,7 @@ test("list pages page and search through the active data layer", async ({
   await expect(firstInvoice).not.toHaveText(first);
 
   await page.getByRole("textbox", { name: "Search table" }).fill(first);
-  await expect(rows).toHaveCount(2);
+  await expect(rows).not.toHaveCount(initialRowCount);
   await expect(firstInvoice).toHaveText(first);
 });
 

@@ -18,6 +18,7 @@ import { icons, type IconName } from "@/lib/icons";
 import { messages } from "@/lib/messages";
 import { locate, visibleSections, type NavPage } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { signOutApp } from "@/services/auth-client";
 import { useAppStore } from "@/store/use-app-store";
 
 /** A rail button: icon with a tooltip, or icon and label when pinned. */
@@ -123,8 +124,7 @@ function ThemeButtons({ pinned }: { pinned: boolean }) {
 function useSignOut() {
   const router = useRouter();
   return () => {
-    useAppStore.getState().signOut();
-    router.replace("/login");
+    void signOutApp().then(() => router.replace("/login"));
   };
 }
 

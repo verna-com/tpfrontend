@@ -1,13 +1,22 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { useIdempotentMutation } from "@/hooks/use-idempotent-mutation";
 import {
   useListQuery,
   useQueryScope,
   type ListOptions,
 } from "@/hooks/use-query-scope";
 import { services } from "@/services/registry";
+import type {
+  CounterSaleRequest,
+  SalesInvoice,
+  SalesInvoiceConfirmRequest,
+  SalesInvoiceRequest,
+} from "@/types/sales";
 
 const { sales } = services;
+const workflowKeys = ["sales", "inventory", "accounts", "dashboard", "reports"];
+
 export const useCustomers = (options: ListOptions = {}) =>
   useListQuery("sales", "customers", sales.customers, options);
 export const useInvoices = (options: ListOptions = {}) =>
@@ -19,4 +28,37 @@ export function useSalesSettings() {
     queryFn: () => sales.settings.get(scope),
     enabled: Boolean(scope.companyId),
   });
+}
+
+export function useCreateCounterSale(
+  onSuccess?: (invoice: SalesInvoice) => void,
+) {
+  return useIdempotentMutation<SalesInvoice, CounterSaleRequest>(
+    "sales.invoices.counterSale",
+    (request, scope, options) => sales.invoices.create(request, scope, options),
+    { invalidate: workflowKeys, onSuccess },
+  );
+}
+
+export function useCreateInvoiceDraft(
+  onSuccess?: (invoice: SalesInvoice) => void,
+) {
+  return useIdempotentMutation<SalesInvoice, SalesInvoiceRequest>(
+    "sales.invoices.createDraft",
+    (request, scope, options) =>
+      sales.invoices.createDraft(request, scope, options),
+    { invalidate: workflowKeys, onSuccess },
+  );
+}
+
+export function useConfirmInvoice(onSuccess?: (invoice: SalesInvoice) => void) {
+  return useIdempotentMutation<
+    SalesInvoice,
+    { id: string; request: SalesInvoiceConfirmRequest }
+  >(
+    "sales.invoices.confirm",
+    ({ id, request }, scope, options) =>
+      sales.invoices.confirm(id, request, scope, options),
+    { invalidate: workflowKeys, onSuccess },
+  );
 }

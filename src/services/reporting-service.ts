@@ -1,5 +1,7 @@
 import { salesSeed } from "@/services/sales-services";
 import { openItems, receipts } from "@/services/accounts-services";
+import { inventorySeed, stockService } from "@/services/inventory-services";
+import { purchasingSeed } from "@/services/purchasing-services";
 import { reportDefinitions } from "@/lib/report-definitions";
 import type { ReportParams, ReportResult } from "@/types/reporting";
 
@@ -37,6 +39,36 @@ export function runReport(
         amount: x.amount,
         mode: x.mode,
       }));
+  if (def.dataset === "stockBalances") {
+    const sellable = new Set(
+      inventorySeed.locations.filter((l) => l.isSellable).map((l) => l.id),
+    );
+    const seen = new Set<string>();
+    for (const m of inventorySeed.movements) {
+      const loc = m.toLocationId ?? m.fromLocationId ?? "";
+      if (!sellable.has(loc)) continue;
+      const key = `${m.variantId}|${loc}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const bal = stockService.balanceFor(m.variantId, loc);
+      rows.push({
+        sku: m.variantId,
+        productName: m.variantId,
+        locationId: loc,
+        inQty: bal.inQty,
+        outQty: bal.outQty,
+        onHand: bal.onHand,
+      });
+    }
+  }
+  if (def.dataset === "purchaseBills")
+    rows = purchasingSeed.supplierBills.map((x) => ({
+      billNo: x.billNo,
+      supplierId: x.supplierId,
+      status: x.status,
+      paymentStatus: x.paymentStatus,
+      total: x.totals.grandTotal,
+    }));
   if (params.search)
     rows = rows.filter((x) =>
       JSON.stringify(x).toLowerCase().includes(params.search!.toLowerCase()),

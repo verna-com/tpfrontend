@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { Toaster } from "sonner";
+import { Toaster, toast } from "sonner";
 import { Button, Skeleton, TooltipProvider } from "@/components/ui/primitives";
-import { apiConfig } from "@/lib/api/client";
+import { ApiError, apiConfig } from "@/lib/api/client";
 import { messages } from "@/lib/messages";
+import { fetchSession } from "@/services/auth-client";
 import { prepareDataLayer } from "@/services/registry";
 import { useAppStore } from "@/store/use-app-store";
 
@@ -20,6 +25,39 @@ function StoreHydrator() {
   useEffect(() => {
     document.documentElement.dataset.density = density;
   }, [density]);
+  return null;
+}
+
+/** Http mode: restore the session from the cookie so a refresh keeps the user signed in. */
+function SessionBootstrap() {
+  useEffect(() => {
+    if (apiConfig.mode !== "http") return;
+    let cancelled = false;
+    useAppStore.getState().setSessionResolved(false);
+    void fetchSession()
+      .then((user) => {
+        if (cancelled) return;
+        const store = useAppStore.getState();
+        if (!user) {
+          store.signOut();
+          return;
+        }
+        store.startSession(user);
+        if (user.companyAccess.length === 1)
+          store.setCompanyId(user.companyAccess[0] ?? null);
+        if (user.branchAccess.length === 1)
+          store.setBranchId(user.branchAccess[0] ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) useAppStore.getState().signOut();
+      })
+      .finally(() => {
+        if (!cancelled) useAppStore.getState().setSessionResolved(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   return null;
 }
 
@@ -55,6 +93,16 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        queryCache: new QueryCache({
+          onError: (error) => {
+            if (!(error instanceof ApiError)) return;
+            if (error.problem.status !== 401 && error.problem.status !== 403)
+              return;
+            toast.error(error.message, {
+              description: `${messages.errors.reference}: ${error.problem.correlationId}`,
+            });
+          },
+        }),
         defaultOptions: {
           queries: { staleTime: 30_000, retry: 0, refetchOnWindowFocus: false },
         },
@@ -71,6 +119,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       >
         <TooltipProvider>
           <StoreHydrator />
+          <SessionBootstrap />
           {dataLayer === "ready" ? (
             children
           ) : dataLayer === "failed" ? (

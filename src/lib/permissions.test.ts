@@ -14,8 +14,8 @@ function user(roleId: string): User {
 }
 
 describe("permissions", () => {
-  it("grants everything to the owner wildcard role", () => {
-    expect(hasPermission(user("owner-admin"), "products:viewCost")).toBe(true);
+  it("grants everything to the admin wildcard role", () => {
+    expect(hasPermission(user("admin"), "products:viewCost")).toBe(true);
   });
 
   it("hides cost data from cashiers", () => {

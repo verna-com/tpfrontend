@@ -1,15 +1,22 @@
 "use client";
+import { useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
 import { columns, moneyColumn } from "@/components/shared/columns";
 import { DataTable } from "@/components/shared/data-table";
 import { ModuleScreen, listPage } from "@/components/shared/module-screen";
 import { StatCard, StatGrid } from "@/components/shared/stat-card";
 import {
   Badge,
+  Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/primitives";
+import {
+  StockAdjustmentDialog,
+  ThresholdEditDialog,
+} from "@/features/inventory/stock-workflows";
 import {
   useLocations,
   useStockBalances,
@@ -138,14 +145,60 @@ const balanceColumns = columns<InventoryRow>(
 function Overview() {
   const { balances, rows } = useSimplifiedBalances();
   const canViewValue = usePermission("stock:viewValue");
+  const canAdjust = usePermission("stock:adjust");
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const [thresholdTarget, setThresholdTarget] = useState<{
+    variantId: string;
+    locationId: string;
+    name: string;
+    currentThreshold?: number;
+  } | null>(null);
+
   const inStock = countWhere(rows, (row) => row.onHand > 0);
   const lowStock = countWhere(rows, (row) => row.status === "low");
   const outOfStock = countWhere(rows, (row) => row.status === "out-of-stock");
+
+  const tableColumns: ColumnDef<InventoryRow>[] = canAdjust
+    ? [
+        ...balanceColumns,
+        {
+          id: "actions",
+          header: "Threshold",
+          enableSorting: false,
+          cell: ({ row }) => (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                setThresholdTarget({
+                  variantId: row.original.variantId,
+                  locationId: row.original.locationId,
+                  name: row.original.name,
+                  currentThreshold: row.original.purchaseThreshold,
+                })
+              }
+            >
+              Set threshold
+            </Button>
+          ),
+        },
+      ]
+    : balanceColumns;
+
   return (
     <ModuleScreen
       title={titles.overview}
       description="Current stock = In − Out. Status follows the purchase threshold: In / Low / Out."
       query={balances}
+      action={
+        canAdjust
+          ? {
+              label: "Post stock entry",
+              permission: "stock:adjust",
+              onClick: () => setAdjustOpen(true),
+            }
+          : undefined
+      }
     >
       <StatGrid>
         <StatCard
@@ -192,13 +245,21 @@ function Overview() {
           {/* Every balance is on the client for the totals above: page it
               here, and long pages render only the rows in view. */}
           <DataTable
-            columns={balanceColumns}
+            columns={tableColumns}
             data={rows}
             getRowId={(row) => `${row.variantId}-${row.locationId}`}
             initialPageSize={100}
           />
         </CardContent>
       </Card>
+      <StockAdjustmentDialog open={adjustOpen} onOpenChange={setAdjustOpen} />
+      {thresholdTarget ? (
+        <ThresholdEditDialog
+          key={`${thresholdTarget.variantId}-${thresholdTarget.locationId}`}
+          target={thresholdTarget}
+          onClose={() => setThresholdTarget(null)}
+        />
+      ) : null}
     </ModuleScreen>
   );
 }

@@ -13,18 +13,28 @@ export interface DemoIdentity {
   user: User | null;
 }
 
-/** The signed-in user. The role comes from the account; there is no switching. */
+/** The signed-in user. The role comes from the account; there is no switching.
+ * In http mode the user comes from the backend session; in demo modes it is
+ * looked up in the seeded mock auth service. */
 export function resolveDemoIdentity(state: {
   userId: string | null;
+  sessionUser?: User | null;
 }): DemoIdentity {
   return {
-    user: state.userId ? mockAuthService.getUserById(state.userId) : null,
+    user:
+      state.sessionUser ??
+      (state.userId ? mockAuthService.getUserById(state.userId) : null),
   };
 }
 
 /** Demo sign-in: picks the seeded user for a role. Not available with a real backend. */
 export function demoUserForRole(roleId: string): User | null {
   return mockAuthService.findUserForRole(roleId);
+}
+
+/** Demo sign-in by email, mirroring the backend's username/password flow. */
+export function demoUserForEmail(email: string): User | null {
+  return mockAuthService.findByEmail(email);
 }
 
 export function accessibleCompaniesFor(user: User | null) {

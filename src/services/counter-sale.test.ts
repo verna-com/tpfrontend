@@ -50,7 +50,7 @@ describe("counterSaleService.create", () => {
     const invoice = await mockServices.sales.invoices.create(request, scope);
 
     expect(invoice.invoiceNo).toBe(
-      `TP/26-27/${String(nextBefore).padStart(5, "0")}`,
+      `KLP/INV/26-27/${String(nextBefore).padStart(5, "0")}`,
     );
     expect(series.nextSequence).toBe(nextBefore + 1);
     expect(invoice.status).toBe("posted");
@@ -88,7 +88,7 @@ describe("counterSaleService.create", () => {
     ).rejects.toThrow("Discount exceeds your 5% limit");
   });
 
-  it("lets the owner bill any discount (no cap)", async () => {
+  it("lets the admin bill any discount (no cap)", async () => {
     useAppStore.setState({ userId: "user-01" });
     const request: CounterSaleRequest = {
       customerId: "customer-2",

@@ -56,7 +56,7 @@ beforeAll(() => {
   server.listen({ onUnhandledRequest: "error" });
 });
 afterAll(() => server.close());
-beforeEach(() => signInAs("owner-admin"));
+beforeEach(() => signInAs("admin"));
 
 describe("list and get return the same data over HTTP", () => {
   it.each(resourceCases)("$name", async ({ module, member, spec }) => {
@@ -81,7 +81,7 @@ describe("list and get return the same data over HTTP", () => {
 
   it("covers every resource in the table", () => {
     // Exact count: growing the table must update the contract expectations.
-    expect(resourceCases.length).toBe(34);
+    expect(resourceCases.length).toBe(41);
   });
 });
 
@@ -137,7 +137,7 @@ describe("actions return the same data over HTTP", () => {
   });
 
   it("has a mock handler and spec entry for every action", () => {
-    expect(Object.keys(actions).length).toBe(10);
+    expect(Object.keys(actions).length).toBe(27);
   });
 });
 
@@ -164,7 +164,7 @@ describe("counter sale (PDF 2 §5)", () => {
     expect(await mockServices.sales.invoices.get(created.id, scope)).toEqual(
       created,
     );
-    expect(created.invoiceNo).toMatch(/^TP\/26-27\/\d{5}$/);
+    expect(created.invoiceNo).toMatch(/^KLP\/INV\/26-27\/\d{5}$/);
     expect(created.status).toBe("posted");
     expect(created.paymentStatus).toBe("unpaid");
     expect(created.supplyType).toBe("intra-state");

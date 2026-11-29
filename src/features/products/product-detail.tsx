@@ -147,8 +147,8 @@ export function ProductDetail({ productId }: { productId: string }) {
     );
   if (!product)
     return (
-      <Card className="p-6">
-        <p className="font-semibold">{messages.common.noRecords}</p>
+      <Card className="p-6" role="status">
+        <p className="font-semibold">Product not found</p>
         <p className="text-muted-foreground mt-1 text-sm">
           {messages.common.tryFilters}
         </p>

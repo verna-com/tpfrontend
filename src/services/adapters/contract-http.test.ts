@@ -57,7 +57,7 @@ const resourceCases = Object.entries(resources).flatMap(([module, members]) =>
 );
 
 // Node fetch has no cookie jar, so the backend falls back to the seeded
-// owner-admin user for anonymous requests. For role-scoped cases we log in
+// admin user for anonymous requests. For role-scoped cases we log in
 // over HTTP and inject the returned JWT as a Bearer token.
 let authToken: string | null = null;
 const originalFetch = globalThis.fetch;
@@ -115,7 +115,7 @@ describe.runIf(apiConfig.mode === "http")(
 
     beforeEach(() => {
       authToken = null;
-      signInAs("owner-admin");
+      signInAs("admin");
     });
 
     describe("list and get return the same data as the in-memory adapter", () => {

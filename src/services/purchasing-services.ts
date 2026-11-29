@@ -1,7 +1,13 @@
 import { scopedPage, type MockListParams } from "@/services/mock-list";
 import { mockDelay } from "@/services/mock-latency";
-import { companies, divisions, seedOrg } from "@/mocks/seed";
+import { branches, companies, divisions, seedOrg } from "@/mocks/seed";
 import { productMasterSeed } from "@/mocks/product-master-seed";
+import {
+  convertInventoryQuantity,
+  inventorySeed,
+  StockPostingService,
+} from "@/services/inventory-services";
+import type { Scope } from "@/services/ports";
 import { calculatePurchaseDocument } from "@/services/purchase-engine";
 import type {
   Supplier,
@@ -9,7 +15,11 @@ import type {
   PurchaseRequisition,
   PurchaseOrder,
   GoodsReceipt,
+  GoodsReceiptConfirmRequest,
+  GoodsReceiptRequest,
   SupplierBill,
+  SupplierBillConfirmRequest,
+  SupplierBillRequest,
   PurchaseReturn,
   SupplierPaymentLite,
   PurchasingSeedData,
@@ -153,6 +163,7 @@ function seed(): PurchasingSeedData {
       return {
         id: `grn-${index + 1}`,
         grnNo: `GRN/26-27/${String(index + 1).padStart(4, "0")}`,
+        ...seedOrg(index),
         poId: purchaseOrders[index % purchaseOrders.length]!.id,
         supplierId: suppliers[index % suppliers.length]!.id,
         locationId,
@@ -208,6 +219,7 @@ function seed(): PurchasingSeedData {
           now.getTime() - (index % 90) * 86400000,
         ).toISOString(),
         companyId: seedOrg(index).companyId,
+        branchId: seedOrg(index).branchId,
         supplierId: suppliers[index % suppliers.length]!.id,
         poIds: [purchaseOrders[index % purchaseOrders.length]!.id],
         grnIds: [goodsReceipts[index % goodsReceipts.length]!.id],
@@ -311,13 +323,103 @@ function service<T extends { id: string }>(
     },
   };
 }
-export const supplierService = service<Supplier>("suppliers");
+export const supplierService = {
+  ...service<Supplier>("suppliers"),
+  async create(data: Omit<Supplier, "id">): Promise<Supplier> {
+    await wait();
+    if (
+      purchasingSeed.suppliers.some(
+        (x) => x.code.toLowerCase() === data.code.trim().toLowerCase(),
+      )
+    ) {
+      throw new Error(`Supplier code ${data.code} already exists`);
+    }
+    const created: Supplier = {
+      ...data,
+      id: `supplier-${Date.now()}-${purchasingSeed.suppliers.length + 1}`,
+    };
+    purchasingSeed.suppliers.unshift(created);
+    return clone(created);
+  },
+  async update(id: string, patch: Partial<Supplier>): Promise<Supplier> {
+    await wait();
+    const idx = purchasingSeed.suppliers.findIndex((x) => x.id === id);
+    if (idx === -1) throw new Error("Supplier not found");
+    if (
+      patch.code &&
+      purchasingSeed.suppliers.some(
+        (x) =>
+          x.id !== id &&
+          x.code.toLowerCase() === patch.code!.trim().toLowerCase(),
+      )
+    ) {
+      throw new Error(`Supplier code ${patch.code} already exists`);
+    }
+    const updated: Supplier = {
+      ...purchasingSeed.suppliers[idx]!,
+      ...patch,
+      id,
+    };
+    purchasingSeed.suppliers[idx] = updated;
+    return clone(updated);
+  },
+};
 export const supplierItemService = service<SupplierItem>("supplierItems");
 export const requisitionService = service<PurchaseRequisition>("requisitions");
-export const purchaseOrderService = service<PurchaseOrder>("purchaseOrders");
+export const purchaseOrderService = {
+  ...service<PurchaseOrder>("purchaseOrders"),
+  async create(
+    data: Omit<PurchaseOrder, "id" | "poNo" | "revision">,
+    scope: Scope,
+  ): Promise<PurchaseOrder> {
+    await wait();
+    purchasingScope(scope);
+    const created: PurchaseOrder = {
+      ...data,
+      id: `po-${Date.now()}-${purchasingSeed.purchaseOrders.length + 1}`,
+      poNo: nextDocumentNo(scope, "PO", purchasingSeed.purchaseOrders),
+      revision: 1,
+      companyId: data.companyId || scope.companyId!,
+      branchId: data.branchId || scope.branchId!,
+    };
+    purchasingSeed.purchaseOrders.unshift(created);
+    return clone(created);
+  },
+  async update(
+    id: string,
+    patch: Partial<PurchaseOrder>,
+  ): Promise<PurchaseOrder> {
+    await wait();
+    const idx = purchasingSeed.purchaseOrders.findIndex((x) => x.id === id);
+    if (idx === -1) throw new Error("Purchase order not found");
+    const updated: PurchaseOrder = {
+      ...purchasingSeed.purchaseOrders[idx]!,
+      ...patch,
+      id,
+    };
+    purchasingSeed.purchaseOrders[idx] = updated;
+    return clone(updated);
+  },
+};
 export const goodsReceiptService = service<GoodsReceipt>("goodsReceipts");
 export const supplierBillService = service<SupplierBill>("supplierBills");
-export const purchaseReturnService = service<PurchaseReturn>("returns");
+export const purchaseReturnService = {
+  ...service<PurchaseReturn>("returns"),
+  async create(
+    data: Omit<PurchaseReturn, "id" | "debitNoteNo">,
+    scope: Scope,
+  ): Promise<PurchaseReturn> {
+    await wait();
+    purchasingScope(scope);
+    const created: PurchaseReturn = {
+      ...data,
+      id: `prn-${Date.now()}-${purchasingSeed.returns.length + 1}`,
+      debitNoteNo: nextDocumentNo(scope, "DN", purchasingSeed.returns),
+    };
+    purchasingSeed.returns.unshift(created);
+    return clone(created);
+  },
+};
 export const supplierPaymentService = service<SupplierPaymentLite>("payments");
 export const purchaseSettingsService = {
   async get(companyId: string) {
@@ -327,5 +429,414 @@ export const purchaseSettingsService = {
         (setting) => setting.companyId === companyId,
       ) ?? purchasingSeed.settings[0]!,
     );
+  },
+};
+
+function purchasingScope(scope: Scope) {
+  if (!scope.companyId || !scope.branchId)
+    throw new Error("Select a company and branch for this workflow");
+  return { companyId: scope.companyId, branchId: scope.branchId };
+}
+
+function nextDocumentNo(scope: Scope, prefix: string, rows: object[]) {
+  const branch = branches.find((item) => item.id === scope.branchId);
+  return `${branch?.code ?? "TP"}/${prefix}/26-27/${String(rows.length + 1).padStart(5, "0")}`;
+}
+
+export const goodsReceiptWorkflowService = {
+  async create(
+    request: GoodsReceiptRequest,
+    scope: Scope,
+  ): Promise<GoodsReceipt> {
+    await wait();
+    purchasingScope(scope);
+    if (!request.lines.length) throw new Error("Add at least one receipt line");
+    const po = request.poId
+      ? purchasingSeed.purchaseOrders.find((item) => item.id === request.poId)
+      : null;
+    if (
+      request.poId &&
+      (!po ||
+        po.companyId !== scope.companyId ||
+        po.branchId !== scope.branchId)
+    )
+      throw new Error("Purchase order is outside the current branch scope");
+    const supplierId = request.supplierId ?? po?.supplierId;
+    if (!supplierId) throw new Error("Select a supplier");
+    const supplier = purchasingSeed.suppliers.find(
+      (item) => item.id === supplierId,
+    );
+    if (!supplier) throw new Error("Supplier not found");
+    if (supplier.status !== "active") throw new Error("Supplier is inactive");
+    const locationId = request.locationId ?? po?.deliveryLocationId;
+    if (!locationId) throw new Error("Select a receiving location");
+    const location = inventorySeed.locations.find(
+      (item) => item.id === locationId,
+    );
+    if (
+      !location ||
+      location.companyId !== scope.companyId ||
+      location.branchId !== scope.branchId
+    )
+      throw new Error("Receiving location not found");
+    const lines = request.lines.map((input) => {
+      const values = [
+        input.orderedQty,
+        input.receivedQty,
+        input.acceptedQty,
+        input.damagedQty,
+        input.rejectedQty,
+        input.rate,
+      ];
+      if (
+        !values.every((value) => Number.isFinite(value)) ||
+        values.some((value) => value < 0)
+      )
+        throw new Error(
+          "Receipt quantities and rate must be non-negative finite numbers",
+        );
+      if (
+        Math.abs(
+          input.receivedQty -
+            input.acceptedQty -
+            input.damagedQty -
+            input.rejectedQty,
+        ) > 0.000001
+      )
+        throw new Error(
+          "Received quantity must equal accepted + damaged + rejected",
+        );
+      if (
+        input.orderedQty > 0 &&
+        input.acceptedQty + input.damagedQty > input.orderedQty + 0.000001
+      )
+        throw new Error(
+          "Accepted and damaged quantity exceeds the ordered quantity",
+        );
+      const variant = productMasterSeed.variants.find(
+        (item) => item.id === input.variantId,
+      );
+      const product = productMasterSeed.products.find(
+        (item) => item.id === variant?.productId,
+      );
+      if (!variant || !product)
+        throw new Error(`Variant not found: ${input.variantId}`);
+      const batch = input.batchId
+        ? inventorySeed.batches.find(
+            (item) =>
+              item.id === input.batchId && item.variantId === variant.id,
+          )
+        : input.batchNo
+          ? inventorySeed.batches.find(
+              (item) =>
+                item.batchNo === input.batchNo && item.variantId === variant.id,
+            )
+          : undefined;
+      if (product.trackBatch && !batch)
+        throw new Error(`A valid shade batch is required for ${product.name}`);
+      return {
+        variantId: variant.id,
+        supplierSku: input.supplierSku,
+        description: input.description ?? product.name,
+        hsnCode: input.hsnCode ?? product.hsnCode,
+        purchaseUnit: input.purchaseUnit || product.purchaseUnit,
+        orderedQty: input.orderedQty,
+        receivedQty: input.receivedQty,
+        acceptedQty: input.acceptedQty,
+        damagedQty: input.damagedQty,
+        rejectedQty: input.rejectedQty,
+        billedQty: 0,
+        rate: input.rate,
+        discount: input.discount ?? 0,
+        taxId: input.taxId ?? product.taxId,
+        shortQty: Math.max(
+          0,
+          input.receivedQty -
+            input.acceptedQty -
+            input.damagedQty -
+            input.rejectedQty,
+        ),
+        excessQty: Math.max(
+          0,
+          input.acceptedQty + input.damagedQty - input.orderedQty,
+        ),
+        ...(batch ? { batchId: batch.id, batchNo: batch.batchNo } : {}),
+        shadeCode: input.shadeCode ?? batch?.shadeCode,
+        serialNumbers: [],
+      };
+    });
+    const id = `grn-${Date.now()}-${purchasingSeed.goodsReceipts.length}`;
+    const receipt: GoodsReceipt = {
+      id,
+      grnNo: `DRAFT-${id}`,
+      companyId: scope.companyId!,
+      branchId: scope.branchId!,
+      poId: po?.id,
+      supplierId,
+      locationId,
+      receivedAt: request.receivedAt ?? new Date().toISOString(),
+      supplierDeliveryNoteNo: request.supplierDeliveryNoteNo,
+      vehicleNo: request.vehicleNo,
+      status: "draft",
+      lines,
+      inspection: request.inspection ?? { status: "pending", photos: [] },
+      landedCost: request.landedCost ?? {
+        freight: 0,
+        unloading: 0,
+        insurance: 0,
+        other: 0,
+        allocationBasis: "value",
+      },
+    };
+    purchasingSeed.goodsReceipts.unshift(receipt);
+    return clone(receipt);
+  },
+
+  async confirm(
+    id: string,
+    request: GoodsReceiptConfirmRequest,
+    scope: Scope,
+  ): Promise<GoodsReceipt> {
+    await wait();
+    purchasingScope(scope);
+    const receipt = purchasingSeed.goodsReceipts.find((item) => item.id === id);
+    if (
+      !receipt ||
+      receipt.companyId !== scope.companyId ||
+      receipt.branchId !== scope.branchId
+    )
+      throw new Error("Goods receipt not found");
+    if (receipt.status === "posted") return clone(receipt);
+    if (receipt.status !== "draft")
+      throw new Error("Only draft goods receipts can be confirmed");
+    const damagedLocationId =
+      request.damagedLocationId ?? `${scope.branchId}-damaged`;
+    const damagedLocation = inventorySeed.locations.find(
+      (item) => item.id === damagedLocationId,
+    );
+    if (!damagedLocation || damagedLocation.branchId !== scope.branchId)
+      throw new Error("Damaged location not found");
+    const posting = new StockPostingService();
+    const movementIds: string[] = [];
+    for (const line of receipt.lines) {
+      const variant = productMasterSeed.variants.find(
+        (item) => item.id === line.variantId,
+      );
+      const product = productMasterSeed.products.find(
+        (item) => item.id === variant?.productId,
+      );
+      if (!variant || !product)
+        throw new Error(`Variant not found: ${line.variantId}`);
+      if (product.status !== "active" || variant.status !== "active")
+        throw new Error("Cannot receive stock for an inactive variant");
+      const batchId = line.batchId ?? line.batchNo;
+      if (product.trackBatch && !batchId)
+        throw new Error("A batch is required for this product");
+      const baseUnit =
+        product.unitConversions[0]?.baseUnit ?? line.purchaseUnit;
+      const factor = convertInventoryQuantity(
+        1,
+        line.purchaseUnit,
+        baseUnit,
+        product.unitConversions,
+      );
+      const unitCost = line.rate / factor;
+      if (line.acceptedQty > 0) {
+        const movement = await posting.postGoodsReceipt({
+          movement: {
+            movementType: "RECEIPT",
+            variantId: variant.id,
+            ...(batchId ? { batchId } : {}),
+            toLocationId: receipt.locationId,
+            quantityBase: line.acceptedQty * factor,
+            enteredQuantity: line.acceptedQty,
+            enteredUnit: line.purchaseUnit,
+            unitCost,
+            referenceType: "grn",
+            referenceId: receipt.id,
+            notes: receipt.grnNo,
+            createdBy: "user-01",
+            companyId: receipt.companyId,
+            branchId: receipt.branchId,
+          },
+          conversion: product.unitConversions,
+          trackBatch: product.trackBatch,
+          trackSerial: product.trackSerial,
+        });
+        movementIds.push(movement.id);
+      }
+      if (line.damagedQty > 0) {
+        const movement = await posting.post({
+          movement: {
+            movementType: "DAMAGE",
+            variantId: variant.id,
+            ...(batchId ? { batchId } : {}),
+            toLocationId: damagedLocationId,
+            quantityBase: line.damagedQty * factor,
+            enteredQuantity: line.damagedQty,
+            enteredUnit: line.purchaseUnit,
+            unitCost,
+            referenceType: "grn",
+            referenceId: receipt.id,
+            notes: receipt.grnNo,
+            createdBy: "user-01",
+            companyId: receipt.companyId,
+            branchId: receipt.branchId,
+          },
+          conversion: product.unitConversions,
+          trackBatch: product.trackBatch,
+          trackSerial: product.trackSerial,
+        });
+        movementIds.push(movement.id);
+      }
+    }
+    receipt.grnNo = nextDocumentNo(scope, "GRN", purchasingSeed.goodsReceipts);
+    receipt.status = "posted";
+    receipt.movementIds = movementIds;
+    receipt.postedAt = new Date().toISOString();
+    receipt.postedBy = "user-01";
+    if (receipt.poId) {
+      const po = purchasingSeed.purchaseOrders.find(
+        (item) => item.id === receipt.poId,
+      );
+      if (po) {
+        for (const line of receipt.lines) {
+          const target = po.lines.find(
+            (item) => item.variantId === line.variantId,
+          );
+          if (target) target.receivedQty += line.acceptedQty;
+        }
+        po.status = po.lines.every(
+          (line) => line.receivedQty >= line.orderedQty,
+        )
+          ? "received"
+          : "partially-received";
+      }
+    }
+    return clone(receipt);
+  },
+};
+
+export const supplierBillWorkflowService = {
+  async create(
+    request: SupplierBillRequest,
+    scope: Scope,
+  ): Promise<SupplierBill> {
+    await wait();
+    purchasingScope(scope);
+    if (!request.grnIds.length)
+      throw new Error("Select at least one goods receipt");
+    const receipts = request.grnIds.map((id) =>
+      purchasingSeed.goodsReceipts.find((item) => item.id === id),
+    );
+    if (receipts.some((item) => !item))
+      throw new Error("Goods receipt not found");
+    const grns = receipts as GoodsReceipt[];
+    if (
+      grns.some(
+        (grn) =>
+          grn.companyId !== scope.companyId || grn.branchId !== scope.branchId,
+      )
+    )
+      throw new Error("Goods receipt is outside the current branch scope");
+    if (grns.some((grn) => grn.status !== "posted"))
+      throw new Error("GRNs must be posted and belong to one supplier");
+    const supplierId = request.supplierId ?? grns[0]!.supplierId;
+    if (grns.some((grn) => grn.supplierId !== supplierId))
+      throw new Error("GRNs must belong to one supplier");
+    if (
+      purchasingSeed.supplierBills.some((bill) =>
+        bill.grnIds.some((id) => request.grnIds.includes(id)),
+      )
+    )
+      throw new Error("One or more goods receipts have already been billed");
+    const supplier = purchasingSeed.suppliers.find(
+      (item) => item.id === supplierId,
+    );
+    if (!supplier) throw new Error("Supplier not found");
+    const branch = branches.find((item) => item.id === scope.branchId);
+    const supplyType =
+      (branch?.gstin?.slice(0, 2) ?? "32") === supplier.stateCode
+        ? "intra-state"
+        : "inter-state";
+    const lines: PurchaseLine[] = grns.flatMap((grn) =>
+      grn.lines.map((line) => ({
+        variantId: line.variantId,
+        supplierSku: line.supplierSku,
+        description: line.description,
+        hsnCode: line.hsnCode,
+        purchaseUnit: line.purchaseUnit,
+        orderedQty: line.acceptedQty,
+        receivedQty: line.acceptedQty,
+        rejectedQty: 0,
+        billedQty: line.acceptedQty,
+        rate: line.rate,
+        discount: 0,
+        taxId: line.taxId,
+      })),
+    );
+    const totals = calculatePurchaseDocument(
+      lines,
+      productMasterSeed.taxRates,
+      supplyType,
+    );
+    const id = `bill-${Date.now()}-${purchasingSeed.supplierBills.length}`;
+    const bill: SupplierBill = {
+      id,
+      billNo: `DRAFT-${id}`,
+      supplierInvoiceNo: request.supplierInvoiceNo,
+      supplierInvoiceDate:
+        request.supplierInvoiceDate ?? new Date().toISOString(),
+      companyId: scope.companyId!,
+      branchId: scope.branchId!,
+      supplierId,
+      poIds: grns
+        .map((grn) => grn.poId)
+        .filter((id): id is string => Boolean(id)),
+      grnIds: request.grnIds,
+      supplyType,
+      placeOfSupply: supplier.stateCode,
+      reverseCharge: false,
+      status: "draft",
+      paymentStatus: "unpaid",
+      dueDate:
+        request.dueDate ??
+        new Date(Date.now() + supplier.paymentTerms * 86400000).toISOString(),
+      lines,
+      totals,
+      itcEligible: lines.map(() => true),
+      matchStatus: "matched",
+      attachments: [],
+      paidAmount: 0,
+      balanceAmount: totals.grandTotal,
+    };
+    purchasingSeed.supplierBills.unshift(bill);
+    return clone(bill);
+  },
+
+  async confirm(
+    id: string,
+    _request: SupplierBillConfirmRequest,
+    scope: Scope,
+  ): Promise<SupplierBill> {
+    await wait();
+    purchasingScope(scope);
+    const bill = purchasingSeed.supplierBills.find((item) => item.id === id);
+    if (
+      !bill ||
+      bill.companyId !== scope.companyId ||
+      bill.branchId !== scope.branchId
+    )
+      throw new Error("Supplier bill not found");
+    if (bill.status === "posted") return clone(bill);
+    if (bill.status !== "draft")
+      throw new Error("Only draft supplier bills can be confirmed");
+    bill.billNo = nextDocumentNo(scope, "BILL", purchasingSeed.supplierBills);
+    bill.status = "posted";
+    bill.postedAt = new Date().toISOString();
+    bill.postedBy = "user-01";
+    const { postSupplierBill } = await import("@/services/accounts-services");
+    postSupplierBill(bill);
+    return clone(bill);
   },
 };

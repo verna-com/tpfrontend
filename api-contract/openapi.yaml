@@ -232,6 +232,67 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+    post:
+      operationId: accounts.payments.record
+      tags:
+        - Accounts
+      summary: Record a supplier payment and allocate payables
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - &a14
+          $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierPaymentRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/accounts/payments/{id}/allocate:
+    post:
+      operationId: accounts.payments.allocate
+      tags:
+        - Accounts
+      summary: Allocate an unallocated supplier payment to open items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentAllocationRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/accounts/receipts:
     get:
       operationId: accounts.receipts.list
@@ -258,6 +319,54 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+    post:
+      operationId: accounts.receipts.record
+      tags:
+        - Accounts
+      summary: Record a customer receipt and allocate open items
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/accounts/reconciliation:
+    get:
+      operationId: accounts.reconciliation.get
+      tags:
+        - Accounts
+      summary: Reconcile stock, party balances, open items and payments
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationResult"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/accounts/settings:
     get:
       operationId: accounts.settings.get
@@ -276,6 +385,616 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccountsSettings"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/comp-offs:
+    get:
+      operationId: attendance.compOffs.list
+      tags: &a15
+        - Attendance
+      summary: List compOffs
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompOffRequestPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: attendance.comp-offs.apply
+      tags:
+        - Attendance
+      summary: Apply for compensatory off, separate from leave
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompOffApplyRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompOffRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/comp-offs/{id}:
+    get:
+      operationId: attendance.compOffs.get
+      tags: *a15
+      summary: Get one item from compOffs
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompOffRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/comp-offs/{id}/decision:
+    post:
+      operationId: attendance.comp-offs.decide
+      tags:
+        - Attendance
+      summary: Approve or reject a comp-off request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceDecisionRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompOffRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/days:
+    get:
+      operationId: attendance.days.list
+      tags: &a16
+        - Attendance
+      summary: List days
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceDayPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/days/{id}:
+    get:
+      operationId: attendance.days.get
+      tags: *a16
+      summary: Get one item from days
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceDay"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/employees:
+    get:
+      operationId: attendance.employees.list
+      tags: &a17
+        - Attendance
+      summary: List employees
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceEmployeePage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/employees/{id}:
+    get:
+      operationId: attendance.employees.get
+      tags: *a17
+      summary: Get one item from employees
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceEmployee"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/holidays:
+    get:
+      operationId: attendance.holidays.list
+      tags: &a18
+        - Attendance
+      summary: List holidays
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HolidayPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: attendance.holidays.create
+      tags: *a18
+      summary: Create in holidays
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HolidayCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holiday"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/holidays/{id}:
+    get:
+      operationId: attendance.holidays.get
+      tags: *a18
+      summary: Get one item from holidays
+      parameters:
+        - &a19
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holiday"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: attendance.holidays.update
+      tags: *a18
+      summary: Update one item in holidays
+      parameters:
+        - *a19
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HolidayPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holiday"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: attendance.holidays.delete
+      tags: *a18
+      summary: Delete one item from holidays
+      parameters:
+        - *a19
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/leaves:
+    get:
+      operationId: attendance.leaves.list
+      tags: &a20
+        - Attendance
+      summary: List leaves
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequestPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: attendance.leaves.apply
+      tags:
+        - Attendance
+      summary: Apply for leave; holidays and weekly offs are not counted
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveApplyRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/leaves/{id}:
+    get:
+      operationId: attendance.leaves.get
+      tags: *a20
+      summary: Get one item from leaves
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/leaves/{id}/decision:
+    post:
+      operationId: attendance.leaves.decide
+      tags:
+        - Attendance
+      summary: Approve, reject or cancel a leave request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceDecisionRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/permissions:
+    get:
+      operationId: attendance.permissions.list
+      tags: &a21
+        - Attendance
+      summary: List permissions
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionRequestPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: attendance.permissions.apply
+      tags:
+        - Attendance
+      summary: Apply for short-time permission during working hours
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PermissionApplyRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/permissions/{id}:
+    get:
+      operationId: attendance.permissions.get
+      tags: *a21
+      summary: Get one item from permissions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/permissions/{id}/decision:
+    post:
+      operationId: attendance.permissions.decide
+      tags:
+        - Attendance
+      summary: Approve or reject a permission request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceDecisionRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionRequest"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/attendance/punches:
+    get:
+      operationId: attendance.punches.list
+      tags:
+        - Attendance
+      summary: List punches
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendancePunchPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: attendance.punches.record
+      tags:
+        - Attendance
+      summary: "Record a biometric punch: first in, next out"
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PunchRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceDay"
         "403": *a10
         "404": *a11
         "422": *a12
@@ -308,7 +1027,7 @@ paths:
   /v1/catalog/attributes:
     get:
       operationId: catalog.attributes.list
-      tags: &a14
+      tags: &a22
         - Catalog
       summary: List attributes
       parameters:
@@ -333,15 +1052,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.attributes.create
-      tags: *a14
+      tags: *a22
       summary: Create in attributes
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - &a16
-          $ref: "#/components/parameters/IdempotencyKey"
+        - *a14
       requestBody:
         required: true
         content:
@@ -361,10 +1079,10 @@ paths:
   /v1/catalog/attributes/{id}:
     get:
       operationId: catalog.attributes.get
-      tags: *a14
+      tags: *a22
       summary: Get one item from attributes
       parameters:
-        - &a15
+        - &a23
           name: id
           in: path
           required: true
@@ -386,15 +1104,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.attributes.update
-      tags: *a14
+      tags: *a22
       summary: Update one item in attributes
       parameters:
-        - *a15
+        - *a23
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -413,15 +1131,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.attributes.delete
-      tags: *a14
+      tags: *a22
       summary: Delete one item from attributes
       parameters:
-        - *a15
+        - *a23
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -431,7 +1149,7 @@ paths:
   /v1/catalog/brands:
     get:
       operationId: catalog.brands.list
-      tags: &a17
+      tags: &a24
         - Catalog
       summary: List brands
       parameters:
@@ -456,14 +1174,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.brands.create
-      tags: *a17
+      tags: *a24
       summary: Create in brands
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -483,10 +1201,10 @@ paths:
   /v1/catalog/brands/{id}:
     get:
       operationId: catalog.brands.get
-      tags: *a17
+      tags: *a24
       summary: Get one item from brands
       parameters:
-        - &a18
+        - &a25
           name: id
           in: path
           required: true
@@ -508,15 +1226,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.brands.update
-      tags: *a17
+      tags: *a24
       summary: Update one item in brands
       parameters:
-        - *a18
+        - *a25
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -535,15 +1253,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.brands.delete
-      tags: *a17
+      tags: *a24
       summary: Delete one item from brands
       parameters:
-        - *a18
+        - *a25
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -553,7 +1271,7 @@ paths:
   /v1/catalog/categories:
     get:
       operationId: catalog.categories.list
-      tags: &a19
+      tags: &a26
         - Catalog
       summary: List categories
       parameters:
@@ -578,14 +1296,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.categories.create
-      tags: *a19
+      tags: *a26
       summary: Create in categories
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -605,10 +1323,10 @@ paths:
   /v1/catalog/categories/{id}:
     get:
       operationId: catalog.categories.get
-      tags: *a19
+      tags: *a26
       summary: Get one item from categories
       parameters:
-        - &a20
+        - &a27
           name: id
           in: path
           required: true
@@ -630,15 +1348,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.categories.update
-      tags: *a19
+      tags: *a26
       summary: Update one item in categories
       parameters:
-        - *a20
+        - *a27
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -657,15 +1375,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.categories.delete
-      tags: *a19
+      tags: *a26
       summary: Delete one item from categories
       parameters:
-        - *a20
+        - *a27
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -675,7 +1393,7 @@ paths:
   /v1/catalog/divisions:
     get:
       operationId: catalog.divisions.list
-      tags: &a21
+      tags: &a28
         - Catalog
       summary: List divisions
       parameters:
@@ -701,7 +1419,7 @@ paths:
   /v1/catalog/divisions/{id}:
     patch:
       operationId: catalog.divisions.update
-      tags: *a21
+      tags: *a28
       summary: Update one item in divisions
       parameters:
         - name: id
@@ -713,7 +1431,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -733,7 +1451,7 @@ paths:
   /v1/catalog/hsn-codes:
     get:
       operationId: catalog.hsnCodes.list
-      tags: &a22
+      tags: &a29
         - Catalog
       summary: List hsnCodes
       parameters:
@@ -758,14 +1476,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.hsnCodes.create
-      tags: *a22
+      tags: *a29
       summary: Create in hsnCodes
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -785,10 +1503,10 @@ paths:
   /v1/catalog/hsn-codes/{code}:
     get:
       operationId: catalog.hsnCodes.get
-      tags: *a22
+      tags: *a29
       summary: Get one item from hsnCodes
       parameters:
-        - &a23
+        - &a30
           name: code
           in: path
           required: true
@@ -810,15 +1528,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.hsnCodes.update
-      tags: *a22
+      tags: *a29
       summary: Update one item in hsnCodes
       parameters:
-        - *a23
+        - *a30
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -837,15 +1555,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.hsnCodes.delete
-      tags: *a22
+      tags: *a29
       summary: Delete one item from hsnCodes
       parameters:
-        - *a23
+        - *a30
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -863,7 +1581,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -891,7 +1609,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -911,7 +1629,7 @@ paths:
   /v1/catalog/price-lists:
     get:
       operationId: catalog.priceLists.list
-      tags: &a24
+      tags: &a31
         - Catalog
       summary: List priceLists
       parameters:
@@ -936,14 +1654,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.priceLists.create
-      tags: *a24
+      tags: *a31
       summary: Create in priceLists
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -963,10 +1681,10 @@ paths:
   /v1/catalog/price-lists/{id}:
     get:
       operationId: catalog.priceLists.get
-      tags: *a24
+      tags: *a31
       summary: Get one item from priceLists
       parameters:
-        - &a25
+        - &a32
           name: id
           in: path
           required: true
@@ -988,15 +1706,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.priceLists.update
-      tags: *a24
+      tags: *a31
       summary: Update one item in priceLists
       parameters:
-        - *a25
+        - *a32
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1015,15 +1733,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.priceLists.delete
-      tags: *a24
+      tags: *a31
       summary: Delete one item from priceLists
       parameters:
-        - *a25
+        - *a32
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -1033,7 +1751,7 @@ paths:
   /v1/catalog/prices:
     get:
       operationId: catalog.prices.list
-      tags: &a26
+      tags: &a33
         - Catalog
       summary: List prices
       parameters:
@@ -1058,14 +1776,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.prices.create
-      tags: *a26
+      tags: *a33
       summary: Create in prices
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1085,16 +1803,16 @@ paths:
   /v1/catalog/prices/{variantId}/{priceListId}:
     get:
       operationId: catalog.prices.get
-      tags: *a26
+      tags: *a33
       summary: Get one item from prices
       parameters:
-        - &a27
+        - &a34
           name: variantId
           in: path
           required: true
           schema:
             type: string
-        - &a28
+        - &a35
           name: priceListId
           in: path
           required: true
@@ -1116,16 +1834,16 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.prices.update
-      tags: *a26
+      tags: *a33
       summary: Update one item in prices
       parameters:
-        - *a27
-        - *a28
+        - *a34
+        - *a35
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1144,16 +1862,16 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.prices.delete
-      tags: *a26
+      tags: *a33
       summary: Delete one item from prices
       parameters:
-        - *a27
-        - *a28
+        - *a34
+        - *a35
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -1163,7 +1881,7 @@ paths:
   /v1/catalog/products:
     get:
       operationId: catalog.products.list
-      tags: &a29
+      tags: &a36
         - Catalog
       summary: List products
       parameters:
@@ -1188,14 +1906,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.products.create
-      tags: *a29
+      tags: *a36
       summary: Create in products
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1215,10 +1933,10 @@ paths:
   /v1/catalog/products/{id}:
     get:
       operationId: catalog.products.get
-      tags: *a29
+      tags: *a36
       summary: Get one item from products
       parameters:
-        - &a30
+        - &a37
           name: id
           in: path
           required: true
@@ -1240,15 +1958,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.products.update
-      tags: *a29
+      tags: *a36
       summary: Update one item in products
       parameters:
-        - *a30
+        - *a37
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1267,15 +1985,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.products.delete
-      tags: *a29
+      tags: *a36
       summary: Delete one item from products
       parameters:
-        - *a30
+        - *a37
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -1285,7 +2003,7 @@ paths:
   /v1/catalog/tax-rates:
     get:
       operationId: catalog.taxes.list
-      tags: &a31
+      tags: &a38
         - Catalog
       summary: List taxes
       parameters:
@@ -1310,14 +2028,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.taxes.create
-      tags: *a31
+      tags: *a38
       summary: Create in taxes
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1337,10 +2055,10 @@ paths:
   /v1/catalog/tax-rates/{id}:
     get:
       operationId: catalog.taxes.get
-      tags: *a31
+      tags: *a38
       summary: Get one item from taxes
       parameters:
-        - &a32
+        - &a39
           name: id
           in: path
           required: true
@@ -1362,15 +2080,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.taxes.update
-      tags: *a31
+      tags: *a38
       summary: Update one item in taxes
       parameters:
-        - *a32
+        - *a39
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1389,15 +2107,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.taxes.delete
-      tags: *a31
+      tags: *a38
       summary: Delete one item from taxes
       parameters:
-        - *a32
+        - *a39
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -1407,7 +2125,7 @@ paths:
   /v1/catalog/units:
     get:
       operationId: catalog.units.list
-      tags: &a33
+      tags: &a40
         - Catalog
       summary: List units
       parameters:
@@ -1432,14 +2150,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.units.create
-      tags: *a33
+      tags: *a40
       summary: Create in units
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1459,10 +2177,10 @@ paths:
   /v1/catalog/units/{id}:
     get:
       operationId: catalog.units.get
-      tags: *a33
+      tags: *a40
       summary: Get one item from units
       parameters:
-        - &a34
+        - &a41
           name: id
           in: path
           required: true
@@ -1484,15 +2202,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.units.update
-      tags: *a33
+      tags: *a40
       summary: Update one item in units
       parameters:
-        - *a34
+        - *a41
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1511,15 +2229,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.units.delete
-      tags: *a33
+      tags: *a40
       summary: Delete one item from units
       parameters:
-        - *a34
+        - *a41
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -1529,7 +2247,7 @@ paths:
   /v1/catalog/variants:
     get:
       operationId: catalog.variants.list
-      tags: &a35
+      tags: &a42
         - Catalog
       summary: List variants
       parameters:
@@ -1554,14 +2272,14 @@ paths:
         "422": *a12
     post:
       operationId: catalog.variants.create
-      tags: *a35
+      tags: *a42
       summary: Create in variants
       parameters:
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1581,10 +2299,10 @@ paths:
   /v1/catalog/variants/{id}:
     get:
       operationId: catalog.variants.get
-      tags: *a35
+      tags: *a42
       summary: Get one item from variants
       parameters:
-        - &a36
+        - &a43
           name: id
           in: path
           required: true
@@ -1606,15 +2324,15 @@ paths:
         "422": *a12
     patch:
       operationId: catalog.variants.update
-      tags: *a35
+      tags: *a42
       summary: Update one item in variants
       parameters:
-        - *a36
+        - *a43
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1633,15 +2351,15 @@ paths:
         "422": *a12
     delete:
       operationId: catalog.variants.delete
-      tags: *a35
+      tags: *a42
       summary: Delete one item from variants
       parameters:
-        - *a36
+        - *a43
         - *a1
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       responses:
         "204":
           description: Deleted
@@ -1813,7 +2531,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -1854,7 +2572,7 @@ paths:
   /v1/purchasing/goods-receipts:
     get:
       operationId: purchasing.goodsReceipts.list
-      tags: &a37
+      tags: &a44
         - Purchasing
       summary: List goodsReceipts
       parameters:
@@ -1877,10 +2595,37 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+    post:
+      operationId: purchasing.goods-receipts.create
+      tags:
+        - Purchasing
+      summary: Create a draft goods receipt
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoodsReceiptRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoodsReceipt"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/purchasing/goods-receipts/{id}:
     get:
       operationId: purchasing.goodsReceipts.get
-      tags: *a37
+      tags: *a44
       summary: Get one item from goodsReceipts
       parameters:
         - name: id
@@ -1902,10 +2647,43 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/purchasing/goods-receipts/{id}/confirm:
+    post:
+      operationId: purchasing.goods-receipts.confirm
+      tags:
+        - Purchasing
+      summary: Confirm a goods receipt and post accepted and damaged stock
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoodsReceiptConfirmRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GoodsReceipt"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/purchasing/payments:
     get:
       operationId: purchasing.payments.list
-      tags: &a38
+      tags: &a45
         - Purchasing
       summary: List payments
       parameters:
@@ -1931,7 +2709,7 @@ paths:
   /v1/purchasing/payments/{id}:
     get:
       operationId: purchasing.payments.get
-      tags: *a38
+      tags: *a45
       summary: Get one item from payments
       parameters:
         - name: id
@@ -1956,7 +2734,7 @@ paths:
   /v1/purchasing/purchase-orders:
     get:
       operationId: purchasing.purchaseOrders.list
-      tags: &a39
+      tags: &a46
         - Purchasing
       summary: List purchaseOrders
       parameters:
@@ -1982,7 +2760,7 @@ paths:
   /v1/purchasing/purchase-orders/{id}:
     get:
       operationId: purchasing.purchaseOrders.get
-      tags: *a39
+      tags: *a46
       summary: Get one item from purchaseOrders
       parameters:
         - name: id
@@ -2007,7 +2785,7 @@ paths:
   /v1/purchasing/returns:
     get:
       operationId: purchasing.returns.list
-      tags: &a40
+      tags: &a47
         - Purchasing
       summary: List returns
       parameters:
@@ -2033,7 +2811,7 @@ paths:
   /v1/purchasing/returns/{id}:
     get:
       operationId: purchasing.returns.get
-      tags: *a40
+      tags: *a47
       summary: Get one item from returns
       parameters:
         - name: id
@@ -2079,7 +2857,7 @@ paths:
   /v1/purchasing/supplier-bills:
     get:
       operationId: purchasing.supplierBills.list
-      tags: &a41
+      tags: &a48
         - Purchasing
       summary: List supplierBills
       parameters:
@@ -2102,10 +2880,37 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+    post:
+      operationId: purchasing.supplier-bills.create
+      tags:
+        - Purchasing
+      summary: Create a draft supplier bill from posted goods receipts
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierBillRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierBill"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/purchasing/supplier-bills/{id}:
     get:
       operationId: purchasing.supplierBills.get
-      tags: *a41
+      tags: *a48
       summary: Get one item from supplierBills
       parameters:
         - name: id
@@ -2127,10 +2932,43 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/purchasing/supplier-bills/{id}/confirm:
+    post:
+      operationId: purchasing.supplier-bills.confirm
+      tags:
+        - Purchasing
+      summary: Post a supplier bill and its payable open item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierBillConfirmRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierBill"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/purchasing/supplier-items:
     get:
       operationId: purchasing.supplierItems.list
-      tags: &a42
+      tags: &a49
         - Purchasing
       summary: List supplierItems
       parameters:
@@ -2156,7 +2994,7 @@ paths:
   /v1/purchasing/supplier-items/{id}:
     get:
       operationId: purchasing.supplierItems.get
-      tags: *a42
+      tags: *a49
       summary: Get one item from supplierItems
       parameters:
         - name: id
@@ -2181,7 +3019,7 @@ paths:
   /v1/purchasing/suppliers:
     get:
       operationId: purchasing.suppliers.list
-      tags: &a43
+      tags: &a50
         - Purchasing
       summary: List suppliers
       parameters:
@@ -2207,7 +3045,7 @@ paths:
   /v1/purchasing/suppliers/{id}:
     get:
       operationId: purchasing.suppliers.get
-      tags: *a43
+      tags: *a50
       summary: Get one item from suppliers
       parameters:
         - name: id
@@ -2245,7 +3083,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -2265,7 +3103,7 @@ paths:
   /v1/sales/customers:
     get:
       operationId: sales.customers.list
-      tags: &a44
+      tags: &a51
         - Sales
       summary: List customers
       parameters:
@@ -2291,7 +3129,7 @@ paths:
   /v1/sales/customers/{id}:
     get:
       operationId: sales.customers.get
-      tags: *a44
+      tags: *a51
       summary: Get one item from customers
       parameters:
         - name: id
@@ -2316,7 +3154,7 @@ paths:
   /v1/sales/invoices:
     get:
       operationId: sales.invoices.list
-      tags: &a45
+      tags: &a52
         - Sales
       summary: List invoices
       parameters:
@@ -2339,10 +3177,37 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+    post:
+      operationId: sales.invoices.createDraft
+      tags:
+        - Sales
+      summary: Create a draft credit invoice
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalesInvoiceRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesInvoice"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/sales/invoices/{id}:
     get:
       operationId: sales.invoices.get
-      tags: *a45
+      tags: *a52
       summary: Get one item from invoices
       parameters:
         - name: id
@@ -2364,6 +3229,39 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/sales/invoices/{id}/confirm:
+    post:
+      operationId: sales.invoices.confirm
+      tags:
+        - Sales
+      summary: Post a draft invoice and its stock and ledger effects
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalesInvoiceConfirmRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesInvoice"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/sales/invoices/counter-sales:
     post:
       operationId: sales.invoices.counterSale
@@ -2375,7 +3273,7 @@ paths:
         - *a2
         - *a3
         - *a4
-        - *a16
+        - *a14
       requestBody:
         required: true
         content:
@@ -2383,7 +3281,7 @@ paths:
             schema:
               $ref: "#/components/schemas/CounterSaleRequest"
       responses:
-        "200":
+        "201":
           description: Success
           content:
             application/json:
@@ -2590,26 +3488,238 @@ components:
         - openItemId
         - amount
       additionalProperties: false
-    AttributeDefinition:
+    AttendanceDay:
       type: object
-      properties: &a52
+      properties:
         id:
           type: string
-        name: &a46
+        employeeId:
           type: string
-        type: &a47
+        employeeName:
+          type: string
+        companyId:
+          type: string
+        branchId:
+          type: string
+        date:
+          type: string
+          description: yyyy-mm-dd.
+        punchIn:
+          type:
+            - string
+            - "null"
+          description: First biometric punch of the day, ISO.
+        punchOut:
+          type:
+            - string
+            - "null"
+          description: Last biometric punch of the day, ISO; null while still working.
+        breakMinutes:
+          type: number
+        unpaidPermissionMinutes:
+          type: number
+          description: Approved unpaid permission time deducted from effective time (PDF §5).
+        totalMinutes:
+          type:
+            - number
+            - "null"
+          description: Punch-out minus punch-in; null until the employee punches out.
+        effectiveMinutes:
+          type:
+            - number
+            - "null"
+          description: Total minus break and unpaid permission time; null while working.
+        completed8h:
+          type: boolean
+          description: "PDF §3.3: effective time >= 8 hours."
+        status:
+          $ref: "#/components/schemas/AttendanceDayStatus"
+        leaveKind:
+          type: string
+          enum:
+            - leave
+            - comp-off
+          description: Set when an approved leave or comp-off covers this day.
+        leaveDayFraction:
+          type: number
+          description: 1 for a full day, 0.5 for a half day.
+      required:
+        - id
+        - employeeId
+        - employeeName
+        - companyId
+        - branchId
+        - date
+        - punchIn
+        - punchOut
+        - breakMinutes
+        - unpaidPermissionMinutes
+        - totalMinutes
+        - effectiveMinutes
+        - completed8h
+        - status
+      additionalProperties: false
+      description: "PDF §3.2: one attendance record per employee per day. While the employee is still working, totals stay null in the data and the Live Track screen computes running hours from the current time (PDF §2.3)."
+    AttendanceDayPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceDay"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    AttendanceDayStatus:
+      type: string
+      enum:
+        - working
+        - punched-out
+        - absent
+        - leave
+    AttendanceDecisionRequest:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+            - cancelled
+        note:
+          type: string
+      required:
+        - decision
+      additionalProperties: false
+      description: Approve / reject by a manager or admin; cancel by the applicant.
+    AttendanceEmployee:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+          description: Employee identifier shown on every screen, e.g. EMP0001.
+        name:
+          type: string
+        biometricId:
+          type: string
+          description: ID stored in the biometric device; punches arrive keyed by it.
+        companyId:
+          type: string
+        branchId:
+          type: string
+        active:
+          type: boolean
+      required:
+        - id
+        - code
+        - name
+        - biometricId
+        - companyId
+        - branchId
+        - active
+      additionalProperties: false
+      description: "PDF §2: employee mapped from the biometric device ID."
+    AttendanceEmployeePage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceEmployee"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    AttendancePunch:
+      type: object
+      properties:
+        id:
+          type: string
+        employeeId:
+          type: string
+        companyId:
+          type: string
+        branchId:
+          type: string
+        punchedAt:
+          type: string
+          description: ISO timestamp recorded by the device/server.
+        source:
+          type: string
+          const: biometric
+      required:
+        - id
+        - employeeId
+        - companyId
+        - branchId
+        - punchedAt
+        - source
+      additionalProperties: false
+      description: One biometric punch from the device feed; never editable by employees.
+    AttendancePunchPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendancePunch"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    AttributeDefinition:
+      type: object
+      properties: &a59
+        id:
+          type: string
+        name: &a53
+          type: string
+        type: &a54
           $ref: "#/components/schemas/AttributeType"
-        options: &a48
+        options: &a55
           type: array
           items:
             type: string
-        unit: &a49
+        unit: &a56
           type: string
-        divisionIds: &a50
+        divisionIds: &a57
           type: array
           items:
             type: string
-        isVariantAxis: &a51
+        isVariantAxis: &a58
           type: boolean
       required:
         - id
@@ -2621,12 +3731,12 @@ components:
     AttributeDefinitionCreate:
       type: object
       properties:
-        name: *a46
-        type: *a47
-        options: *a48
-        unit: *a49
-        divisionIds: *a50
-        isVariantAxis: *a51
+        name: *a53
+        type: *a54
+        options: *a55
+        unit: *a56
+        divisionIds: *a57
+        isVariantAxis: *a58
       required:
         - name
         - type
@@ -2656,7 +3766,7 @@ components:
           minimum: 0
     AttributeDefinitionPatch:
       type: object
-      properties: *a52
+      properties: *a59
       additionalProperties: false
       description: Partial AttributeDefinition; omitted fields are unchanged.
     AttributeType:
@@ -2742,22 +3852,22 @@ components:
       additionalProperties: false
     Brand:
       type: object
-      properties: &a59
+      properties: &a66
         id:
           type: string
-        name: &a53
+        name: &a60
           type: string
-        logo: &a54
+        logo: &a61
           type: string
-        divisionIds: &a55
+        divisionIds: &a62
           type: array
           items:
             type: string
-        isAuthorizedDealer: &a56
+        isAuthorizedDealer: &a63
           type: boolean
-        defaultWarrantyMonths: &a57
+        defaultWarrantyMonths: &a64
           type: number
-        status: &a58
+        status: &a65
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -2770,12 +3880,12 @@ components:
     BrandCreate:
       type: object
       properties:
-        name: *a53
-        logo: *a54
-        divisionIds: *a55
-        isAuthorizedDealer: *a56
-        defaultWarrantyMonths: *a57
-        status: *a58
+        name: *a60
+        logo: *a61
+        divisionIds: *a62
+        isAuthorizedDealer: *a63
+        defaultWarrantyMonths: *a64
+        status: *a65
       required:
         - name
         - divisionIds
@@ -2806,7 +3916,7 @@ components:
           minimum: 0
     BrandPatch:
       type: object
-      properties: *a59
+      properties: *a66
       additionalProperties: false
       description: Partial Brand; omitted fields are unchanged.
     BulkPriceAdjustmentPreview:
@@ -2886,22 +3996,22 @@ components:
         - inactive
     Category:
       type: object
-      properties: &a66
+      properties: &a73
         id:
           type: string
-        name: &a60
+        name: &a67
           type: string
-        slug: &a61
+        slug: &a68
           type: string
-        parentId: &a62
+        parentId: &a69
           type:
             - string
             - "null"
-        divisionId: &a63
+        divisionId: &a70
           type: string
-        sortOrder: &a64
+        sortOrder: &a71
           type: number
-        status: &a65
+        status: &a72
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -2915,12 +4025,12 @@ components:
     CategoryCreate:
       type: object
       properties:
-        name: *a60
-        slug: *a61
-        parentId: *a62
-        divisionId: *a63
-        sortOrder: *a64
-        status: *a65
+        name: *a67
+        slug: *a68
+        parentId: *a69
+        divisionId: *a70
+        sortOrder: *a71
+        status: *a72
       required:
         - name
         - slug
@@ -2952,9 +4062,101 @@ components:
           minimum: 0
     CategoryPatch:
       type: object
-      properties: *a66
+      properties: *a73
       additionalProperties: false
       description: Partial Category; omitted fields are unchanged.
+    CompOffApplyRequest:
+      type: object
+      properties:
+        employeeId:
+          type: string
+        date:
+          type: string
+        dayType:
+          type: string
+          enum:
+            - full-day
+            - half-day
+        reason:
+          type: string
+      required:
+        - employeeId
+        - date
+        - dayType
+        - reason
+      additionalProperties: false
+    CompOffRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        employeeId:
+          type: string
+        employeeName:
+          type: string
+        companyId:
+          type: string
+        branchId:
+          type: string
+        date:
+          type: string
+        dayType:
+          type: string
+          enum:
+            - full-day
+            - half-day
+        reason:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+        appliedAt:
+          type: string
+        decidedBy:
+          type:
+            - string
+            - "null"
+        decidedAt:
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - employeeId
+        - employeeName
+        - companyId
+        - branchId
+        - date
+        - dayType
+        - reason
+        - status
+        - appliedAt
+      additionalProperties: false
+      description: "PDF §6: compensatory off, separate from normal leave."
+    CompOffRequestPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/CompOffRequest"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
     CostingSettings:
       type: object
       properties:
@@ -3426,7 +4628,7 @@ components:
           minimum: 0
     Division:
       type: object
-      properties: &a67
+      properties: &a74
         id:
           type: string
         code:
@@ -3480,7 +4682,7 @@ components:
           minimum: 0
     DivisionPatch:
       type: object
-      properties: *a67
+      properties: *a74
       additionalProperties: false
       description: Partial Division; omitted fields are unchanged.
     DocumentStatus:
@@ -3496,6 +4698,10 @@ components:
         id:
           type: string
         grnNo:
+          type: string
+        companyId:
+          type: string
+        branchId:
           type: string
         poId:
           type: string
@@ -3521,6 +4727,14 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/GoodsReceiptLine"
+        movementIds:
+          type: array
+          items:
+            type: string
+        postedAt:
+          type: string
+        postedBy:
+          type: string
         inspection:
           type: object
           properties:
@@ -3567,6 +4781,8 @@ components:
       required:
         - id
         - grnNo
+        - companyId
+        - branchId
         - supplierId
         - locationId
         - receivedAt
@@ -3574,6 +4790,12 @@ components:
         - lines
         - inspection
         - landedCost
+      additionalProperties: false
+    GoodsReceiptConfirmRequest:
+      type: object
+      properties:
+        damagedLocationId:
+          type: string
       additionalProperties: false
     GoodsReceiptLine:
       type: object
@@ -3612,6 +4834,8 @@ components:
           type: number
         excessQty:
           type: number
+        batchId:
+          type: string
         batchNo:
           type: string
         shadeCode:
@@ -3648,6 +4872,51 @@ components:
         - taxId
         - variantId
       additionalProperties: false
+    GoodsReceiptLineInput:
+      type: object
+      properties:
+        variantId:
+          type: string
+        orderedQty:
+          type: number
+        receivedQty:
+          type: number
+        acceptedQty:
+          type: number
+        damagedQty:
+          type: number
+        rejectedQty:
+          type: number
+        rate:
+          $ref: "#/components/schemas/Paise"
+        purchaseUnit:
+          type: string
+        supplierSku:
+          type: string
+        description:
+          type: string
+        hsnCode:
+          type: string
+        taxId:
+          type: string
+        discount:
+          $ref: "#/components/schemas/Paise"
+        batchId:
+          type: string
+        batchNo:
+          type: string
+        shadeCode:
+          type: string
+      required:
+        - variantId
+        - orderedQty
+        - receivedQty
+        - acceptedQty
+        - damagedQty
+        - rejectedQty
+        - rate
+        - purchaseUnit
+      additionalProperties: false
     GoodsReceiptPage:
       type: object
       required:
@@ -3669,14 +4938,153 @@ components:
         total:
           type: integer
           minimum: 0
+    GoodsReceiptRequest:
+      type: object
+      properties:
+        poId:
+          type: string
+        supplierId:
+          type: string
+        locationId:
+          type: string
+        receivedAt:
+          type: string
+        supplierDeliveryNoteNo:
+          type: string
+        vehicleNo:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/GoodsReceiptLineInput"
+        inspection:
+          type: object
+          properties:
+            status:
+              type: string
+              enum:
+                - pending
+                - passed
+                - failed
+            notes:
+              type: string
+            photos:
+              type: array
+              items:
+                type: string
+          required:
+            - status
+            - photos
+          additionalProperties: false
+        landedCost:
+          type: object
+          properties:
+            freight:
+              $ref: "#/components/schemas/Paise"
+            unloading:
+              $ref: "#/components/schemas/Paise"
+            insurance:
+              $ref: "#/components/schemas/Paise"
+            other:
+              $ref: "#/components/schemas/Paise"
+            allocationBasis:
+              type: string
+              enum:
+                - value
+                - quantity
+                - weight
+          required:
+            - freight
+            - unloading
+            - insurance
+            - other
+            - allocationBasis
+          additionalProperties: false
+      required:
+        - locationId
+        - lines
+      additionalProperties: false
+    Holiday:
+      type: object
+      properties: &a81
+        id:
+          type: string
+        year: &a75
+          type: number
+        date: &a76
+          type: string
+          description: yyyy-mm-dd.
+        name: &a77
+          type: string
+        type: &a78
+          type: string
+          const: public
+        companyId: &a79
+          type: string
+        active: &a80
+          type: boolean
+      required:
+        - id
+        - year
+        - date
+        - name
+        - type
+        - companyId
+        - active
+      additionalProperties: false
+      description: "PDF §7: public holidays only, entered by the organization for the year."
+    HolidayCreate:
+      type: object
+      properties:
+        year: *a75
+        date: *a76
+        name: *a77
+        type: *a78
+        companyId: *a79
+        active: *a80
+      required:
+        - year
+        - date
+        - name
+        - type
+        - companyId
+        - active
+      additionalProperties: false
+      description: "PDF §7: public holidays only, entered by the organization for the year."
+    HolidayPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holiday"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    HolidayPatch:
+      type: object
+      properties: *a81
+      additionalProperties: false
+      description: Partial Holiday; omitted fields are unchanged.
     HSNCode:
       type: object
-      properties: &a71
-        code: &a68
+      properties: &a85
+        code: &a82
           type: string
-        description: &a69
+        description: &a83
           type: string
-        defaultTaxId: &a70
+        defaultTaxId: &a84
           type: string
       required:
         - code
@@ -3686,9 +5094,9 @@ components:
     HSNCodeCreate:
       type: object
       properties:
-        code: *a68
-        description: *a69
-        defaultTaxId: *a70
+        code: *a82
+        description: *a83
+        defaultTaxId: *a84
       required:
         - description
         - defaultTaxId
@@ -3716,7 +5124,7 @@ components:
           minimum: 0
     HSNCodePatch:
       type: object
-      properties: *a71
+      properties: *a85
       additionalProperties: false
       description: Partial HSNCode; omitted fields are unchanged.
     InventoryStatus:
@@ -3724,6 +5132,141 @@ components:
       enum:
         - active
         - inactive
+    LeaveApplyRequest:
+      type: object
+      properties:
+        employeeId:
+          type: string
+        leaveType:
+          $ref: "#/components/schemas/LeaveType"
+        durationType:
+          $ref: "#/components/schemas/LeaveDurationType"
+        leaveDate:
+          type: string
+        fromDate:
+          type: string
+        toDate:
+          type: string
+        reason:
+          type: string
+        attachmentName:
+          type: string
+      required:
+        - employeeId
+        - leaveType
+        - durationType
+        - reason
+      additionalProperties: false
+    LeaveDurationType:
+      type: string
+      enum:
+        - one-day
+        - half-day
+        - multi-day
+    LeaveRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        employeeId:
+          type: string
+        employeeName:
+          type: string
+        companyId:
+          type: string
+        branchId:
+          type: string
+        leaveType:
+          $ref: "#/components/schemas/LeaveType"
+        durationType:
+          $ref: "#/components/schemas/LeaveDurationType"
+        leaveDate:
+          type:
+            - string
+            - "null"
+          description: Required for one-day and half-day.
+        fromDate:
+          type:
+            - string
+            - "null"
+          description: Required for more-than-one-day.
+        toDate:
+          type:
+            - string
+            - "null"
+        days:
+          type: number
+          description: Working days counted, excluding holidays and weekly offs.
+        reason:
+          type: string
+        attachmentName:
+          type: string
+          description: Supporting document file name; optional.
+        status:
+          $ref: "#/components/schemas/LeaveStatus"
+        appliedAt:
+          type: string
+        decidedBy:
+          type:
+            - string
+            - "null"
+        decidedAt:
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - employeeId
+        - employeeName
+        - companyId
+        - branchId
+        - leaveType
+        - durationType
+        - leaveDate
+        - fromDate
+        - toDate
+        - days
+        - reason
+        - status
+        - appliedAt
+      additionalProperties: false
+      description: "PDF §4: leave application."
+    LeaveRequestPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaveRequest"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    LeaveStatus:
+      type: string
+      enum:
+        - pending
+        - approved
+        - rejected
+        - cancelled
+    LeaveType:
+      type: string
+      enum:
+        - casual
+        - sick
+        - earned
+        - unpaid
+        - comp-off
     LedgerEntry:
       type: object
       properties:
@@ -4001,6 +5544,21 @@ components:
         - companyId
         - branchId
       additionalProperties: false
+    PaymentAllocationRequest:
+      type: object
+      properties:
+        allocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Allocation"
+        allocationMode:
+          type: string
+          enum:
+            - automatic
+            - manual
+      required:
+        - allocations
+      additionalProperties: false
     PaymentMode:
       type: string
       enum:
@@ -4128,6 +5686,109 @@ components:
         total:
           type: integer
           minimum: 0
+    PermissionApplyRequest:
+      type: object
+      properties:
+        employeeId:
+          type: string
+        date:
+          type: string
+        fromTime:
+          type: string
+        toTime:
+          type: string
+        unpaid:
+          type: boolean
+        reason:
+          type: string
+      required:
+        - employeeId
+        - date
+        - fromTime
+        - toTime
+        - reason
+      additionalProperties: false
+    PermissionRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        employeeId:
+          type: string
+        employeeName:
+          type: string
+        companyId:
+          type: string
+        branchId:
+          type: string
+        date:
+          type: string
+        fromTime:
+          type: string
+          description: HH:mm, e.g. 14:00.
+        toTime:
+          type: string
+        minutes:
+          type: number
+          description: "Derived: to time minus from time, in minutes."
+        unpaid:
+          type: boolean
+          description: Unpaid permission time is deducted from effective time when approved.
+        reason:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+        appliedAt:
+          type: string
+        decidedBy:
+          type:
+            - string
+            - "null"
+        decidedAt:
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - employeeId
+        - employeeName
+        - companyId
+        - branchId
+        - date
+        - fromTime
+        - toTime
+        - minutes
+        - unpaid
+        - reason
+        - status
+        - appliedAt
+      additionalProperties: false
+      description: "PDF §5: short-time permission during working hours."
+    PermissionRequestPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/PermissionRequest"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
     PriceAdjustmentPreviewRow:
       type: object
       properties:
@@ -4169,24 +5830,24 @@ components:
         - fixed
     PriceEntry:
       type: object
-      properties: &a80
-        variantId: &a72
+      properties: &a94
+        variantId: &a86
           type: string
-        priceListId: &a73
+        priceListId: &a87
           type: string
-        unit: &a74
+        unit: &a88
           type: string
-        price: &a75
+        price: &a89
           $ref: "#/components/schemas/Paise"
-        effectiveFrom: &a76
+        effectiveFrom: &a90
           type: string
-        effectiveTo: &a77
+        effectiveTo: &a91
           type:
             - string
             - "null"
-        changedBy: &a78
+        changedBy: &a92
           type: string
-        reason: &a79
+        reason: &a93
           type: string
       required:
         - variantId
@@ -4201,14 +5862,14 @@ components:
     PriceEntryCreate:
       type: object
       properties:
-        variantId: *a72
-        priceListId: *a73
-        unit: *a74
-        price: *a75
-        effectiveFrom: *a76
-        effectiveTo: *a77
-        changedBy: *a78
-        reason: *a79
+        variantId: *a86
+        priceListId: *a87
+        unit: *a88
+        price: *a89
+        effectiveFrom: *a90
+        effectiveTo: *a91
+        changedBy: *a92
+        reason: *a93
       required:
         - variantId
         - priceListId
@@ -4242,21 +5903,21 @@ components:
           minimum: 0
     PriceEntryPatch:
       type: object
-      properties: *a80
+      properties: *a94
       additionalProperties: false
       description: Partial PriceEntry; omitted fields are unchanged.
     PriceList:
       type: object
-      properties: &a85
+      properties: &a99
         id:
           type: string
-        name: &a81
+        name: &a95
           type: string
-        isDefault: &a82
+        isDefault: &a96
           type: boolean
-        status: &a83
+        status: &a97
           $ref: "#/components/schemas/CatalogStatus"
-        taxInclusive: &a84
+        taxInclusive: &a98
           type: boolean
       required:
         - id
@@ -4268,10 +5929,10 @@ components:
     PriceListCreate:
       type: object
       properties:
-        name: *a81
-        isDefault: *a82
-        status: *a83
-        taxInclusive: *a84
+        name: *a95
+        isDefault: *a96
+        status: *a97
+        taxInclusive: *a98
       required:
         - name
         - isDefault
@@ -4301,7 +5962,7 @@ components:
           minimum: 0
     PriceListPatch:
       type: object
-      properties: *a85
+      properties: *a99
       additionalProperties: false
       description: Partial PriceList; omitted fields are unchanged.
     PriceRoundingOptions:
@@ -4316,68 +5977,68 @@ components:
       additionalProperties: false
     Product:
       type: object
-      properties: &a110
+      properties: &a124
         id:
           type: string
-        name: &a86
+        name: &a100
           type: string
-        description: &a87
+        description: &a101
           type: string
-        divisionId: &a88
+        divisionId: &a102
           type: string
-        categoryId: &a89
+        categoryId: &a103
           type: string
-        brandId: &a90
+        brandId: &a104
           type: string
-        productType: &a91
+        productType: &a105
           $ref: "#/components/schemas/ProductType"
-        catalogScope: &a92
+        catalogScope: &a106
           $ref: "#/components/schemas/CatalogScope"
-        ownerCompanyId: &a93
+        ownerCompanyId: &a107
           type:
             - string
             - "null"
-        availableBranchIds: &a94
+        availableBranchIds: &a108
           type: array
           items:
             type: string
-        status: &a95
+        status: &a109
           $ref: "#/components/schemas/ProductStatus"
-        images: &a96
+        images: &a110
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        documents: &a97
+        documents: &a111
           type: array
           items:
             $ref: "#/components/schemas/ProductDocumentAsset"
-        tags: &a98
+        tags: &a112
           type: array
           items:
             type: string
-        hsnCode: &a99
+        hsnCode: &a113
           type: string
-        taxId: &a100
+        taxId: &a114
           type: string
-        trackBatch: &a101
+        trackBatch: &a115
           type: boolean
-        trackSerial: &a102
+        trackSerial: &a116
           type: boolean
-        warrantyMonths: &a103
+        warrantyMonths: &a117
           type: number
-        createdAt: &a104
+        createdAt: &a118
           type: string
-        updatedAt: &a105
+        updatedAt: &a119
           type: string
-        unitConversions: &a106
+        unitConversions: &a120
           type: array
           items:
             $ref: "#/components/schemas/UnitConversion"
-        saleUnit: &a107
+        saleUnit: &a121
           type: string
-        purchaseUnit: &a108
+        purchaseUnit: &a122
           type: string
-        stockUnit: &a109
+        stockUnit: &a123
           type: string
       required:
         - id
@@ -4409,30 +6070,30 @@ components:
     ProductCreate:
       type: object
       properties:
-        name: *a86
-        description: *a87
-        divisionId: *a88
-        categoryId: *a89
-        brandId: *a90
-        productType: *a91
-        catalogScope: *a92
-        ownerCompanyId: *a93
-        availableBranchIds: *a94
-        status: *a95
-        images: *a96
-        documents: *a97
-        tags: *a98
-        hsnCode: *a99
-        taxId: *a100
-        trackBatch: *a101
-        trackSerial: *a102
-        warrantyMonths: *a103
-        createdAt: *a104
-        updatedAt: *a105
-        unitConversions: *a106
-        saleUnit: *a107
-        purchaseUnit: *a108
-        stockUnit: *a109
+        name: *a100
+        description: *a101
+        divisionId: *a102
+        categoryId: *a103
+        brandId: *a104
+        productType: *a105
+        catalogScope: *a106
+        ownerCompanyId: *a107
+        availableBranchIds: *a108
+        status: *a109
+        images: *a110
+        documents: *a111
+        tags: *a112
+        hsnCode: *a113
+        taxId: *a114
+        trackBatch: *a115
+        trackSerial: *a116
+        warrantyMonths: *a117
+        createdAt: *a118
+        updatedAt: *a119
+        unitConversions: *a120
+        saleUnit: *a121
+        purchaseUnit: *a122
+        stockUnit: *a123
       required:
         - name
         - description
@@ -4515,7 +6176,7 @@ components:
           minimum: 0
     ProductPatch:
       type: object
-      properties: *a110
+      properties: *a124
       additionalProperties: false
       description: Partial Product; omitted fields are unchanged.
     ProductStatus:
@@ -4531,6 +6192,17 @@ components:
         - variant
         - kit-set
         - service-charge
+    PunchRequest:
+      type: object
+      properties:
+        biometricId:
+          type: string
+        punchedAt:
+          type: string
+          description: Device timestamp; defaults to the server clock.
+      required:
+        - biometricId
+      additionalProperties: false
     PurchaseLine:
       type: object
       properties:
@@ -4838,6 +6510,108 @@ components:
         total:
           type: integer
           minimum: 0
+    ReceiptRequest:
+      type: object
+      properties:
+        customerId:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Paise"
+        mode:
+          $ref: "#/components/schemas/PaymentMode"
+        reference:
+          type: string
+        allocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Allocation"
+        allocationMode:
+          type: string
+          enum:
+            - automatic
+            - manual
+      required:
+        - customerId
+        - amount
+        - mode
+      additionalProperties: false
+    ReconciliationResult:
+      type: object
+      properties:
+        stock:
+          type: object
+          properties:
+            checked:
+              type: number
+            differences:
+              type: array
+              items: {}
+          required:
+            - checked
+            - differences
+          additionalProperties: false
+        parties:
+          type: object
+          properties:
+            checked:
+              type: number
+            differences:
+              type: array
+              items: {}
+          required:
+            - checked
+            - differences
+          additionalProperties: false
+        openItems:
+          type: object
+          properties:
+            checked:
+              type: number
+            differences:
+              type: array
+              items: {}
+            orphanAllocations:
+              type: array
+              items:
+                type: object
+                properties:
+                  paymentId:
+                    type: string
+                  openItemId:
+                    type: string
+                required:
+                  - paymentId
+                  - openItemId
+                additionalProperties: false
+          required:
+            - checked
+            - differences
+            - orphanAllocations
+          additionalProperties: false
+        payments:
+          type: object
+          properties:
+            checked:
+              type: number
+            differences:
+              type: array
+              items: {}
+            advances:
+              $ref: "#/components/schemas/Paise"
+          required:
+            - checked
+            - differences
+            - advances
+          additionalProperties: false
+        reconciled:
+          type: boolean
+      required:
+        - stock
+        - parties
+        - openItems
+        - payments
+        - reconciled
+      additionalProperties: false
     ReportParams:
       type: object
       properties:
@@ -4993,6 +6767,10 @@ components:
           type: string
         postedAt:
           type: string
+        postedBy:
+          type: string
+        openItemId:
+          type: string
       required:
         - id
         - invoiceNo
@@ -5015,6 +6793,12 @@ components:
         - terms
         - createdBy
       additionalProperties: false
+    SalesInvoiceConfirmRequest:
+      type: object
+      properties:
+        locationId:
+          type: string
+      additionalProperties: false
     SalesInvoicePage:
       type: object
       required:
@@ -5036,6 +6820,21 @@ components:
         total:
           type: integer
           minimum: 0
+    SalesInvoiceRequest:
+      type: object
+      properties:
+        customerId:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/CounterSaleLineInput"
+        notes:
+          type: string
+      required:
+        - customerId
+        - lines
+      additionalProperties: false
     SalesLine:
       type: object
       properties:
@@ -5571,6 +7370,8 @@ components:
           type: string
         companyId:
           type: string
+        branchId:
+          type: string
         supplierId:
           type: string
         poIds:
@@ -5644,12 +7445,23 @@ components:
           type: array
           items:
             type: string
+        paidAmount:
+          $ref: "#/components/schemas/Paise"
+        balanceAmount:
+          $ref: "#/components/schemas/Paise"
+        openItemId:
+          type: string
+        postedAt:
+          type: string
+        postedBy:
+          type: string
       required:
         - id
         - billNo
         - supplierInvoiceNo
         - supplierInvoiceDate
         - companyId
+        - branchId
         - supplierId
         - poIds
         - grnIds
@@ -5665,6 +7477,10 @@ components:
         - matchStatus
         - attachments
       additionalProperties: false
+    SupplierBillConfirmRequest:
+      type: object
+      additionalProperties:
+        not: {}
     SupplierBillPage:
       type: object
       required:
@@ -5686,6 +7502,25 @@ components:
         total:
           type: integer
           minimum: 0
+    SupplierBillRequest:
+      type: object
+      properties:
+        grnIds:
+          type: array
+          items:
+            type: string
+        supplierId:
+          type: string
+        supplierInvoiceNo:
+          type: string
+        supplierInvoiceDate:
+          type: string
+        dueDate:
+          type: string
+      required:
+        - grnIds
+        - supplierInvoiceNo
+      additionalProperties: false
     SupplierItem:
       type: object
       properties:
@@ -5816,6 +7651,31 @@ components:
         total:
           type: integer
           minimum: 0
+    SupplierPaymentRequest:
+      type: object
+      properties:
+        supplierId:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Paise"
+        mode:
+          $ref: "#/components/schemas/PaymentMode"
+        reference:
+          type: string
+        allocations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Allocation"
+        allocationMode:
+          type: string
+          enum:
+            - automatic
+            - manual
+      required:
+        - supplierId
+        - amount
+        - mode
+      additionalProperties: false
     SupplierType:
       type: string
       enum:
@@ -5827,16 +7687,16 @@ components:
         - service
     TaxRate:
       type: object
-      properties: &a115
+      properties: &a129
         id:
           type: string
-        name: &a111
+        name: &a125
           type: string
-        gstPercent: &a112
+        gstPercent: &a126
           type: number
-        cessPercent: &a113
+        cessPercent: &a127
           type: number
-        isActive: &a114
+        isActive: &a128
           type: boolean
       required:
         - id
@@ -5848,10 +7708,10 @@ components:
     TaxRateCreate:
       type: object
       properties:
-        name: *a111
-        gstPercent: *a112
-        cessPercent: *a113
-        isActive: *a114
+        name: *a125
+        gstPercent: *a126
+        cessPercent: *a127
+        isActive: *a128
       required:
         - name
         - gstPercent
@@ -5881,19 +7741,19 @@ components:
           minimum: 0
     TaxRatePatch:
       type: object
-      properties: *a115
+      properties: *a129
       additionalProperties: false
       description: Partial TaxRate; omitted fields are unchanged.
     Unit:
       type: object
-      properties: &a119
+      properties: &a133
         id:
           type: string
-        name: &a116
+        name: &a130
           type: string
-        symbol: &a117
+        symbol: &a131
           type: string
-        type: &a118
+        type: &a132
           $ref: "#/components/schemas/UnitType"
       required:
         - id
@@ -5917,9 +7777,9 @@ components:
     UnitCreate:
       type: object
       properties:
-        name: *a116
-        symbol: *a117
-        type: *a118
+        name: *a130
+        symbol: *a131
+        type: *a132
       required:
         - name
         - symbol
@@ -5959,7 +7819,7 @@ components:
           minimum: 0
     UnitPatch:
       type: object
-      properties: *a119
+      properties: *a133
       additionalProperties: false
       description: Partial Unit; omitted fields are unchanged.
     UnitType:
@@ -5973,16 +7833,16 @@ components:
         - pack
     Variant:
       type: object
-      properties: &a129
+      properties: &a143
         id:
           type: string
-        productId: &a120
+        productId: &a134
           type: string
-        sku: &a121
+        sku: &a135
           type: string
-        barcode: &a122
+        barcode: &a136
           type: string
-        attributeValues: &a123
+        attributeValues: &a137
           type: object
           additionalProperties:
             anyOf:
@@ -5991,19 +7851,19 @@ components:
               - type: array
                 items:
                   type: string
-        unitOverrides: &a124
+        unitOverrides: &a138
           type: object
           additionalProperties:
             type: string
-        images: &a125
+        images: &a139
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        status: &a126
+        status: &a140
           $ref: "#/components/schemas/VariantStatus"
-        costPrice: &a127
+        costPrice: &a141
           $ref: "#/components/schemas/Paise"
-        stockSettings: &a128
+        stockSettings: &a142
           type: object
           additionalProperties:
             $ref: "#/components/schemas/BranchStockSettings"
@@ -6022,15 +7882,15 @@ components:
     VariantCreate:
       type: object
       properties:
-        productId: *a120
-        sku: *a121
-        barcode: *a122
-        attributeValues: *a123
-        unitOverrides: *a124
-        images: *a125
-        status: *a126
-        costPrice: *a127
-        stockSettings: *a128
+        productId: *a134
+        sku: *a135
+        barcode: *a136
+        attributeValues: *a137
+        unitOverrides: *a138
+        images: *a139
+        status: *a140
+        costPrice: *a141
+        stockSettings: *a142
       required:
         - productId
         - sku
@@ -6065,7 +7925,7 @@ components:
           minimum: 0
     VariantPatch:
       type: object
-      properties: *a129
+      properties: *a143
       additionalProperties: false
       description: Partial Variant; omitted fields are unchanged.
     VariantStatus:

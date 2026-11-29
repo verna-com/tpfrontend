@@ -10,13 +10,16 @@ import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const hydrated = useAppStore((state) => state.hydrated);
+  // Http mode: wait for the session cookie check, or a refresh bounces a
+  // valid session to /login before the bootstrap fetch has resolved.
+  const sessionResolved = useAppStore((state) => state.sessionResolved);
   const { user } = useEffectiveDemoUser();
 
   useEffect(() => {
-    if (hydrated && !user) router.replace("/login");
-  }, [hydrated, router, user]);
+    if (hydrated && sessionResolved && !user) router.replace("/login");
+  }, [hydrated, router, sessionResolved, user]);
 
-  if (!hydrated || !user) {
+  if (!hydrated || !sessionResolved || !user) {
     return (
       <main
         className="grid min-h-screen place-items-center p-6"

@@ -9,12 +9,6 @@ import {
   useProduct,
   useUpdateProduct,
 } from "@/hooks/use-product-master";
-import {
-  useBranch,
-  useCompany,
-  useDivision,
-  useEffectiveDemoUser,
-} from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
 import {
   productSchema,
@@ -30,7 +24,7 @@ import {
 } from "@/features/products/form/defaults";
 
 /**
- * Form state, draft autosave and saving for the product form. Everything here
+ * Form state and saving for the product form. Everything here
  * lives above the tabs, so switching tabs never loses a value.
  */
 export function useProductForm({
@@ -44,13 +38,6 @@ export function useProductForm({
   const productQuery = useProduct(productId ?? null);
   const product = suppliedProduct ?? productQuery.data ?? null;
   const mode = product ? "edit" : "create";
-  const { user } = useEffectiveDemoUser();
-  const { company } = useCompany();
-  const { branchId } = useBranch();
-  const { divisionId } = useDivision();
-  const setProductDraft = useAppStore((state) => state.setProductDraft);
-  const clearProductDraft = useAppStore((state) => state.clearProductDraft);
-  const productDrafts = useAppStore((state) => state.productDrafts);
   const hydrated = useAppStore((state) => state.hydrated);
   const [restored, setRestored] = useState(false);
   const [activeTab, setActiveTab] = useState("basic");
@@ -61,19 +48,6 @@ export function useProductForm({
   });
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const draftKey = useMemo(
-    () =>
-      [
-        "product",
-        mode,
-        product?.id ?? "new",
-        user?.id ?? "anonymous",
-        company?.id ?? "group",
-        branchId ?? "all-branches",
-        divisionId ?? "all-divisions",
-      ].join(":"),
-    [branchId, company?.id, divisionId, mode, product?.id, user?.id],
-  );
   const defaults = useMemo(
     () => (product ? product : emptyProduct()),
     [product],
@@ -84,7 +58,6 @@ export function useProductForm({
     mode: "onBlur",
   });
   const { control, formState, reset, setError } = form;
-  const watchedFormValues = useWatch({ control });
   const watchedDivisionId = useWatch({ control, name: "divisionId" }) ?? "";
   const watchedScope = useWatch({ control, name: "catalogScope" }) ?? "company";
   const watchedConversions =
@@ -97,17 +70,12 @@ export function useProductForm({
 
   useEffect(() => {
     if (!hydrated || restored || !defaults) return;
-    const draft = productDrafts[draftKey];
+    reset(defaults);
     const restoredText = assetText({
-      images: draft?.images ?? defaults.images,
-      documents: draft?.documents ?? defaults.documents,
-      tags: draft?.tags ?? defaults.tags,
+      images: defaults.images,
+      documents: defaults.documents,
+      tags: defaults.tags,
     });
-    if (draft) {
-      reset({ ...defaults, ...draft });
-    } else {
-      reset(defaults);
-    }
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
@@ -117,16 +85,7 @@ export function useProductForm({
     return () => {
       cancelled = true;
     };
-  }, [defaults, draftKey, hydrated, productDrafts, reset, restored]);
-
-  useEffect(() => {
-    if (!restored) return;
-    const draft: Partial<Product> = {
-      ...(watchedFormValues as ProductValues),
-      ...assetFields(text),
-    };
-    setProductDraft(draftKey, draft);
-  }, [draftKey, restored, setProductDraft, text, watchedFormValues]);
+  }, [defaults, hydrated, reset, restored]);
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -149,7 +108,6 @@ export function useProductForm({
       !window.confirm(messages.productMaster.unsavedChanges)
     )
       return;
-    clearProductDraft(draftKey);
     router.push("/products");
   }
 
@@ -186,10 +144,8 @@ export function useProductForm({
         const payload = { ...parsed.data };
         Reflect.deleteProperty(payload, "id");
         const created = await createProduct.mutateAsync(payload);
-        clearProductDraft(draftKey);
         router.replace(`/products/${created.id}/edit`);
       }
-      if (status === "active" || mode === "edit") clearProductDraft(draftKey);
       reset(parsed.data);
     } catch (error) {
       setSaveError(

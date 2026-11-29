@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 
 /**
  * The owner has the most sections, so the top bar is fullest. 1536 and 1600
@@ -48,12 +49,7 @@ test.describe("responsive layout", () => {
   }) => {
     // 28 page loads; the dev server compiles each route on first visit.
     test.setTimeout(300_000);
-    await page.goto("/login");
-    await page
-      .getByRole("button", { name: "Sign in to demo workspace" })
-      .click();
-    // The first sign-in also compiles the dashboard on the dev server.
-    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
+    await signIn(page);
     for (const width of widths) {
       await page.setViewportSize({ width, height: width < 700 ? 844 : 900 });
       for (const route of routes) {

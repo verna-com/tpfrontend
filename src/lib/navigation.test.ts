@@ -20,13 +20,14 @@ const userFor = (roleId: string) => {
 
 /** docs/REDESIGN-PLAN.md §5, as approved. */
 const expectedSections: Record<string, SectionId[]> = {
-  "owner-admin": [
+  admin: [
     "home",
     "sales",
     "inventory",
     "procurement",
     "finance",
     "reports",
+    "attendance",
     "admin",
   ],
   "company-manager": [
@@ -36,11 +37,25 @@ const expectedSections: Record<string, SectionId[]> = {
     "procurement",
     "finance",
     "reports",
+    "attendance",
     "admin",
   ],
-  "sales-executive": ["home", "sales", "inventory", "finance", "reports"],
-  "billing-clerk": ["home", "sales", "inventory", "finance"],
-  "warehouse-staff": ["home", "inventory", "procurement", "reports"],
+  "sales-executive": [
+    "home",
+    "sales",
+    "inventory",
+    "finance",
+    "reports",
+    "attendance",
+  ],
+  "billing-clerk": ["home", "sales", "inventory", "finance", "attendance"],
+  "warehouse-staff": [
+    "home",
+    "inventory",
+    "procurement",
+    "reports",
+    "attendance",
+  ],
   accountant: [
     "home",
     "sales",
@@ -48,6 +63,7 @@ const expectedSections: Record<string, SectionId[]> = {
     "procurement",
     "finance",
     "reports",
+    "attendance",
     "admin",
   ],
 };
@@ -101,7 +117,7 @@ describe("route guard", () => {
     ["accountant", "/supplier-bills"],
     ["billing-clerk", "/products/prod-1"],
     ["accountant", "/profile"],
-    ["owner-admin", "/settings/accounts"],
+    ["admin", "/settings/accounts"],
   ])("%s can open %s", (roleId, path) => {
     expect(canOpenRoute(userFor(roleId), path)).toBe(true);
   });

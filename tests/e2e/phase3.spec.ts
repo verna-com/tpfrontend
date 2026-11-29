@@ -1,18 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-async function signIn(page: Page, role?: string) {
-  await page.goto("/login");
-  await expect(
-    page.getByRole("heading", { name: "Sign in to your workspace" }),
-  ).toBeVisible();
-  if (role) await page.getByRole("radio", { name: role }).click();
-  await page.getByRole("button", { name: "Sign in to demo workspace" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
-  await expect(
-    page.getByRole("main", { name: "Loading your workspace…" }),
-  ).toHaveCount(0);
-  await expect(page.getByRole("main")).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 
 test("counter billing hard-caps the discount at the cashier's maxDiscount%", async ({
   page,

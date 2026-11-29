@@ -1103,6 +1103,7 @@ const makeProduct = (
 const makeVariant = (
   plan: DivisionPlan,
   product: Product,
+  planIndex: number,
   specIndex: number,
   variantIndex: number,
 ): Variant => {
@@ -1116,7 +1117,7 @@ const makeVariant = (
     id: variantId,
     productId: product.id,
     sku: `${division.code}-${String(specIndex + 1).padStart(3, "0")}-${String(variantIndex + 1).padStart(2, "0")}`,
-    barcode: `890700${String(specIndex + 1).padStart(4, "0")}${String(variantIndex + 1).padStart(2, "0")}`,
+    barcode: `890700${String(planIndex + 1).padStart(3, "0")}${String(specIndex + 1).padStart(3, "0")}${String(variantIndex + 1).padStart(2, "0")}`,
     attributeValues: {
       [spec.variantAxis]:
         spec.variantValues[variantIndex] ?? spec.variantValues[0]!,
@@ -1142,7 +1143,7 @@ const products: Product[] = [];
 const variants: Variant[] = [];
 const priceEntries: PriceEntry[] = [];
 
-for (const plan of plans) {
+for (const [planIndex, plan] of plans.entries()) {
   if (!divisionIds.has(plan.id)) {
     throw new Error(`Missing seeded division: ${plan.id}`);
   }
@@ -1158,7 +1159,13 @@ for (const plan of plans) {
       variantIndex < spec.variantCount;
       variantIndex += 1
     ) {
-      const variant = makeVariant(plan, product, specIndex, variantIndex);
+      const variant = makeVariant(
+        plan,
+        product,
+        planIndex,
+        specIndex,
+        variantIndex,
+      );
       variants.push(variant);
       const costPrice = variant.costPrice;
       const retailPrice = markup(costPrice, 1.55);

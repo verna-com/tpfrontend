@@ -21,6 +21,7 @@ import { roles } from "@/lib/permissions";
 import { useAppStore } from "@/store/use-app-store";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
+import { signOutApp } from "@/services/auth-client";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 
 // The dialog's form pulls in zod and react-hook-form: load it on first open.
@@ -38,7 +39,6 @@ export function UserMenu() {
   const router = useRouter();
   const { user } = useEffectiveDemoUser();
   const role = roles.find((candidate) => candidate.id === user?.roleId);
-  const signOut = useAppStore((state) => state.signOut);
   const density = useAppStore((state) => state.density);
   const setDensity = useAppStore((state) => state.setDensity);
   const initials =
@@ -56,6 +56,14 @@ export function UserMenu() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
+                aria-label={[
+                  messages.userMenu.profileOptions,
+                  initials,
+                  user?.name,
+                  role?.name,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 className="bg-card hover:bg-muted/60 h-14 gap-2 rounded-full py-2 pr-3 pl-2 shadow-[var(--shadow-soft)] min-[1800px]:gap-3 min-[1800px]:pr-4"
               >
                 <Avatar className="size-10">
@@ -106,8 +114,7 @@ export function UserMenu() {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={() => {
-              signOut();
-              router.replace("/login");
+              void signOutApp().then(() => router.replace("/login"));
             }}
             className="text-destructive"
           >

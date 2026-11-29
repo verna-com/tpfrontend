@@ -5,6 +5,7 @@ import type { TaxRate } from "@/types/product-master";
 /** All amounts are integer paise; quantities and percents are plain numbers. */
 export interface SalesLineInput {
   variantId: string;
+  batchId?: string;
   description: string;
   hsnCode: string;
   quantity: number;
@@ -50,6 +51,7 @@ export function calculateLine(
   const half = Math.round(gst / 2);
   return {
     variantId: input.variantId,
+    ...(input.batchId ? { batchId: input.batchId } : {}),
     description: input.description,
     hsnCode: input.hsnCode,
     quantity: input.quantity,

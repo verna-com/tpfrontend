@@ -15,6 +15,8 @@ import { CommandPalette } from "@/components/layout/command-palette";
 import { UserMenu } from "@/components/layout/user-menu";
 import { icons } from "@/lib/icons";
 import { locate, visibleSections } from "@/lib/navigation";
+import { roles } from "@/lib/permissions";
+import { loginMethods, methodForRole } from "@/lib/login-methods";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
@@ -145,6 +147,36 @@ function SectionNav() {
   );
 }
 
+/** Identity pill: who is signed in and which role shapes their workspace. */
+function RoleChip() {
+  const { user } = useEffectiveDemoUser();
+  if (!user) return null;
+  const role = roles.find((entry) => entry.id === user.roleId);
+  if (!role) return null;
+  const method = loginMethods.find(
+    (entry) => entry.id === methodForRole(role.id),
+  );
+  const Icon = icons[method?.icon ?? "User"];
+  return (
+    <div
+      title={`${user.name} · ${role.name}`}
+      className="bg-card hidden h-14 min-w-0 items-center gap-3 rounded-full py-2 pr-4 pl-2 shadow-[var(--shadow-soft)] min-[1280px]:flex"
+    >
+      <span className="bg-brand/10 text-brand grid size-10 shrink-0 place-items-center rounded-full">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-sm font-semibold">
+          {role.name}
+        </span>
+        <span className="text-muted-foreground block max-w-28 truncate text-xs">
+          {user.name}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 /** Top pill bar: brand, sections, utilities, working scope and account. */
 export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   return (
@@ -177,6 +209,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           <CommandPalette />
         </div>
         <ScopePill />
+        <RoleChip />
         <UserMenu />
       </div>
     </header>

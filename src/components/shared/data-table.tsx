@@ -75,6 +75,8 @@ export interface DataTableProps<TData, TValue> {
   searchInputRef?: RefObject<HTMLInputElement | null>;
   searchPlaceholder?: string;
   searchAriaLabel?: string;
+  /** Per-row classes, e.g. the attendance 8-hour green/red rule. */
+  rowClassName?: (row: TData) => string;
   /** Pages with more rows than this render only the rows in view. */
   virtualizeAfter?: number;
 }
@@ -157,6 +159,7 @@ export function DataTable<TData, TValue>({
   searchInputRef,
   searchPlaceholder = messages.table.searchPlaceholder,
   searchAriaLabel = messages.table.searchAria,
+  rowClassName,
   virtualizeAfter = 60,
 }: DataTableProps<TData, TValue>) {
   const storedDensity = useAppStore((state) => state.density);
@@ -508,7 +511,7 @@ export function DataTable<TData, TValue>({
                     key={row.id}
                     aria-rowindex={virtual ? rowIndex + 2 : undefined}
                     data-state={row.getIsSelected() ? "selected" : undefined}
-                    className="group hover:bg-muted/60 data-[state=selected]:bg-brand/5 table-row transition-colors"
+                    className={`group hover:bg-muted/60 data-[state=selected]:bg-brand/5 table-row transition-colors ${rowClassName?.(row.original) ?? ""}`}
                   >
                     {row.getVisibleCells().map((cell, index) => (
                       <td

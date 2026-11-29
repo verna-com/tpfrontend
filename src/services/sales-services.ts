@@ -8,6 +8,8 @@ import {
 } from "@/services/demo-session";
 import {
   convertInventoryQuantity,
+  inventorySeed,
+  stockService,
   StockPostingService,
 } from "@/services/inventory-services";
 import type { Scope } from "@/services/ports";
@@ -19,6 +21,8 @@ import type {
   DebitNote,
   PaymentReceiptLite,
   SalesInvoice,
+  SalesInvoiceConfirmRequest,
+  SalesInvoiceRequest,
   SalesLine,
   SalesOrder,
   SalesQuotation,
@@ -397,7 +401,7 @@ export const counterSaleService = {
       : salesSeed.customers.find((item) => item.id === "customer-walk-in");
     if (!customer) throw new Error("Customer not found");
 
-    // PDF 1 §3: per-user discount cap. Undefined = no cap (owner).
+    // PDF 1 §3: per-user discount cap. Undefined = no cap (admin).
     const maxDiscountPct = user.maxDiscountPct;
     const cap = maxDiscountPct ?? Infinity;
     const companyStateCode = company.gstin?.slice(0, 2) ?? "32";
@@ -455,6 +459,7 @@ export const counterSaleService = {
           variantId: variant.id,
           description: product.name,
           hsnCode: product.hsnCode,
+          ...(input.batchId ? { batchId: input.batchId } : {}),
           quantity: input.quantity,
           unit,
           baseQuantity,
@@ -495,7 +500,7 @@ export const counterSaleService = {
       (item) => item.companyId === companyId && item.documentType === "invoice",
     );
     if (!series) throw new Error("Invoice number series not configured");
-    const invoiceNo = `${series.prefix}/${series.financialYear}/${String(
+    const invoiceNo = `${branch.code}/INV/${series.financialYear}/${String(
       series.nextSequence,
     ).padStart(series.padding, "0")}`;
 
@@ -538,6 +543,25 @@ export const counterSaleService = {
       postedAt: new Date().toISOString(),
     };
 
+    // Preflight the whole cart, including repeated variant/batch lines, before
+    // posting so a blocked sale cannot leave a partially posted invoice.
+    const requested = new Map<string, number>();
+    for (const { input, line: salesLine } of rows) {
+      const key = `${input.variantId}|${input.batchId ?? ""}`;
+      requested.set(key, (requested.get(key) ?? 0) + salesLine.baseQuantity);
+    }
+    for (const [key, quantity] of requested) {
+      const [variantId, batchId] = key.split("|");
+      if (
+        stockService.balanceFor(
+          variantId!,
+          `${branchId}-main`,
+          batchId || undefined,
+        ).available < quantity
+      )
+        throw new Error("Negative stock is blocked for this company");
+    }
+
     // Stock OUT per line from the branch's main (sellable) location. Posting
     // happens before any state is written, so a blocked sale (e.g. negative
     // stock) leaves no half-created invoice behind.
@@ -579,6 +603,292 @@ export const counterSaleService = {
         receivedAt: new Date().toISOString(),
       });
     }
+    const { postCustomerInvoice } =
+      await import("@/services/accounts-services");
+    postCustomerInvoice(invoice, paidAmount, {
+      mode: mode === "credit" ? "cash" : mode,
+      reference: request.reference,
+    });
+    return clone(invoice);
+  },
+};
+
+function invoiceContext(request: SalesInvoiceRequest, scope: Scope) {
+  const companyId = scope.companyId;
+  const branchId = scope.branchId;
+  if (!companyId || !branchId)
+    throw new Error("Select a company and branch to bill");
+  const identity = resolveDemoIdentity(useAppStore.getState());
+  const user = identity.user;
+  if (!user) throw new Error("Sign in to bill at the counter");
+  if (
+    !accessibleBranchesFor(identity, companyId).some(
+      (branch) => branch.id === branchId,
+    )
+  )
+    throw new Error(
+      "Outside the current organization scope: branch not permitted",
+    );
+  if (!request.lines.length) throw new Error("Add at least one invoice line");
+  const branch = branches.find((item) => item.id === branchId);
+  const company = companies.find((item) => item.id === companyId);
+  const customer = salesSeed.customers.find(
+    (item) => item.id === request.customerId,
+  );
+  if (!branch || !company) throw new Error("Branch or company not found");
+  if (!customer) throw new Error("Customer not found");
+  if (customer.status !== "active") throw new Error("Customer is inactive");
+  const supplyType = determineSupplyType(
+    company.gstin?.slice(0, 2) ?? "32",
+    customer.stateCode,
+  );
+  const rows = request.lines.map((input) => {
+    if (!Number.isFinite(input.quantity) || input.quantity <= 0)
+      throw new Error("Quantity must be positive");
+    const variant = productMasterSeed.variants.find(
+      (item) => item.id === input.variantId,
+    );
+    const product = productMasterSeed.products.find(
+      (item) => item.id === variant?.productId,
+    );
+    if (!variant || !product)
+      throw new Error(`Variant not found: ${input.variantId}`);
+    if (product.status !== "active" || variant.status !== "active")
+      throw new Error("Cannot bill an inactive variant");
+    if (product.trackBatch && !input.batchId)
+      throw new Error(`A shade batch is required for ${product.name}`);
+    const discountType = input.discountType ?? "percent";
+    const discountValue = input.discountValue ?? 0;
+    if (
+      !Number.isFinite(discountValue) ||
+      discountValue < 0 ||
+      (discountType === "percent" && discountValue > 100)
+    )
+      throw new Error("Discount must be a valid non-negative value");
+    if (
+      discountType === "percent" &&
+      discountValue > (user.maxDiscountPct ?? Infinity)
+    )
+      throw new Error(`Discount exceeds your ${user.maxDiscountPct}% limit`);
+    const priceListRow = productMasterSeed.priceLists.find(
+      (item) => item.id === customer.priceListId,
+    );
+    if (priceListRow?.status !== "active")
+      throw new Error("Customer price list is inactive");
+    const entry = productMasterSeed.priceEntries.find(
+      (item) =>
+        item.variantId === variant.id &&
+        item.priceListId === customer.priceListId,
+    );
+    const rate = input.rate ?? entry?.price;
+    if (rate === undefined || !Number.isFinite(rate) || rate < 0)
+      throw new Error(`No price entry for ${product.name}`);
+    const taxRate = productMasterSeed.taxRates.find(
+      (item) => item.id === product.taxId,
+    );
+    if (!taxRate || !taxRate.isActive)
+      throw new Error(`Tax rate not found for ${product.name}`);
+    const unit = input.unit || product.saleUnit;
+    const baseQuantity = convertInventoryQuantity(
+      input.quantity,
+      unit,
+      product.unitConversions[0]?.baseUnit ?? unit,
+      product.unitConversions,
+    );
+    return {
+      input,
+      variant,
+      product,
+      line: calculateLine(
+        {
+          variantId: variant.id,
+          description: product.name,
+          hsnCode: product.hsnCode,
+          quantity: input.quantity,
+          unit,
+          baseQuantity,
+          rate,
+          priceListSource: customer.priceListId,
+          discountType,
+          discountValue,
+          taxRate,
+          taxInclusive: priceListRow?.taxInclusive ?? false,
+          taxId: product.taxId,
+          costAtSale: variant.costPrice,
+          ...(input.batchId ? { batchId: input.batchId } : {}),
+        },
+        supplyType,
+      ),
+    };
+  });
+  const totals = calculateDocument(rows.map((row) => row.line));
+  const outstanding = salesSeed.invoices
+    .filter(
+      (invoice) =>
+        invoice.customerId === customer.id &&
+        invoice.companyId === companyId &&
+        invoice.branchId === branchId,
+    )
+    .reduce((sum, invoice) => sum + invoice.balanceAmount, 0);
+  if (
+    customer.creditLimit > 0 &&
+    outstanding + totals.grandTotal > customer.creditLimit
+  )
+    throw new Error("Customer credit limit exceeded");
+  return {
+    companyId,
+    branchId,
+    branch,
+    company,
+    customer,
+    user,
+    supplyType,
+    rows,
+    totals,
+  };
+}
+
+export const invoiceWorkflowService = {
+  async createDraft(
+    request: SalesInvoiceRequest,
+    scope: Scope,
+  ): Promise<SalesInvoice> {
+    await wait();
+    const context = invoiceContext(request, scope);
+    const id = `invoice-draft-${Date.now()}-${salesSeed.invoices.length}`;
+    const invoice: SalesInvoice = {
+      id,
+      invoiceNo: `DRAFT-${id}`,
+      companyId: context.companyId,
+      branchId: context.branchId,
+      customerId: context.customer.id,
+      challanIds: [],
+      invoiceType: "tax-invoice",
+      supplyType: context.supplyType,
+      placeOfSupply: context.customer.stateCode,
+      status: "draft",
+      paymentStatus: "unpaid",
+      dueDate: new Date(
+        Date.now() + context.customer.creditDays * 86400000,
+      ).toISOString(),
+      lines: context.rows.map((row) => row.line),
+      totals: context.totals,
+      paidAmount: 0,
+      balanceAmount: context.totals.grandTotal,
+      einvoice: { status: "not-applicable" },
+      ewayBill: { status: "not-applicable" },
+      terms: "Credit sale",
+      notes: request.notes,
+      createdBy: context.user.id,
+    };
+    salesSeed.invoices.unshift(invoice);
+    return clone(invoice);
+  },
+
+  async confirm(
+    id: string,
+    request: SalesInvoiceConfirmRequest,
+    scope: Scope,
+  ): Promise<SalesInvoice> {
+    await wait();
+    if (!scope.companyId || !scope.branchId)
+      throw new Error("Select a company and branch for this workflow");
+    const invoice = salesSeed.invoices.find((item) => item.id === id);
+    if (
+      !invoice ||
+      invoice.companyId !== scope.companyId ||
+      invoice.branchId !== scope.branchId
+    )
+      throw new Error("Invoice not found");
+    if (invoice.status === "posted") return clone(invoice);
+    if (invoice.status !== "draft")
+      throw new Error("Only draft invoices can be confirmed");
+    const identity = resolveDemoIdentity(useAppStore.getState());
+    const user = identity.user;
+    if (!user) throw new Error("Sign in to confirm invoices");
+    const locationId = request.locationId ?? `${scope.branchId}-main`;
+    const location = inventorySeed.locations.find(
+      (item) => item.id === locationId,
+    );
+    if (
+      !location ||
+      !location.isSellable ||
+      location.branchId !== scope.branchId
+    )
+      throw new Error("Sellable location not found");
+    const settings = inventorySeed.settings.find(
+      (item) => item.companyId === scope.companyId,
+    );
+    const posting = new StockPostingService();
+    const requested = new Map<string, number>();
+    for (const line of invoice.lines) {
+      const key = `${line.variantId}|${line.batchId ?? ""}`;
+      requested.set(key, (requested.get(key) ?? 0) + line.baseQuantity);
+    }
+    const rows = invoice.lines.map((line) => {
+      const variant = productMasterSeed.variants.find(
+        (item) => item.id === line.variantId,
+      );
+      const product = productMasterSeed.products.find(
+        (item) => item.id === variant?.productId,
+      );
+      if (!variant || !product)
+        throw new Error(`Variant not found: ${line.variantId}`);
+      if (product.status !== "active" || variant.status !== "active")
+        throw new Error("Cannot bill an inactive variant");
+      if (product.trackBatch && !line.batchId)
+        throw new Error("A batch is required for this product");
+      const key = `${line.variantId}|${line.batchId ?? ""}`;
+      const balance = stockService.balanceFor(
+        line.variantId,
+        locationId,
+        line.batchId,
+      );
+      if (
+        !settings?.allowNegativeStock &&
+        balance.available < (requested.get(key) ?? line.baseQuantity)
+      )
+        throw new Error("Negative stock is blocked for this company");
+      return { line, variant, product };
+    });
+    const series = salesSeed.numberSeries.find(
+      (item) =>
+        item.companyId === scope.companyId && item.documentType === "invoice",
+    );
+    if (!series) throw new Error("Invoice number series not configured");
+    const branch = branches.find((item) => item.id === scope.branchId);
+    const invoiceNo = `${branch?.code ?? "TP"}/INV/${series.financialYear}/${String(series.nextSequence).padStart(series.padding, "0")}`;
+    for (const { line, variant, product } of rows) {
+      await posting.post({
+        movement: {
+          movementType: "SALE",
+          variantId: variant.id,
+          ...(line.batchId ? { batchId: line.batchId } : {}),
+          fromLocationId: locationId,
+          quantityBase: line.baseQuantity,
+          enteredQuantity: line.quantity,
+          enteredUnit: line.unit,
+          unitCost: variant.costPrice,
+          referenceType: "invoice",
+          referenceId: invoice.id,
+          notes: `Invoice ${invoiceNo}`,
+          createdBy: user.id,
+          companyId: scope.companyId,
+          branchId: scope.branchId,
+        },
+        conversion: product.unitConversions,
+        trackBatch: product.trackBatch,
+        trackSerial: product.trackSerial,
+      });
+    }
+    series.nextSequence += 1;
+    invoice.invoiceNo = invoiceNo;
+    invoice.status = "posted";
+    invoice.postedAt = new Date().toISOString();
+    invoice.postedBy = user.id;
+    const { postCustomerInvoice } =
+      await import("@/services/accounts-services");
+    postCustomerInvoice(invoice);
     return clone(invoice);
   },
 };

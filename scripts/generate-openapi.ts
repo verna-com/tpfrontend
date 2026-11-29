@@ -18,7 +18,7 @@ import {
 type Schema = Record<string, unknown>;
 const outputPath = "api-contract/openapi.yaml";
 const typeFiles =
-  "src/types/{accounts,domain,inventory,money,product-master,purchasing,reporting,sales}.ts";
+  "src/types/{accounts,attendance,domain,inventory,money,product-master,purchasing,reporting,sales}.ts";
 
 const resourceList = Object.entries(resources).flatMap(([module, members]) =>
   Object.entries(members).map(
@@ -286,7 +286,7 @@ for (const [id, spec] of actionList) {
         }
       : {}),
     responses: {
-      [id === "audit.record" ? "201" : "200"]: {
+      [String(spec.successStatus ?? (id === "audit.record" ? 201 : 200))]: {
         description: "Success",
         content: json(response),
       },

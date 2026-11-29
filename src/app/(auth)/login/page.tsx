@@ -19,52 +19,90 @@ import { isDemoMode } from "@/lib/env";
 import { useAppStore } from "@/store/use-app-store";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
-import { demoUserForRole } from "@/services/demo-session";
+import { demoUserForEmail, demoUserForRole } from "@/services/demo-session";
+import { loginWithPassword } from "@/services/auth-client";
 import { BrandMark } from "@/components/shared/brand-mark";
-import { RolePicker } from "@/components/shared/role-picker";
+import { LoginMethodPicker } from "@/components/shared/login-method-picker";
+import { DemoAccountChips } from "@/components/shared/demo-account-chips";
+import {
+  loginMethods,
+  methodForRole,
+  type LoginMethodId,
+} from "@/lib/login-methods";
+
+/** The role a method signs in with by default: its first configured role. */
+const primaryRoleFor = (method: LoginMethodId) =>
+  loginMethods.find((entry) => entry.id === method)?.roleIds[0] ?? "admin";
 
 export default function LoginPage() {
   const router = useRouter();
   const lastDemoRole = useAppStore((state) => state.lastDemoRole);
-  const [pickedRole, setPickedRole] = useState<string | null>(null);
-  const roleId = pickedRole ?? lastDemoRole ?? "owner-admin";
+  const [submitting, setSubmitting] = useState(false);
+  const [method, setMethod] = useState<LoginMethodId>(() =>
+    methodForRole(lastDemoRole ?? "admin"),
+  );
   const signIn = useAppStore((state) => state.signIn);
   const setCompanyId = useAppStore((state) => state.setCompanyId);
   const setBranchId = useAppStore((state) => state.setBranchId);
-  // In demo mode the email follows the chosen role's seeded user.
+  // Demo mode pre-fills the selected method's account; live mode starts empty.
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
-    ...(isDemoMode
+    defaultValues: isDemoMode
       ? {
-          values: {
-            email: demoUserForRole(roleId)?.email ?? "",
-            password: "demo123",
-          },
+          email: demoUserForRole(primaryRoleFor(method))?.email ?? "",
+          password: "demo123",
         }
-      : {}),
+      : { email: "", password: "" },
   });
 
-  const submit = form.handleSubmit(() => {
-    if (!isDemoMode) {
-      toast.error(messages.auth.identityUnavailable);
+  /** Method tabs only prefill credentials; the typed email picks the account. */
+  const selectMethod = (next: LoginMethodId) => {
+    setMethod(next);
+    form.setValue("email", demoUserForRole(primaryRoleFor(next))?.email ?? "");
+    form.setValue("password", "demo123");
+  };
+
+  const submit = form.handleSubmit(async (values) => {
+    if (isDemoMode) {
+      // Demo sign-in mirrors the backend: the typed email picks the account.
+      const user = demoUserForEmail(values.email);
+      if (!user) {
+        toast.error(messages.auth.userNotConfigured);
+        return;
+      }
+      signIn(user.id);
+      if (user.companyAccess.length === 1)
+        setCompanyId(user.companyAccess[0] ?? null);
+      if (user.branchAccess.length === 1)
+        setBranchId(user.branchAccess[0] ?? null);
+      useAppStore.setState({ lastDemoRole: user.roleId });
+      toast.success(`${messages.auth.signedInAs} ${user.name}`, {
+        description: user.email,
+      });
+      router.replace("/dashboard");
       return;
     }
-    const user = demoUserForRole(roleId);
-    if (!user) {
-      toast.error(messages.auth.userNotConfigured);
-      return;
+    // Real backend: username/password against the /v1 auth API; the JWT comes
+    // back as an httpOnly cookie. Problem details (403/404/422) surface here.
+    setSubmitting(true);
+    try {
+      const user = await loginWithPassword(values.email, values.password);
+      useAppStore.getState().startSession(user);
+      if (user.companyAccess.length === 1)
+        setCompanyId(user.companyAccess[0] ?? null);
+      if (user.branchAccess.length === 1)
+        setBranchId(user.branchAccess[0] ?? null);
+      toast.success(`${messages.auth.signedInAs} ${user.name}`, {
+        description: user.email,
+      });
+      router.replace("/dashboard");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : messages.auth.signInFailed,
+      );
+    } finally {
+      setSubmitting(false);
     }
-    signIn(user.id);
-    if (user.companyAccess.length === 1)
-      setCompanyId(user.companyAccess[0] ?? null);
-    if (user.branchAccess.length === 1)
-      setBranchId(user.branchAccess[0] ?? null);
-    useAppStore.setState({ lastDemoRole: roleId });
-    toast.success(`${messages.auth.signedInAs} ${user.name}`, {
-      description: user.email,
-    });
-    router.replace("/dashboard");
   });
 
   return (
@@ -132,19 +170,35 @@ export default function LoginPage() {
                   placeholder={messages.auth.enterPassword}
                 />
                 {isDemoMode ? (
-                  <RolePicker value={roleId} onChange={setPickedRole} />
+                  <LoginMethodPicker value={method} onChange={selectMethod} />
                 ) : null}
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full" disabled={submitting}>
                   <icons.LogIn className="size-4" aria-hidden="true" />
-                  {messages.auth.signInButton}
+                  {isDemoMode
+                    ? messages.auth.signInButton
+                    : messages.auth.signInAction}
                 </Button>
               </form>
+              {isDemoMode ? (
+                <div className="mt-5">
+                  <DemoAccountChips
+                    onPick={(email) => {
+                      form.setValue("email", email);
+                      form.setValue("password", "demo123");
+                    }}
+                  />
+                </div>
+              ) : null}
               <div className="bg-muted text-muted-foreground mt-6 flex items-start gap-3 rounded-2xl p-4 text-xs leading-5">
                 <icons.ShieldCheck
                   className="text-success mt-0.5 size-4 shrink-0"
                   aria-hidden="true"
                 />
-                <p>{messages.auth.demoNotice}</p>
+                <p>
+                  {isDemoMode
+                    ? messages.auth.demoNotice
+                    : messages.auth.liveNotice}
+                </p>
               </div>
             </CardContent>
           </Card>

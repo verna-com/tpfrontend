@@ -152,11 +152,11 @@ export const demoUsers: User[] = [
   {
     id: "user-01",
     name: "Thomas Paul",
-    email: "owner@tpgroup.in",
-    roleId: "owner-admin",
+    email: "admin@tpgroup.in",
+    roleId: "admin",
     companyAccess: companies.map((company) => company.id),
     branchAccess: allBranches,
-    // Owner has no discount cap (undefined = unlimited).
+    // The admin has no discount cap (undefined = unlimited).
   },
   {
     id: "user-02",

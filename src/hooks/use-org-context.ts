@@ -12,7 +12,8 @@ import {
 
 export function useEffectiveDemoUser() {
   const userId = useAppStore((state) => state.userId);
-  return resolveDemoIdentity({ userId });
+  const sessionUser = useAppStore((state) => state.sessionUser);
+  return resolveDemoIdentity({ userId, sessionUser });
 }
 
 export function useCompany() {

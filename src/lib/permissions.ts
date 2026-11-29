@@ -83,6 +83,8 @@ const financeFull: Permission[] = [
   "payables:view",
   "supplierPayments:view",
   "supplierPayments:record",
+  "receipts:record",
+  "payments:record",
 ];
 
 const reportsFull: Permission[] = [
@@ -104,8 +106,19 @@ const companyAdmin: Permission[] = [
   "taxes:manage",
 ];
 
+/** Attendance PDF: every staff member views attendance and applies for
+ * leave/permission/comp-off; managers approve and manage the module. */
+const attendanceSelfService: Permission[] = [
+  "attendance:view",
+  "attendance:apply",
+];
+const attendanceControls: Permission[] = [
+  "attendance:approve",
+  "attendance:manage",
+];
+
 export const roles: Role[] = [
-  { id: "owner-admin", name: messages.roles.ownerAdmin, permissions: ["*"] },
+  { id: "admin", name: messages.roles.admin, permissions: ["*"] },
   {
     id: "company-manager",
     name: messages.roles.companyManager,
@@ -120,6 +133,8 @@ export const roles: Role[] = [
       ...financeFull,
       ...reportsFull,
       ...companyAdmin,
+      ...attendanceSelfService,
+      ...attendanceControls,
     ],
   },
   {
@@ -127,6 +142,7 @@ export const roles: Role[] = [
     name: messages.roles.salesExecutive,
     permissions: [
       "dashboard:view",
+      ...attendanceSelfService,
       "sales:view",
       "customers:view",
       "customers:edit",
@@ -142,6 +158,7 @@ export const roles: Role[] = [
     name: messages.roles.billingClerk,
     permissions: [
       "dashboard:view",
+      ...attendanceSelfService,
       "pos:use",
       "invoices:view",
       "invoices:create",
@@ -152,6 +169,7 @@ export const roles: Role[] = [
       "stock:view",
       "payments:view",
       "receipts:view",
+      "receipts:record",
     ],
   },
   {
@@ -160,6 +178,7 @@ export const roles: Role[] = [
     name: messages.roles.warehouseStaff,
     permissions: [
       "dashboard:view",
+      ...attendanceSelfService,
       ...inventoryOperations,
       "goodsReceived:view",
       "grn:create",
@@ -172,6 +191,7 @@ export const roles: Role[] = [
     name: messages.roles.accountant,
     permissions: [
       "dashboard:view",
+      ...attendanceSelfService,
       "invoices:view",
       "invoices:approve",
       "invoices:cancel",

@@ -1,4 +1,10 @@
-import { AccountsPage } from "@/features/accounts/accounts-pages";
-export default function Page() {
-  return <AccountsPage mode="customers" />;
+import { CustomerDetailView } from "@/features/accounts/customer-workflows";
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <CustomerDetailView customerId={id} />;
 }
