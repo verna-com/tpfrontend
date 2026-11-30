@@ -414,7 +414,7 @@ export function DataTable<TData, TValue>({
         </div>
       ) : null}
       {selectedRows.length ? (
-        <div className="bg-brand/10 text-brand flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm">
+        <div className="bg-brand/10 text-brand-ink flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm">
           <span className="min-w-0">
             {selectedRows.length}{" "}
             {selectedRows.length === 1

@@ -264,7 +264,7 @@ export function AttendanceDetailsPage() {
           cell: ({ row }) => (
             <Link
               href={`/attendance/details/${row.original.employeeId}?month=${month}`}
-              className="text-brand text-sm font-medium hover:underline"
+              className="text-brand-ink text-sm font-medium hover:underline"
             >
               View days
             </Link>

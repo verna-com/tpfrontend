@@ -162,7 +162,7 @@ function RoleChip() {
       title={`${user.name} · ${role.name}`}
       className="bg-card hidden h-14 min-w-0 items-center gap-3 rounded-full py-2 pr-4 pl-2 shadow-[var(--shadow-soft)] min-[1280px]:flex"
     >
-      <span className="bg-brand/10 text-brand grid size-10 shrink-0 place-items-center rounded-full">
+      <span className="bg-brand/10 text-brand-ink grid size-10 shrink-0 place-items-center rounded-full">
         <Icon className="size-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 leading-tight">

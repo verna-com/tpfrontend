@@ -79,7 +79,6 @@ import {
   UserCog,
   Workflow,
   Wrench,
-  CircleHelp,
   Wand2,
   type LucideIcon,
 } from "lucide-react";
@@ -96,7 +95,6 @@ export const icons = {
   UserCog,
   Workflow,
   Wrench,
-  CircleHelp,
   Wand2,
   Activity,
   AlertTriangle,

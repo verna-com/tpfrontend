@@ -41,11 +41,13 @@ export function IncomeExpenseChart({
           axisLine={false}
           tickLine={false}
           tickMargin={12}
+          tick={{ fill: "var(--foreground)", fontSize: 12 }}
         />
         <YAxis
           axisLine={false}
           tickLine={false}
           width={60}
+          tick={{ fill: "var(--foreground)", fontSize: 12 }}
           tickFormatter={(value: number) => money(value, true)}
         />
         <Tooltip
@@ -57,7 +59,12 @@ export function IncomeExpenseChart({
             color: "var(--foreground)",
           }}
         />
-        <Legend iconType="circle" />
+        <Legend
+          iconType="circle"
+          formatter={(value) => (
+            <span style={{ color: "var(--foreground)" }}>{value}</span>
+          )}
+        />
         <Bar
           dataKey="income"
           name={messages.dashboard.income}
@@ -68,8 +75,7 @@ export function IncomeExpenseChart({
         <Bar
           dataKey="expense"
           name={messages.dashboard.expenses}
-          fill="var(--primary)"
-          fillOpacity={0.7}
+          fill="var(--brand)"
           radius={[7, 7, 0, 0]}
           maxBarSize={28}
         />

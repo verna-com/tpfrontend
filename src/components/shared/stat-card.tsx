@@ -89,7 +89,7 @@ export function StatCard({
           className={
             featured
               ? "grid size-8 shrink-0 place-items-center rounded-full bg-white/15 sm:size-10"
-              : "bg-muted text-brand grid size-8 shrink-0 place-items-center rounded-full sm:size-10"
+              : "bg-muted text-brand-ink grid size-8 shrink-0 place-items-center rounded-full sm:size-10"
           }
         >
           <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />

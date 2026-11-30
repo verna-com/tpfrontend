@@ -363,7 +363,7 @@ export function ManagementHome() {
             {can("purchaseOrders:view") ? (
               <Link
                 href="/purchase-orders"
-                className="text-brand text-xs font-medium hover:underline"
+                className="text-brand-ink text-xs font-medium hover:underline"
               >
                 View POs
               </Link>
@@ -398,7 +398,7 @@ export function ManagementHome() {
             <CardTitle className="text-base">Top products</CardTitle>
             <Link
               href="/products"
-              className="text-brand text-xs font-medium hover:underline"
+              className="text-brand-ink text-xs font-medium hover:underline"
             >
               Catalogue
             </Link>
@@ -430,7 +430,7 @@ export function ManagementHome() {
             {can("reports:view") ? (
               <Link
                 href="/reports/sales-register"
-                className="text-brand text-xs font-medium hover:underline"
+                className="text-brand-ink text-xs font-medium hover:underline"
               >
                 Sales report
               </Link>

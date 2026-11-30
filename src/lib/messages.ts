@@ -123,7 +123,6 @@ export const messages = {
     scope: "Working scope",
     scopeDescription: "Data on every screen follows this selection.",
     signOut: "Sign out",
-    help: "Help",
     lightTheme: "Light theme",
     darkTheme: "Dark theme",
   },

@@ -128,25 +128,3 @@ export function ProfilePage() {
     </Frame>
   );
 }
-export function HelpPage() {
-  return (
-    <Frame title="Help centre">
-      <Card>
-        <CardHeader>
-          <CardTitle>Getting started</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <p>
-            Use the sidebar to move between Sales, Inventory, Purchasing,
-            Finance, Reports and Admin.
-          </p>
-          <p>Glossary: Goods Received (GRN), HSN and shade/batch lots.</p>
-          <p>
-            Need help? Record feedback locally from this page; no information
-            leaves the app.
-          </p>
-        </CardContent>
-      </Card>
-    </Frame>
-  );
-}

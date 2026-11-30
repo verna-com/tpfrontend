@@ -145,7 +145,7 @@ export default function LoginPage() {
           </div>
           <Card className="bg-card rounded-[2rem] border-transparent p-2 shadow-[var(--shadow-lift)]">
             <CardHeader className="px-6 pt-7 sm:px-8">
-              <p className="text-brand text-xs font-semibold tracking-[0.17em] uppercase">
+              <p className="text-brand-ink text-xs font-semibold tracking-[0.17em] uppercase">
                 {messages.appTitle}
               </p>
               <CardTitle className="mt-2 text-3xl tracking-[-0.04em]">

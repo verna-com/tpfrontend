@@ -16,7 +16,7 @@ export function EmptyState({
   const Icon = icons[icon];
   return (
     <div className="rounded-card border-border bg-card/60 flex min-h-64 flex-col items-center justify-center border border-dashed px-6 py-12 text-center">
-      <span className="bg-brand/10 text-brand mb-4 grid size-14 place-items-center rounded-2xl">
+      <span className="bg-brand/10 text-brand-ink mb-4 grid size-14 place-items-center rounded-2xl">
         <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <h2 className="text-base font-semibold">{title}</h2>

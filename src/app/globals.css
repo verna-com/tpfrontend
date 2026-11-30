@@ -15,7 +15,9 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-gradient-from: var(--accent-gradient-from);
   --color-accent-gradient-to: var(--accent-gradient-to);
   --color-auth-panel: var(--auth-panel);
@@ -48,7 +50,9 @@
   --primary: #004d5a;
   --primary-foreground: #ffffff;
   --brand: #004d5a;
+  --brand-ink: #004d5a;
   --accent: #2e7d88;
+  --accent-ink: #2e7d88;
   --accent-gradient-from: #6fc2ce;
   --accent-gradient-to: #2e7d88;
   --auth-panel: #003843;
@@ -75,24 +79,30 @@
 
 .dark {
   color-scheme: dark;
-  --background: #0b0d10;
-  --foreground: #f5f7fa;
-  --shell: #101317;
-  --card: #14171c;
-  --card-foreground: #f5f7fa;
-  --muted: #1c2026;
-  --muted-foreground: #9aa4b2;
-  --primary: #f5f7fa;
-  --primary-foreground: #101114;
-  --brand: #6fc2ce;
+  /* Neutral grey ramp (Tailwind neutral scale, no tint): medium-light greys
+     so surfaces read clearly lighter; teal stays only in brand/accent. */
+  --background: #404040;
+  --foreground: #fafafa;
+  --shell: #4a4a4a;
+  --card: #525252;
+  --card-foreground: #fafafa;
+  --muted: #5f5f5f;
+  --muted-foreground: #dedede;
+  --primary: #fafafa;
+  --primary-foreground: #262626;
+  /* Brand teal identical to light mode for cross-theme consistency. */
+  --brand: #004d5a;
   --accent: #2e7d88;
-  --accent-gradient-from: #2e7d88;
-  --accent-gradient-to: #174852;
+  /* Lighter teal for icons/links/labels on grey; fills keep the deep teal. */
+  --brand-ink: #8fd4de;
+  --accent-ink: #8fd4de;
+  --accent-gradient-from: #6fc2ce;
+  --accent-gradient-to: #2e7d88;
   --auth-panel: #003843;
   --auth-accent: #8fd4de;
   --auth-ink: #ffffff;
-  --secondary: #1c2026;
-  --secondary-foreground: #f5f7fa;
+  --secondary: #5f5f5f;
+  --secondary-foreground: #fafafa;
   --destructive: #ef6a63;
   --success: #4ade80;
   --warning: #f5b301;
@@ -100,9 +110,9 @@
   --success-soft: rgb(74 222 128 / 14%);
   --warning-soft: rgb(245 179 1 / 14%);
   --danger-soft: rgb(239 106 99 / 14%);
-  --border: #2a3038;
-  --input: #2a3038;
-  --ring: #8fd4de;
+  --border: #707070;
+  --input: #707070;
+  --ring: #2e7d88;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 20%), 0 8px 24px rgb(0 0 0 / 22%);
   --shadow-lift: 0 14px 34px rgb(0 0 0 / 35%);
 }

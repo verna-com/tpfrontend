@@ -146,7 +146,6 @@ export function PageRail() {
   const pathname = usePathname();
   const pinned = useAppStore((state) => state.railPinned);
   const { user } = useEffectiveDemoUser();
-  const signOut = useSignOut();
   const { sectionId, pageId } = locate(pathname);
   const allowed = visibleSections(user);
   // Pages outside the role's sections (e.g. Access denied) fall back to Home.
@@ -201,19 +200,6 @@ export function PageRail() {
           }
           pinned={pinned}
           onClick={() => useAppStore.getState().toggleRailPinned()}
-        />
-        <RailItem
-          icon="CircleHelp"
-          label={messages.sections.help}
-          pinned={pinned}
-          href="/help"
-          active={pathname === "/help"}
-        />
-        <RailItem
-          icon="LogOut"
-          label={messages.sections.signOut}
-          pinned={pinned}
-          onClick={signOut}
         />
       </RailGroup>
     </aside>

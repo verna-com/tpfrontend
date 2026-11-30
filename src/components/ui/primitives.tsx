@@ -518,7 +518,7 @@ export function AvatarFallback({
   return (
     <AvatarPrimitive.Fallback
       className={cn(
-        "bg-brand/10 text-brand flex size-9 items-center justify-center rounded-full text-xs font-semibold",
+        "bg-brand/10 text-brand-ink flex size-9 items-center justify-center rounded-full text-xs font-semibold",
         className,
       )}
       {...props}

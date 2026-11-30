@@ -126,7 +126,7 @@ function Customers() {
                 render: (v, row) => (
                   <Link
                     href={`/customers/${String(row.id)}`}
-                    className="text-brand font-medium hover:underline"
+                    className="text-brand-ink font-medium hover:underline"
                   >
                     {String(v)}
                   </Link>

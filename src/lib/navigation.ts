@@ -292,7 +292,6 @@ export const sections: NavSection[] = [
 /** Routes outside the sections. `null` means any signed-in user. */
 const globalRoutes: { prefix: string; permission: Permission | null }[] = [
   { prefix: "/profile", permission: null },
-  { prefix: "/help", permission: null },
   { prefix: "/403", permission: null },
 ];
 

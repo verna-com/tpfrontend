@@ -60,7 +60,7 @@ export function ReportsHome() {
               <div className="text-muted-foreground mt-1 text-sm">
                 {d.description}
               </div>
-              <div className="text-brand mt-3 text-xs uppercase">
+              <div className="text-brand-ink mt-3 text-xs uppercase">
                 {d.category}
               </div>
             </Link>
