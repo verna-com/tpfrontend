@@ -212,6 +212,13 @@ export interface ActionSpec {
 
 /** Endpoints that are not plain collection operations. */
 export const actions = {
+  "identity.me": {
+    method: "get",
+    path: "/v1/me",
+    summary:
+      "The signed-in user and the companies, branches and divisions they may use",
+    response: "OrgContext",
+  },
   "catalog.prices.previewBulkAdjustment": {
     method: "post",
     path: "/v1/catalog/price-adjustments/previews",

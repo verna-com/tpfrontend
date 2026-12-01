@@ -75,6 +75,19 @@ export interface LocaleSettings {
   language: string;
 }
 
+/** Organization structure the client needs to render scope switchers. */
+export interface Organization {
+  group: Group;
+  companies: Company[];
+  branches: Branch[];
+  divisions: Division[];
+}
+
+/** Everything GET /v1/me returns: the signed-in user and their organization. */
+export interface OrgContext extends Organization {
+  user: User;
+}
+
 export interface ListParams {
   companyId: string | null;
   branchId?: string | null;

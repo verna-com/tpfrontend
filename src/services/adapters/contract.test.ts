@@ -132,12 +132,20 @@ describe("actions return the same data over HTTP", () => {
         mockServices.reporting.run("sales-register", {}),
       ],
     ];
+    // A report run stamps its own wall-clock time, so two runs always differ
+    // in that one field. Everything else must match byte for byte.
+    const stable = (value: unknown) => {
+      const body = json(value) as Record<string, unknown>;
+      if (body && typeof body === "object" && "generatedAt" in body)
+        body.generatedAt = "<run-time>";
+      return body;
+    };
     for (const [http, mock] of pairs)
-      expect(await http).toEqual(json(await mock));
+      expect(stable(await http)).toEqual(stable(await mock));
   });
 
   it("has a mock handler and spec entry for every action", () => {
-    expect(Object.keys(actions).length).toBe(27);
+    expect(Object.keys(actions).length).toBe(28);
   });
 });
 

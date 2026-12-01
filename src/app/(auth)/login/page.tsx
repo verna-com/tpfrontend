@@ -19,47 +19,51 @@ import { isDemoMode } from "@/lib/env";
 import { useAppStore } from "@/store/use-app-store";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
-import { demoUserForEmail, demoUserForRole } from "@/services/demo-session";
+import { demoUserForEmail } from "@/services/demo-session";
 import { loginWithPassword } from "@/services/auth-client";
 import { BrandMark } from "@/components/shared/brand-mark";
-import { LoginMethodPicker } from "@/components/shared/login-method-picker";
-import { DemoAccountChips } from "@/components/shared/demo-account-chips";
-import {
-  loginMethods,
-  methodForRole,
-  type LoginMethodId,
-} from "@/lib/login-methods";
+import type { User } from "@/types/domain";
 
-/** The role a method signs in with by default: its first configured role. */
-const primaryRoleFor = (method: LoginMethodId) =>
-  loginMethods.find((entry) => entry.id === method)?.roleIds[0] ?? "admin";
+/** The demo logins offered at the bottom of the card, one per sign-in role. */
+const quickSignInEmails = [
+  "admin@tpgroup.in",
+  "manager@tpgroup.in",
+  "sales@tpgroup.in",
+];
 
 export default function LoginPage() {
   const router = useRouter();
-  const lastDemoRole = useAppStore((state) => state.lastDemoRole);
   const [submitting, setSubmitting] = useState(false);
-  const [method, setMethod] = useState<LoginMethodId>(() =>
-    methodForRole(lastDemoRole ?? "admin"),
-  );
   const signIn = useAppStore((state) => state.signIn);
   const setCompanyId = useAppStore((state) => state.setCompanyId);
   const setBranchId = useAppStore((state) => state.setBranchId);
-  // Demo mode pre-fills the selected method's account; live mode starts empty.
+  // Demo mode pre-fills the admin account; live mode starts empty.
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: isDemoMode
-      ? {
-          email: demoUserForRole(primaryRoleFor(method))?.email ?? "",
-          password: "demo123",
-        }
+      ? { email: quickSignInEmails[0] ?? "", password: "demo123" }
       : { email: "", password: "" },
   });
+  // One-click accounts: the seeded users behind those emails, when they exist.
+  const quickAccounts = isDemoMode
+    ? quickSignInEmails.flatMap((email) => {
+        const user = demoUserForEmail(email);
+        return user ? [{ email, name: user.name }] : [];
+      })
+    : [];
 
-  /** Method tabs only prefill credentials; the typed email picks the account. */
-  const selectMethod = (next: LoginMethodId) => {
-    setMethod(next);
-    form.setValue("email", demoUserForRole(primaryRoleFor(next))?.email ?? "");
-    form.setValue("password", "demo123");
+  /** Shared by the form and the one-click demo logins. */
+  const completeDemoSignIn = (user: User) => {
+    signIn(user.id);
+    if (user.companyAccess.length === 1)
+      setCompanyId(user.companyAccess[0] ?? null);
+    if (user.branchAccess.length === 1)
+      setBranchId(user.branchAccess[0] ?? null);
+    useAppStore.setState({ lastDemoRole: user.roleId });
+    toast.success(`${messages.auth.signedInAs} ${user.name}`, {
+      description: user.email,
+    });
+    router.replace("/dashboard");
   };
 
   const submit = form.handleSubmit(async (values) => {
@@ -70,16 +74,7 @@ export default function LoginPage() {
         toast.error(messages.auth.userNotConfigured);
         return;
       }
-      signIn(user.id);
-      if (user.companyAccess.length === 1)
-        setCompanyId(user.companyAccess[0] ?? null);
-      if (user.branchAccess.length === 1)
-        setBranchId(user.branchAccess[0] ?? null);
-      useAppStore.setState({ lastDemoRole: user.roleId });
-      toast.success(`${messages.auth.signedInAs} ${user.name}`, {
-        description: user.email,
-      });
-      router.replace("/dashboard");
+      completeDemoSignIn(user);
       return;
     }
     // Real backend: username/password against the /v1 auth API; the JWT comes
@@ -133,7 +128,7 @@ export default function LoginPage() {
             {messages.auth.sideDescription}
           </p>
         </div>
-        <p className="relative text-xs text-white/45">{messages.auth.demo}</p>
+        <p className="relative text-xs text-white/60">{messages.auth.demo}</p>
       </section>
       <section className="flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="w-full max-w-md">
@@ -169,9 +164,6 @@ export default function LoginPage() {
                   type="password"
                   placeholder={messages.auth.enterPassword}
                 />
-                {isDemoMode ? (
-                  <LoginMethodPicker value={method} onChange={selectMethod} />
-                ) : null}
                 <Button type="submit" className="w-full" disabled={submitting}>
                   <icons.LogIn className="size-4" aria-hidden="true" />
                   {isDemoMode
@@ -179,27 +171,29 @@ export default function LoginPage() {
                     : messages.auth.signInAction}
                 </Button>
               </form>
-              {isDemoMode ? (
-                <div className="mt-5">
-                  <DemoAccountChips
-                    onPick={(email) => {
-                      form.setValue("email", email);
-                      form.setValue("password", "demo123");
-                    }}
-                  />
+              {quickAccounts.length ? (
+                <div className="mt-6">
+                  <p className="text-muted-foreground text-center text-[11px] font-semibold tracking-[0.14em] uppercase">
+                    {messages.auth.quickSignIn}
+                  </p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    {quickAccounts.map((account) => (
+                      <button
+                        key={account.email}
+                        type="button"
+                        title={`${account.name} · ${account.email}`}
+                        onClick={() => {
+                          const user = demoUserForEmail(account.email);
+                          if (user) completeDemoSignIn(user);
+                        }}
+                        className="border-border hover:bg-muted rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors"
+                      >
+                        {account.email}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : null}
-              <div className="bg-muted text-muted-foreground mt-6 flex items-start gap-3 rounded-2xl p-4 text-xs leading-5">
-                <icons.ShieldCheck
-                  className="text-success mt-0.5 size-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <p>
-                  {isDemoMode
-                    ? messages.auth.demoNotice
-                    : messages.auth.liveNotice}
-                </p>
-              </div>
             </CardContent>
           </Card>
           <p className="text-muted-foreground mt-5 text-center text-[11px]">

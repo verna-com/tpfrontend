@@ -53,6 +53,7 @@ function Action({
 export function CommandMenu({ onDone }: { onDone: () => void }) {
   const router = useRouter();
   const { user } = useEffectiveDemoUser();
+  const openProductForm = useAppStore((state) => state.openProductForm);
   const can = (permission: Permission) => hasPermission(user, permission);
   // Pages and links ask the route guard's own question.
   const canOpen = useCanOpen();
@@ -114,7 +115,10 @@ export function CommandMenu({ onDone }: { onDone: () => void }) {
               value={`${messages.command.newProduct} products create`}
               icon="Plus"
               label={messages.command.newProduct}
-              onSelect={() => goto("/products/new")}
+              onSelect={() => {
+                onDone();
+                openProductForm();
+              }}
             />
           ) : null}
           {canOpen("/products") ? (

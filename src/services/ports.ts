@@ -46,6 +46,7 @@ import type {
   Division,
   ListResult,
   DemoProduct,
+  OrgContext,
   User,
 } from "@/types/domain";
 import type {
@@ -108,6 +109,8 @@ export type ListFilters = Record<string, string | number | boolean | undefined>;
 
 export interface WriteOptions {
   idempotencyKey?: string;
+  /** `ETag` from the last read, sent as `If-Match` so a stale write fails with 412. */
+  etag?: string;
 }
 
 export interface ListQuery extends Scope {
@@ -128,11 +131,21 @@ export interface ListPort<T, Q extends ListQuery = ListQuery> {
 
 export interface ReadPort<T> extends ListPort<T> {
   get(id: string, scope: Scope): Promise<T | null>;
+  /** `get` plus the record's `ETag`, so an edit form can detect a concurrent write. */
+  getWithMeta?(
+    id: string,
+    scope: Scope,
+  ): Promise<{ data: T; etag: string | null } | null>;
 }
 
 export interface CrudPort<T, Create = Omit<T, "id">> extends ReadPort<T> {
   create(data: Create, scope: Scope): Promise<T>;
-  update(id: string, patch: Partial<T>, scope: Scope): Promise<T>;
+  update(
+    id: string,
+    patch: Partial<T>,
+    scope: Scope,
+    options?: WriteOptions,
+  ): Promise<T>;
   delete(id: string, scope: Scope): Promise<void>;
 }
 
@@ -441,7 +454,13 @@ export interface AdminPort {
   };
 }
 
+/** The bootstrap every screen needs before it can render organization scope. */
+export interface IdentityPort {
+  get(scope: Scope): Promise<OrgContext>;
+}
+
 export interface Services {
+  identity: IdentityPort;
   catalog: CatalogPort;
   inventory: InventoryPort;
   sales: SalesPort;

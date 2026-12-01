@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
@@ -33,6 +32,7 @@ import { formatDate, formatINR, formatQty } from "@/lib/formatters";
 import { hasPermission } from "@/lib/permissions";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
+import { useAppStore } from "@/store/use-app-store";
 import type { ProductStatus } from "@/types/product-master";
 
 const tabs = [
@@ -59,6 +59,7 @@ export function ProductDetail({ productId }: { productId: string }) {
       : "overview"
   ) as ProductTab;
   const [tab, setTab] = useState<ProductTab>(initialTab);
+  const openProductForm = useAppStore((state) => state.openProductForm);
   const canEdit = hasPermission(user, "products:edit");
   const canViewCost = hasPermission(user, "products:viewCost");
   const canEditInventory = hasPermission(
@@ -181,11 +182,12 @@ export function ProductDetail({ productId }: { productId: string }) {
             <StatusBadge status={product.status} />
             {canEdit ? (
               <>
-                <Button asChild variant="outline">
-                  <Link href={`/products/${product.id}/edit`}>
-                    <icons.FilePen className="size-4" aria-hidden="true" />
-                    {messages.productMaster.editProduct}
-                  </Link>
+                <Button
+                  variant="outline"
+                  onClick={() => openProductForm(product.id)}
+                >
+                  <icons.FilePen className="size-4" aria-hidden="true" />
+                  {messages.productMaster.editProduct}
                 </Button>
                 <Button
                   onClick={() =>

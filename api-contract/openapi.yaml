@@ -2569,6 +2569,27 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/me:
+    get:
+      operationId: identity.me
+      tags:
+        - Identity
+      summary: The signed-in user and the companies, branches and divisions they may use
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgContext"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/purchasing/goods-receipts:
     get:
       operationId: purchasing.goodsReceipts.list
@@ -3839,6 +3860,41 @@ components:
         - active
         - quarantined
         - exhausted
+    Branch:
+      type: object
+      properties:
+        id:
+          type: string
+        companyId:
+          type: string
+        code:
+          type: string
+          description: "PDF 1 §2: short branch code used on documents, e.g. KLP / SBY / CLT."
+        name:
+          type: string
+        type:
+          $ref: "#/components/schemas/BranchType"
+        address:
+          type: string
+        gstin:
+          type: string
+          description: GSTIN placeholder — legal registration numbers to be confirmed with the client.
+        state:
+          type: string
+          description: State decides CGST+SGST vs IGST on billing (PDF 1 §14).
+        phones:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - companyId
+        - code
+        - name
+        - type
+        - address
+        - phones
+      additionalProperties: false
     BranchStockSettings:
       type: object
       properties:
@@ -3850,6 +3906,12 @@ components:
         - reorderLevel
         - minStock
       additionalProperties: false
+    BranchType:
+      type: string
+      enum:
+        - showroom
+        - warehouse
+        - office
     Brand:
       type: object
       properties: &a66
@@ -4065,6 +4127,37 @@ components:
       properties: *a73
       additionalProperties: false
       description: Partial Category; omitted fields are unchanged.
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        legalName:
+          type: string
+        gstin:
+          type: string
+        address:
+          type: string
+        logo:
+          type: string
+        invoicePrefix:
+          type: string
+        currency:
+          type: string
+        financialYearStart:
+          type: string
+      required:
+        - id
+        - name
+        - legalName
+        - gstin
+        - address
+        - invoicePrefix
+        - currency
+        - financialYearStart
+      additionalProperties: false
     CompOffApplyRequest:
       type: object
       properties:
@@ -5004,6 +5097,22 @@ components:
         - locationId
         - lines
       additionalProperties: false
+    Group:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        companyIds:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - companyIds
+      additionalProperties: false
     Holiday:
       type: object
       properties: &a81
@@ -5492,6 +5601,33 @@ components:
         total:
           type: integer
           minimum: 0
+    OrgContext:
+      type: object
+      properties:
+        group:
+          $ref: "#/components/schemas/Group"
+        companies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Company"
+        branches:
+          type: array
+          items:
+            $ref: "#/components/schemas/Branch"
+        divisions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Division"
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - branches
+        - companies
+        - divisions
+        - group
+        - user
+      additionalProperties: false
+      description: "Everything GET /v1/me returns: the signed-in user and their organization."
     Paise:
       type: integer
       description: A money amount in integer paise (₹1 = 100 paise). Every stored and transmitted amount uses paise so sums and tax splits never drift.
@@ -7831,6 +7967,36 @@ components:
         - area
         - volume
         - pack
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        roleId:
+          type: string
+        companyAccess:
+          type: array
+          items:
+            type: string
+        branchAccess:
+          type: array
+          items:
+            type: string
+        maxDiscountPct:
+          type: number
+          description: "PDF 1 §4: hard cap on discount % this user may enter in billing."
+      required:
+        - id
+        - name
+        - email
+        - roleId
+        - companyAccess
+        - branchAccess
+      additionalProperties: false
     Variant:
       type: object
       properties: &a143

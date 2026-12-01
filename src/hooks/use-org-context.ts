@@ -1,14 +1,31 @@
 "use client";
 
-// Organization structure and demo identity still come from seed data in every
-// data mode; moving them behind a /v1/me bootstrap is tracked in docs/TODO.md.
-import { branches, companies, divisions, group } from "@/mocks/seed";
+import { apiConfig } from "@/lib/api/client";
 import { useAppStore } from "@/store/use-app-store";
 import {
   accessibleBranchesFor,
-  accessibleCompaniesFor,
+  orgFallback,
   resolveDemoIdentity,
 } from "@/services/demo-session";
+import type { Organization } from "@/types/domain";
+
+const emptyOrganization: Organization = {
+  group: { id: "", name: "", companyIds: [] },
+  companies: [],
+  branches: [],
+  divisions: [],
+};
+
+/**
+ * Companies, branches and divisions for the signed-in user. In http mode these
+ * come from GET /v1/me, fetched before the session is marked resolved; demo
+ * modes fall back to the seeded organization.
+ */
+export function useOrganization(): Organization {
+  const organization = useAppStore((state) => state.organization);
+  if (organization) return organization;
+  return apiConfig.mode === "http" ? emptyOrganization : orgFallback();
+}
 
 export function useEffectiveDemoUser() {
   const userId = useAppStore((state) => state.userId);
@@ -19,10 +36,13 @@ export function useEffectiveDemoUser() {
 export function useCompany() {
   const storedCompanyId = useAppStore((state) => state.companyId);
   const setCompanyId = useAppStore((state) => state.setCompanyId);
+  const { group, companies } = useOrganization();
   const { user } = useEffectiveDemoUser();
   // The group scope was cut with the Group module; scope is always a company.
   const groupAllowed = false;
-  const accessibleCompanies = accessibleCompaniesFor(user);
+  const accessibleCompanies = companies.filter((item) =>
+    (user?.companyAccess ?? []).includes(item.id),
+  );
   const companyId =
     groupAllowed && storedCompanyId === null
       ? null
@@ -46,7 +66,12 @@ export function useBranch() {
   const setBranchId = useAppStore((state) => state.setBranchId);
   const identity = useEffectiveDemoUser();
   const { companyId } = useCompany();
-  const accessibleBranches = accessibleBranchesFor(identity, companyId);
+  const { branches } = useOrganization();
+  const accessibleBranches = accessibleBranchesFor(
+    identity,
+    companyId,
+    branches,
+  );
   const accessibleBranchIds = accessibleBranches.map((item) => item.id);
   const branchId =
     storedBranchId && accessibleBranchIds.includes(storedBranchId)
@@ -67,6 +92,7 @@ export function useDivision() {
   const setDivisionId = useAppStore((state) => state.setDivisionId);
   const { companyId, isGroupView } = useCompany();
   const { branchId, accessibleBranchIds } = useBranch();
+  const { divisions } = useOrganization();
   const relevantBranchIds = branchId ? [branchId] : accessibleBranchIds;
   const accessibleDivisions = divisions.filter((division) => {
     if (division.status === "inactive") return false;

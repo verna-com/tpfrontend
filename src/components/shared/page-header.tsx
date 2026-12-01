@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { messages } from "@/lib/messages";
+import { cn } from "@/lib/utils";
 
 export interface PageBreadcrumb {
   label: string;
@@ -12,14 +13,21 @@ export function PageHeader({
   description,
   actions,
   breadcrumbs,
+  small,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
   breadcrumbs?: PageBreadcrumb[];
+  small?: boolean;
 }) {
   return (
-    <header className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <header
+      className={cn(
+        "mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center",
+        small && "mb-2 text-center sm:text-left",
+      )}
+    >
       <div className="min-w-0">
         {breadcrumbs?.length ? (
           <nav aria-label={messages.common.breadcrumb} className="mb-2">
@@ -52,11 +60,21 @@ export function PageHeader({
             </ol>
           </nav>
         ) : null}
-        <h1 className="text-3xl font-bold tracking-[-0.03em] break-words sm:text-4xl xl:text-[2.75rem] xl:leading-[1.1]">
+        <h1
+          className={cn(
+            "text-3xl font-bold tracking-[-0.03em] break-words sm:text-4xl xl:text-[2.75rem] xl:leading-[1.1]",
+            small && "text-xl leading-tight",
+          )}
+        >
           {title}
         </h1>
         {description ? (
-          <p className="text-muted-foreground mt-1.5 max-w-3xl text-sm sm:text-base">
+          <p
+            className={cn(
+              "text-muted-foreground mt-1.5 max-w-3xl text-sm sm:text-base",
+              small && "mt-0 max-w-none text-center text-xs",
+            )}
+          >
             {description}
           </p>
         ) : null}

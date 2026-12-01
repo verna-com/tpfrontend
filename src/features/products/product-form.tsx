@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Can, usePermission } from "@/components/shared/can";
 import { AttributesTab } from "@/features/products/form/attributes-tab";
 import { BasicTab } from "@/features/products/form/basic-tab";
@@ -29,9 +30,13 @@ import {
 export function ProductForm({
   productId,
   product: suppliedProduct,
+  onClose,
+  onDirtyChange,
 }: {
   productId?: string;
   product?: Product | null;
+  onClose?: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const {
     form,
@@ -46,13 +51,17 @@ export function ProductForm({
     saving,
     save,
     leavePage,
-  } = useProductForm({ productId, product: suppliedProduct });
+  } = useProductForm({ productId, product: suppliedProduct, onClose });
   const { control, formState, handleSubmit, setValue } = form;
   const options = useProductOptions(watched.divisionId, product?.id);
   const conversionDraft = useConversionDraft(watched.unitConversions, setValue);
   const canViewCost = usePermission("products:viewCost");
   const canManagePricing = usePermission("products:managePricing");
   const fieldErrors = formState.errors as Record<string, { message?: string }>;
+
+  useEffect(() => {
+    onDirtyChange?.(formState.isDirty);
+  }, [formState.isDirty, onDirtyChange]);
 
   return (
     <form

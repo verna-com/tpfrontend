@@ -12,7 +12,7 @@ import { Button, Skeleton, TooltipProvider } from "@/components/ui/primitives";
 import { ApiError, apiConfig } from "@/lib/api/client";
 import { messages } from "@/lib/messages";
 import { fetchSession } from "@/services/auth-client";
-import { prepareDataLayer } from "@/services/registry";
+import { prepareDataLayer, services } from "@/services/registry";
 import { useAppStore } from "@/store/use-app-store";
 
 function StoreHydrator() {
@@ -35,13 +35,26 @@ function SessionBootstrap() {
     let cancelled = false;
     useAppStore.getState().setSessionResolved(false);
     void fetchSession()
-      .then((user) => {
+      .then(async (user) => {
         if (cancelled) return;
         const store = useAppStore.getState();
         if (!user) {
           store.signOut();
           return;
         }
+        // Organization structure comes from the backend, not seed data; a
+        // failure here leaves the switchers empty rather than demo companies.
+        const org = await services.identity
+          .get({ companyId: null })
+          .catch(() => null);
+        if (cancelled) return;
+        if (org)
+          store.setOrganization({
+            group: org.group,
+            companies: org.companies,
+            branches: org.branches,
+            divisions: org.divisions,
+          });
         store.startSession(user);
         if (user.companyAccess.length === 1)
           store.setCompanyId(user.companyAccess[0] ?? null);

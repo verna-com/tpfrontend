@@ -131,6 +131,19 @@ describe("ageing, credit and reconciliation", () => {
     expect(buckets.map((bucket) => bucket.amount)).toEqual([10, 0, 20, 0, 30]);
   });
 
+  it("defaults asOf to today, not a fixed date", () => {
+    const buckets = ageing([
+      openItem({
+        id: "today",
+        dueDate: new Date().toISOString().slice(0, 10),
+        outstandingAmount: 7,
+      }),
+      openItem({ id: "old", dueDate: "2000-01-01", outstandingAmount: 3 }),
+    ]);
+    expect(buckets[0]!.amount).toBe(7);
+    expect(buckets[4]!.amount).toBe(3);
+  });
+
   it("blocks sales above the credit limit or on credit hold", () => {
     const items = [openItem({ outstandingAmount: 800 })];
     expect(checkCredit(items, "c1", 1000, 100).allowed).toBe(true);

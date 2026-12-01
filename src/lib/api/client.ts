@@ -57,6 +57,25 @@ function parseBody(text: string, contentType: string | null): unknown {
   }
 }
 
+/** A JSON body plus the response metadata a form needs to write back safely. */
+export type ApiResponse<T> = { data: T; etag: string | null };
+
+/**
+ * Django's CSRF cookie is deliberately readable (only the session cookie is
+ * httpOnly), so the double-submit token is read here and echoed in the header.
+ * Absent when the backend does not use CSRF cookies, which is harmless.
+ */
+function csrfToken(): string | null {
+  if (typeof document === "undefined") return null;
+  const prefix = "csrftoken=";
+  return (
+    document.cookie
+      .split("; ")
+      .find((part) => part.startsWith(prefix))
+      ?.slice(prefix.length) ?? null
+  );
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
@@ -67,6 +86,20 @@ export async function apiFetch<T>(
     scope?: RequestScope;
   } = {},
 ): Promise<T> {
+  return (await apiFetchWithMeta<T>(path, init, options)).data;
+}
+
+/** `apiFetch`, keeping the response headers callers such as edit forms need. */
+export async function apiFetchWithMeta<T>(
+  path: string,
+  init: RequestInit = {},
+  options: {
+    idempotencyKey?: string;
+    etag?: string;
+    timeoutMs?: number;
+    scope?: RequestScope;
+  } = {},
+): Promise<ApiResponse<T>> {
   const correlationId = newRequestId();
   const unsafe = !["GET", "HEAD", "OPTIONS"].includes(
     (init.method ?? "GET").toUpperCase(),
@@ -77,8 +110,11 @@ export async function apiFetch<T>(
   scopeHeaders(headers, options.scope);
   if (init.body !== undefined && !headers.has("Content-Type"))
     headers.set("Content-Type", "application/json");
-  if (unsafe)
+  if (unsafe) {
+    const csrf = csrfToken();
+    if (csrf) headers.set("X-CSRFToken", csrf);
     headers.set("Idempotency-Key", options.idempotencyKey ?? newRequestId());
+  }
   if (options.etag) headers.set("If-Match", options.etag);
   const timeout = AbortSignal.timeout(options.timeoutMs ?? 15000);
   const signal = init.signal
@@ -122,5 +158,5 @@ export async function apiFetch<T>(
         correlationId,
     });
   }
-  return body as T;
+  return { data: body as T, etag: response.headers.get("ETag") };
 }

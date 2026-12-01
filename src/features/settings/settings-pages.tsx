@@ -106,25 +106,3 @@ export function SettingsHub() {
     </Frame>
   );
 }
-export function ProfilePage() {
-  return (
-    <Frame title="My profile">
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile and preferences</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <p>
-            Name, contact, default company/branch/division and landing page are
-            stored in demo memory.
-          </p>
-          <p>
-            Theme, density, locale, accessibility, keyboard shortcuts and
-            notification preferences are available through the workspace
-            controls.
-          </p>
-        </CardContent>
-      </Card>
-    </Frame>
-  );
-}

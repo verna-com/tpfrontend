@@ -1,22 +1,35 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Density, LocaleSettings, User } from "@/types/domain";
+import type {
+  Density,
+  LocaleSettings,
+  Organization,
+  User,
+} from "@/types/domain";
 import { appSettings } from "@/lib/constants";
 
 interface AppState {
   userId: string | null;
   /** The signed-in user as returned by the backend session (http mode only). */
   sessionUser: User | null;
+  /** Companies, branches and divisions from GET /v1/me (http mode only). */
+  organization: Organization | null;
   companyId: string | null;
   branchId: string | null;
   divisionId: string | null;
   density: Density;
   localeSettings: LocaleSettings;
-  /** The left rail shows page names next to icons. */
+  /** The sidebar shows section and page names next to icons. */
   railPinned: boolean;
+  /** Sidebar sections the user has opened; the active section opens itself. */
+  expandedSections: string[];
   /** Demo sign-in remembers the last role picked on this browser. */
   lastDemoRole: string | null;
   mobileNavOpen: boolean;
+  /** The product create/edit form, shown as a dialog over the current page. */
+  productFormOpen: boolean;
+  /** null creates a product; an id edits that product. */
+  productFormProductId: string | null;
   hydrated: boolean;
   /** Http mode: the session cookie has been checked (false until resolved). */
   sessionResolved: boolean;
@@ -24,13 +37,18 @@ interface AppState {
   startSession: (user: User) => void;
   signOut: () => void;
   setSessionResolved: (resolved: boolean) => void;
+  setOrganization: (organization: Organization | null) => void;
   setCompanyId: (companyId: string | null) => void;
   setBranchId: (branchId: string | null) => void;
   setDivisionId: (divisionId: string | null) => void;
   setDensity: (density: Density) => void;
   setLocaleSettings: (settings: LocaleSettings) => void;
   toggleRailPinned: () => void;
+  toggleSectionExpanded: (sectionId: string) => void;
+  expandSection: (sectionId: string) => void;
   setMobileNavOpen: (open: boolean) => void;
+  openProductForm: (productId?: string | null) => void;
+  closeProductForm: () => void;
   setHydrated: (hydrated: boolean) => void;
 }
 
@@ -39,23 +57,30 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       userId: null,
       sessionUser: null,
+      organization: null,
       companyId: null,
       branchId: null,
       divisionId: null,
       density: "comfortable",
       localeSettings: appSettings.locale,
-      railPinned: false,
+      railPinned: true,
+      expandedSections: ["home"],
       lastDemoRole: null,
       mobileNavOpen: false,
+      productFormOpen: false,
+      productFormProductId: null,
       hydrated: false,
       sessionResolved: true,
       signIn: (userId) =>
         set({
           userId,
           sessionUser: null,
+          organization: null,
           companyId: null,
           branchId: null,
           divisionId: null,
+          productFormOpen: false,
+          productFormProductId: null,
         }),
       startSession: (sessionUser) =>
         set({
@@ -69,11 +94,15 @@ export const useAppStore = create<AppState>()(
         set({
           userId: null,
           sessionUser: null,
+          organization: null,
           companyId: null,
           branchId: null,
           divisionId: null,
+          productFormOpen: false,
+          productFormProductId: null,
         }),
       setSessionResolved: (sessionResolved) => set({ sessionResolved }),
+      setOrganization: (organization) => set({ organization }),
       setCompanyId: (companyId) =>
         set({ companyId, branchId: null, divisionId: null }),
       setBranchId: (branchId) => set({ branchId, divisionId: null }),
@@ -82,7 +111,23 @@ export const useAppStore = create<AppState>()(
       setLocaleSettings: (localeSettings) => set({ localeSettings }),
       toggleRailPinned: () =>
         set((state) => ({ railPinned: !state.railPinned })),
+      toggleSectionExpanded: (sectionId) =>
+        set((state) => ({
+          expandedSections: state.expandedSections.includes(sectionId)
+            ? state.expandedSections.filter((id) => id !== sectionId)
+            : [...state.expandedSections, sectionId],
+        })),
+      expandSection: (sectionId) =>
+        set((state) =>
+          state.expandedSections.includes(sectionId)
+            ? {}
+            : { expandedSections: [...state.expandedSections, sectionId] },
+        ),
       setMobileNavOpen: (mobileNavOpen) => set({ mobileNavOpen }),
+      openProductForm: (productId = null) =>
+        set({ productFormOpen: true, productFormProductId: productId }),
+      closeProductForm: () =>
+        set({ productFormOpen: false, productFormProductId: null }),
       setHydrated: (hydrated) => set({ hydrated }),
     }),
     {
@@ -97,8 +142,20 @@ export const useAppStore = create<AppState>()(
         density: state.density,
         localeSettings: state.localeSettings,
         railPinned: state.railPinned,
+        expandedSections: state.expandedSections,
         lastDemoRole: state.lastDemoRole,
       }),
+      version: 1,
+      // The sidebar now holds sections and pages, so open it once for demo
+      // users whose stored preference was the old icon-only rail.
+      migrate: (persistedState) => {
+        const persisted = (persistedState ?? {}) as Partial<AppState>;
+        return {
+          ...persisted,
+          railPinned: true,
+          expandedSections: persisted.expandedSections ?? ["home"],
+        } as AppState;
+      },
       onRehydrateStorage: () => (state) => state?.setHydrated(true),
     },
   ),

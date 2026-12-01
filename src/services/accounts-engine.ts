@@ -99,7 +99,7 @@ export function applyAllocations(
 }
 export function ageing(
   openItems: OpenItem[],
-  asOf = "2026-10-23",
+  asOf: string = new Date().toISOString().slice(0, 10),
 ): AgeingBucket[] {
   const buckets = ["0-30", "31-60", "61-90", "91-180", "180+"];
   const out = buckets.map((label) => ({ label, amount: 0, count: 0 }));

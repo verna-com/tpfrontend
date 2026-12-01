@@ -1,5 +1,26 @@
 # Changelog
 
+## Cards over the page - profile and product forms
+
+The account menu's profile and the product form no longer take over the screen as separate pages. They open as cards over the page you are on, and closing them returns you to exactly where you were.
+
+- **Profile.** "My profile" in the account menu opens the same details, access and preference sections in a scrollable card. The regional settings dialog opens on top of it, and the Close button sits in a fixed footer so it stays reachable. `/profile` still resolves for direct links.
+- **Products.** New product (list header and command palette) and Edit product (list row and product page) open the form in a wide card. Saving or cancelling returns to the page behind it; a created product lands in the list immediately instead of sending the user to the edit page.
+- **Unsaved changes.** Closing the product card with Escape, the close button or the overlay asks before discarding edits, matching Cancel. The direct `/products/new` and `/products/:id/edit` routes keep working for bookmarks and old links.
+- **Accessibility.** Product form selects now take their accessible name from their visible label, and the new dialog tests include the axe smoke gate.
+
+## Sidebar navigation — sections and pages in one rail
+
+The top-bar section pills are gone. One sidebar now holds both levels: the eight sections (Home, Sales, Inventory, Procurement, Finance, Reports, Attendance, Admin) are collapsible groups, and each section's pages sit directly beneath its header.
+
+- **One map instead of two.** The active section opens automatically and stays open while you work in it; the current page is a filled pill and its section header carries the primary icon. Sections you are not using collapse, so the whole map fits a laptop screen without the old squeeze-to-fit button heights.
+- **Built for the long tail.** Opening a section is remembered in the browser (`expandedSections` in the demo store), so a reload returns you to the same tree. The list scrolls inside its card with a soft edge shadow, and the current page is scrolled into view.
+- **Icon rail kept.** Collapsing still gives the compact icon rail with tooltips. Clicking a section icon in that mode expands the sidebar and opens that section, so no destination is hidden behind an unlabelled glyph.
+- **Top bar rebalanced.** The section pills are replaced by a section / page location crumb, which keeps orientation when the rail is collapsed or on phones. The brand, command palette, scope, role and account pills are unchanged.
+- **Mobile.** The drawer uses the same grouped tree and keeps sign-out at the bottom. Section and page expansion, active state and ARIA (`aria-expanded`, `aria-current`, labelled group buttons) follow the desktop behaviour.
+- **Accessibility.** Section headers are disclosure buttons; page links are links; active state is communicated by fill, weight and `aria-current`, not colour alone. The collapsed rail keeps text alternatives through tooltips and `aria-label`.
+- The stored demo state moves to version 1 so an existing browser that had the old icon-only rail opens the new sidebar once.
+
 ## Layout fixes — squeezed rail buttons, cards and pills
 
 Found by visiting all 94 routes at desktop, tablet and phone sizes, including short laptop screens (1536 × 700 and 1280 × 640, a 1080p screen at 125% zoom), with the page rail collapsed and pinned.

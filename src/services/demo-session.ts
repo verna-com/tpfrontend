@@ -1,7 +1,7 @@
-import { branches, companies } from "@/mocks/seed";
+import { branches, companies, divisions, group } from "@/mocks/seed";
 import { mockAuthService } from "@/services/mock-auth-service";
 import { useAppStore } from "@/store/use-app-store";
-import type { User } from "@/types/domain";
+import type { Organization, User } from "@/types/domain";
 
 /** What a server would derive from the session cookie: never sent by the client. */
 export interface Grants {
@@ -41,12 +41,18 @@ export function accessibleCompaniesFor(user: User | null) {
   return companies.filter((item) => user?.companyAccess.includes(item.id));
 }
 
+/** The seeded organization, used until GET /v1/me answers (or in demo modes). */
+export function orgFallback(): Organization {
+  return { group, companies, branches, divisions };
+}
+
 /** Branches the user may work in for the selected company. */
 export function accessibleBranchesFor(
   identity: DemoIdentity,
   companyId: string | null,
+  allBranches: typeof branches = branches,
 ) {
-  return branches.filter(
+  return allBranches.filter(
     (branch) =>
       (identity.user?.branchAccess.includes(branch.id) ?? false) &&
       branch.companyId === companyId,

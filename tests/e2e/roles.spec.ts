@@ -36,7 +36,7 @@ const cases = [
 test.describe("role-based workspace", () => {
   test.skip(
     ({ viewport }) => (viewport?.width ?? 0) < 1280,
-    "Section tabs show as pills from the xl breakpoint",
+    "The grouped sidebar shows from the md breakpoint",
   );
 
   for (const { role, sections, allowed, forbidden } of cases) {
@@ -44,8 +44,12 @@ test.describe("role-based workspace", () => {
       page,
     }) => {
       await signIn(page, role);
-      const nav = page.getByRole("navigation", { name: "Sections" });
-      await expect(nav.getByRole("link")).toHaveText(sections);
+      const nav = page.getByRole("navigation", { name: "Main navigation" });
+      for (const label of sections)
+        await expect(
+          nav.getByText(label, { exact: true }).first(),
+        ).toBeVisible();
+      await expect(nav.getByText("Admin", { exact: true })).toHaveCount(0);
 
       await page.goto(allowed);
       await expect(

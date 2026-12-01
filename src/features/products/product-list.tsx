@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DataTable } from "@/components/shared/data-table";
@@ -30,6 +29,7 @@ import { useCreateProduct } from "@/hooks/use-product-master";
 import { hasPermission } from "@/lib/permissions";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
+import { useAppStore } from "@/store/use-app-store";
 
 // The import wizard and the CSV parser it pulls in load on first open.
 const ProductImportDialog = dynamic(() =>
@@ -85,6 +85,7 @@ export function ProductList() {
   const [quickViewProductId, setQuickViewProductId] = useState<string | null>(
     null,
   );
+  const openProductForm = useAppStore((state) => state.openProductForm);
 
   const filters = useProductListFilters();
   const data = useProductListData(filters.query, canViewCost);
@@ -116,11 +117,9 @@ export function ProductList() {
           <>
             {/* Inline actions hide when not permitted; PermissionGate would redirect the whole page to /403. */}
             {canCreate ? (
-              <Button asChild>
-                <Link href="/products/new">
-                  <icons.Plus className="size-4" aria-hidden="true" />
-                  {messages.productMaster.newProduct}
-                </Link>
+              <Button onClick={() => openProductForm()}>
+                <icons.Plus className="size-4" aria-hidden="true" />
+                {messages.productMaster.newProduct}
               </Button>
             ) : null}
             {canImport ? (

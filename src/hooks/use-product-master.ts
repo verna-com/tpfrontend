@@ -81,6 +81,24 @@ export function useProduct(id: string | null | undefined) {
   });
 }
 
+/**
+ * The product plus its ETag, for the edit form. A backend supplies a version
+ * token; the in-memory store returns null, which disables the If-Match check.
+ */
+export function useProductVersion(id: string | null | undefined) {
+  const context = useProductMasterContext();
+  return useQuery({
+    queryKey: [rootKey, "product-version", ...context.key.slice(2), id ?? null],
+    queryFn: async () => {
+      if (!id) return null;
+      const port = services.catalog.products;
+      return port.getWithMeta ? port.getWithMeta(id, context.scope) : null;
+    },
+    enabled: Boolean(id),
+    staleTime: 0,
+  });
+}
+
 export function useVariants(options: ListOptions = {}) {
   const context = useProductMasterContext();
   const params = listParams(options, context.scope);
@@ -323,8 +341,22 @@ export function useUpdateProduct() {
   const context = useProductMasterContext();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: Partial<Product> }) =>
-      services.catalog.products.update(id, patch, context.scope),
+    mutationFn: ({
+      id,
+      patch,
+      etag,
+    }: {
+      id: string;
+      patch: Partial<Product>;
+      /** From `useProductVersion`; a stale value makes the save fail with 412. */
+      etag?: string;
+    }) =>
+      services.catalog.products.update(
+        id,
+        patch,
+        context.scope,
+        etag ? { etag } : undefined,
+      ),
     onSuccess: () => invalidateProductMaster(queryClient),
   });
 }

@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import {
   useCreateProduct,
   useProduct,
+  useProductVersion,
   useUpdateProduct,
 } from "@/hooks/use-product-master";
+import { ApiError } from "@/lib/api/client";
 import { messages } from "@/lib/messages";
 import {
   productSchema,
@@ -30,12 +32,17 @@ import {
 export function useProductForm({
   productId,
   product: suppliedProduct,
+  onClose,
 }: {
   productId?: string;
   product?: Product | null;
+  /** When the form is shown in a dialog, closing returns here instead of routing. */
+  onClose?: () => void;
 }) {
   const router = useRouter();
   const productQuery = useProduct(productId ?? null);
+  const versionQuery = useProductVersion(productId ?? null);
+  const etag = versionQuery.data?.etag ?? null;
   const product = suppliedProduct ?? productQuery.data ?? null;
   const mode = product ? "edit" : "create";
   const hydrated = useAppStore((state) => state.hydrated);
@@ -108,6 +115,10 @@ export function useProductForm({
       !window.confirm(messages.productMaster.unsavedChanges)
     )
       return;
+    if (onClose) {
+      onClose();
+      return;
+    }
     router.push("/products");
   }
 
@@ -139,15 +150,26 @@ export function useProductForm({
     }
     try {
       if (mode === "edit" && product) {
-        await updateProduct.mutateAsync({ id: product.id, patch: parsed.data });
+        await updateProduct.mutateAsync({
+          id: product.id,
+          patch: parsed.data,
+          ...(etag ? { etag } : {}),
+        });
       } else {
         const payload = { ...parsed.data };
         Reflect.deleteProperty(payload, "id");
         const created = await createProduct.mutateAsync(payload);
-        router.replace(`/products/${created.id}/edit`);
+        if (!onClose) router.replace(`/products/${created.id}/edit`);
       }
       reset(parsed.data);
+      onClose?.();
     } catch (error) {
+      // 412: someone else saved this product after the form loaded it.
+      if (error instanceof ApiError && error.problem.status === 412) {
+        setSaveError(messages.productMaster.staleRecord);
+        void versionQuery.refetch();
+        return;
+      }
       setSaveError(
         error instanceof Error ? error.message : messages.common.unavailable,
       );

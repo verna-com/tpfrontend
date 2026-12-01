@@ -1,4 +1,4 @@
-import { ApiError, apiFetch } from "@/lib/api/client";
+import { ApiError, apiFetch, apiFetchWithMeta } from "@/lib/api/client";
 import {
   actionPath,
   resources,
@@ -15,7 +15,7 @@ import type {
   Services,
   WriteOptions,
 } from "@/services/ports";
-import type { ListResult } from "@/types/domain";
+import type { ListResult, OrgContext } from "@/types/domain";
 
 /** List parameters as query string. Filters travel as JSON so value types survive. */
 export function listSearchParams(query: InventoryQuery): URLSearchParams {
@@ -69,6 +69,20 @@ function readHttp<T>(spec: ResourceSpec): ReadPort<T> {
   return {
     ...listHttp<T>(spec),
     get: (id, scope) => getOrNull<T>(itemPath(spec, [id]), scope),
+    getWithMeta: async (id, scope) => {
+      try {
+        const response = await apiFetchWithMeta<T>(
+          itemPath(spec, [id]),
+          {},
+          { scope },
+        );
+        return { data: response.data, etag: response.etag };
+      } catch (error) {
+        if (error instanceof ApiError && error.problem.status === 404)
+          return null;
+        throw error;
+      }
+    },
   };
 }
 
@@ -77,11 +91,14 @@ function crudHttp<T>(spec: ResourceSpec): CrudPort<T> {
     ...readHttp<T>(spec),
     create: (data, scope) =>
       apiFetch<T>(spec.path, { method: "POST", body: body(data) }, { scope }),
-    update: (id, patch, scope) =>
+    update: (id, patch, scope, options) =>
       apiFetch<T>(
         itemPath(spec, [id]),
         { method: "PATCH", body: body(patch) },
-        { scope },
+        {
+          scope,
+          ...(options?.etag ? { etag: options.etag } : {}),
+        },
       ),
     delete: (id, scope) =>
       apiFetch<void>(itemPath(spec, [id]), { method: "DELETE" }, { scope }),
@@ -110,6 +127,7 @@ const { catalog, inventory, sales, purchasing, accounts, attendance } =
   resources;
 
 export const httpServices: Services = {
+  identity: { get: (scope) => action<OrgContext>("identity.me", scope) },
   catalog: {
     products: crudHttp(catalog.products),
     variants: crudHttp(catalog.variants),

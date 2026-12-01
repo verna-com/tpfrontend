@@ -1,4 +1,5 @@
 "use client";
+
 import { useMemo, useState, type ReactNode } from "react";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { DataTable } from "@/components/shared/data-table";
@@ -59,21 +60,67 @@ export function ModuleScreen({
   action,
   actions,
   children,
+  small,
 }: {
   title: string;
   description?: string;
-  /** Loading and error state, with retry, from a query. */
   query?: QueryState;
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
-  /** The primary "create" button, shown only to users with its permission. */
   action?: PrimaryAction;
   actions?: ReactNode;
   children: ReactNode;
+  /** Show the screen as a compact content panel rather than a full page. */
+  small?: boolean;
 }) {
   const { user } = useEffectiveDemoUser();
   const showAction = action && hasPermission(user, action.permission);
+  if (small) {
+    return (
+      <Card className="w-full max-w-2xl">
+        <CardContent className="p-5">
+          <div className="space-y-4">
+            <PageHeader
+              title={title}
+              description={description}
+              actions={
+                showAction || actions ? (
+                  <>
+                    {actions}
+                    {showAction ? (
+                      <AddButton
+                        label={action.label}
+                        onClick={action.onClick}
+                      />
+                    ) : null}
+                  </>
+                ) : null
+              }
+              small
+            />
+            {error ? (
+              <Card role="alert">
+                <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
+                  <span className="min-w-0">{messages.errors.loadView}</span>
+                  {onRetry ? (
+                    <Button variant="outline" size="sm" onClick={onRetry}>
+                      {messages.errors.retry}
+                    </Button>
+                  ) : null}
+                </CardContent>
+              </Card>
+            ) : loading ? (
+              <Skeleton className="h-56 w-full" />
+            ) : (
+              children
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader

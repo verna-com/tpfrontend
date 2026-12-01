@@ -58,6 +58,51 @@ test("command palette input stays inside its dialog row", async ({ page }) => {
   await expectNoSeriousAxeViolations(page);
 });
 
+test("profile opens as a dialog from the account menu", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("button", { name: /Profile options/ }).click();
+  await page.getByRole("menuitem", { name: "My profile" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "My profile" });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Close", exact: true }),
+  ).toBeVisible();
+  await expectNoSeriousAxeViolations(page);
+});
+
+test("product create and edit open as cards over the list", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/products");
+
+  await page.getByRole("button", { name: "New product", exact: true }).click();
+  const createDialog = page.getByRole("dialog", { name: "New product" });
+  await expect(createDialog).toBeVisible();
+  await expect(createDialog.getByLabel("Product name")).toBeVisible();
+  await expectNoSeriousAxeViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(createDialog).toHaveCount(0);
+
+  // On phones the row actions sit behind the sticky product column.
+  if ((page.viewportSize()?.width ?? 0) > 640) {
+    await page
+      .getByRole("button", { name: "Edit product", exact: true })
+      .first()
+      .click();
+    const editDialog = page.getByRole("dialog", { name: "Edit product" });
+    await expect(editDialog).toBeVisible();
+    await expect(editDialog.getByLabel("Product name")).not.toHaveValue("", {
+      timeout: 10_000,
+    });
+    await expectNoSeriousAxeViolations(page);
+    await editDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(editDialog).toHaveCount(0);
+  }
+  await expect(page).toHaveURL(/\/products$/);
+});
+
 test("responsive shell exposes a usable mobile navigation drawer", async ({
   page,
 }) => {
@@ -86,7 +131,9 @@ test("restricted product cost data is absent for a storekeeper", async ({
     page.getByRole("heading", { name: "Product master", level: 1 }),
   ).toBeVisible();
   await expect(page.getByRole("table")).toBeVisible();
-  await expect(page.getByRole("link", { name: "New product" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "New product" })).toHaveCount(
+    0,
+  );
   await expect(page.getByText("Cost price", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Margin", { exact: true })).toHaveCount(0);
 });

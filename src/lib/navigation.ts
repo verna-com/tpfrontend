@@ -4,9 +4,9 @@ import { hasPermission } from "@/lib/permissions";
 import type { Permission, User } from "@/types/domain";
 
 /**
- * Information architecture: top-bar sections → left-rail pages → in-page tabs.
- * The same table drives menus, the command palette and the route guard, so a
- * role can only open what it can see. See docs/REDESIGN-PLAN.md §4–5.
+ * Information architecture: one grouped sidebar (sections -> pages) plus
+ * in-page tabs. The same table drives menus, the command palette and the route
+ * guard, so a role can only open what it can see. See docs/REDESIGN-PLAN.md.
  */
 
 export interface NavTab {

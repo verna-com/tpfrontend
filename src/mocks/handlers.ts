@@ -291,6 +291,7 @@ function actionHandlers(
         c.scope,
         c.options,
       ),
+    "identity.me": (c) => services.identity.get(c.scope),
     "reporting.run": (c) =>
       services.reporting.run(c.params.id ?? "", c.body as never),
     "dashboard.snapshot": (c) => services.dashboard.snapshot(c.scope),

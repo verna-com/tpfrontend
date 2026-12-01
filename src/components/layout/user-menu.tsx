@@ -18,6 +18,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/primitives";
 import { roles } from "@/lib/permissions";
+import { loginMethods, methodForRole } from "@/lib/login-methods";
 import { useAppStore } from "@/store/use-app-store";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
@@ -30,15 +31,23 @@ const LocaleSettingsDialog = dynamic(() =>
     (m) => m.LocaleSettingsDialog,
   ),
 );
+const ProfileDialog = dynamic(() =>
+  import("@/features/profile/profile-dialog").then((m) => m.ProfileDialog),
+);
 
 export function UserMenu() {
   // null until first opened; then it stays mounted so closing can animate.
   const [localeSettingsOpen, setLocaleSettingsOpen] = useState<boolean | null>(
     null,
   );
+  const [profileOpen, setProfileOpen] = useState(false);
   const router = useRouter();
   const { user } = useEffectiveDemoUser();
   const role = roles.find((candidate) => candidate.id === user?.roleId);
+  const method = loginMethods.find(
+    (entry) => entry.id === methodForRole(role?.id ?? ""),
+  );
+  const RoleIcon = icons[method?.icon ?? "User"];
   const density = useAppStore((state) => state.density);
   const setDensity = useAppStore((state) => state.setDensity);
   const initials =
@@ -89,13 +98,27 @@ export function UserMenu() {
           <TooltipContent>{messages.userMenu.profileOptions}</TooltipContent>
         </Tooltip>
         <DropdownMenuContent align="end" className="w-60">
-          <DropdownMenuLabel>
-            <span className="text-foreground block text-sm">{user?.name}</span>
-            <span className="text-muted-foreground mt-1 block font-normal">
-              {user?.email}
+          <DropdownMenuLabel className="flex items-start gap-3 py-3 font-normal">
+            <span className="bg-brand/10 text-brand-ink mt-0.5 grid size-9 shrink-0 place-items-center rounded-full">
+              <RoleIcon className="size-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="text-foreground block truncate text-sm font-semibold">
+                {role?.name ?? messages.userMenu.demoUser}
+              </span>
+              <span className="text-muted-foreground mt-0.5 block truncate text-xs">
+                {user?.name}
+              </span>
+              <span className="text-muted-foreground mt-0.5 block truncate text-xs">
+                {user?.email}
+              </span>
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+            <icons.User className="size-4" aria-hidden="true" />
+            {messages.userMenu.myProfile}
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setLocaleSettingsOpen(true)}>
             <icons.Settings className="size-4" aria-hidden="true" />
             {messages.userMenu.localePreferences}
@@ -123,6 +146,9 @@ export function UserMenu() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {profileOpen ? (
+        <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
+      ) : null}
       {localeSettingsOpen === null ? null : (
         <LocaleSettingsDialog
           open={localeSettingsOpen}

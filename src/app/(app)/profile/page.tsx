@@ -1,4 +1,5 @@
-import { ProfilePage } from "@/features/settings/settings-pages";
+import { ProfilePage } from "@/features/profile/profile-page";
+
 export default function Page() {
   return <ProfilePage />;
 }

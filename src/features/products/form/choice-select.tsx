@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Controller, type Control, type FieldPath } from "react-hook-form";
 import { messages } from "@/lib/messages";
 import type { ProductValues } from "@/types/product-master.schemas";
@@ -67,15 +68,20 @@ export function ChoiceSelect({
   disabled?: boolean;
   allowNone?: boolean;
 }) {
+  const id = useId();
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Select
         value={value || (allowNone ? "none" : undefined)}
         onValueChange={onChange}
         disabled={disabled}
       >
-        <SelectTrigger aria-invalid={Boolean(error)}>
+        <SelectTrigger
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+        >
           <SelectValue placeholder={label} />
         </SelectTrigger>
         <SelectContent>
@@ -90,7 +96,11 @@ export function ChoiceSelect({
         </SelectContent>
       </Select>
       {error ? (
-        <p className="text-destructive text-xs font-medium" role="alert">
+        <p
+          id={`${id}-error`}
+          className="text-destructive text-xs font-medium"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}

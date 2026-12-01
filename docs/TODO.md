@@ -23,8 +23,8 @@ The project-root `TODO.md` owns Product Master acceptance tracking. This documen
 ## Frontend Phase A follow-ups
 
 - [ ] **Needs finance decision:** `calculateDocument` in `src/services/sales-tax.ts` subtracts a document-level discount from the taxable value without recalculating GST, so tax is charged on the undiscounted amount. Confirm whether document discounts are pre-supply (reduce taxable value and tax) or post-tax, then fix and test.
-- [ ] `ageing()` in `src/services/accounts-engine.ts` defaults `asOf` to the fixed date `2026-10-23`. Callers should pass today's date.
-- [ ] `runReport()` in `src/services/reporting-service.ts` reports a company in `scopeSummary` but does not filter rows by `companyId`. Reports are behind the port now; the mock implementation still needs the filter.
+- [x] `ageing()` in `src/services/accounts-engine.ts` defaults `asOf` to today instead of the fixed date `2026-10-23`; callers can still pass a date.
+- [x] `runReport()` in `src/services/reporting-service.ts` filters rows by the requested `companyId` and `branchId` before totalling, and stamps `generatedAt` with the current time. Covered by `reporting-service.test.ts`.
 - [ ] Replace `'unsafe-inline'` in the script CSP with per-request nonces via `proxy.ts`.
 - [ ] Unknown URLs render the not-found page with HTTP 200 (soft 404) because the response streams before `notFound()` runs. Harmless for an internal app; revisit if this matters.
 - [ ] Commit Linux visual baselines for CI (command in `TESTING.md`).
@@ -32,7 +32,8 @@ The project-root `TODO.md` owns Product Master acceptance tracking. This documen
 
 ## Frontend Phase B follow-ups
 
-- [ ] Load organization structure (companies, branches, divisions) and the signed-in user from a `/v1/me` bootstrap instead of seed data in `src/hooks/use-org-context.ts`. Required before `http` mode can work.
+- [x] Organization structure and the signed-in user come from `GET /v1/me` (`services.identity.get`) in `http` mode; the seed organization is only a demo fallback. `/v1/me` is in the endpoint table and the OpenAPI document. Covered by `bootstrap.test.ts`.
+- [x] Edit forms send `If-Match` from the record's ETag, so a concurrent save fails with 412 and shows a reload message (`useProductVersion` + `useUpdateProduct`). Unsafe requests echo Django's `csrftoken` cookie as `X-CSRFToken`.
 - [x] Branch-level permissions are enforced in `src/services/mock-list.ts` now that seeds pair each branch with its company (`seedOrg`). `company-trading` still has no branches, so it has no documents.
 - [ ] The group module (`src/services/group-services.ts`) uses its own company IDs (`company-tiles`, …) that do not match the organization seed (`company-retail`, …). Align them.
 - [ ] Inventory `scopeMatches` lets rows from any permitted company through when a different company is selected. Confirm the intended rule.

@@ -9,7 +9,8 @@ import * as purchasing from "@/services/purchasing-services";
 import { runReport } from "@/services/reporting-service";
 import * as sales from "@/services/sales-services";
 import type { ListParams, ListResult } from "@/types/domain";
-import { branches, companies, demoUsers } from "@/mocks/seed";
+import { branches, companies, demoUsers, divisions, group } from "@/mocks/seed";
+import { ApiError, newRequestId } from "@/lib/api/client";
 import type {
   InventoryQuery,
   ListPort,
@@ -50,6 +51,11 @@ function readOf<T>(service: MockRead<T>): ReadPort<T> {
     ...listOf<T>(service),
     get: async (id, scope) =>
       (await service.get(id, withGrants(scope))) ?? null,
+    // The in-memory store has no version token; a backend would send an ETag.
+    getWithMeta: async (id, scope) => {
+      const data = (await service.get(id, withGrants(scope))) ?? null;
+      return data === null ? null : { data, etag: null };
+    },
   };
 }
 
@@ -71,7 +77,18 @@ function crudOf<
     update: (id: string, patch: Parameters<S["update"]>[1], scope: Scope) =>
       service.update(id, patch, withGrants(scope)),
     delete: (id: string, scope: Scope) => service.delete(id, withGrants(scope)),
+    getWithMeta: async (id: string, scope: Scope) => {
+      const data = (await service.get(id, withGrants(scope))) ?? null;
+      return data === null ? null : { data, etag: null };
+    },
   } as unknown as {
+    getWithMeta(
+      id: string,
+      scope: Scope,
+    ): Promise<{
+      data: NonNullable<Awaited<ReturnType<S["get"]>>>;
+      etag: null;
+    } | null>;
     list(query: ListQuery): ReturnType<S["list"]>;
     get(id: string, scope: Scope): ReturnType<S["get"]>;
     create(
@@ -127,6 +144,37 @@ async function idempotent<T>(
 }
 
 export const mockServices: Services = {
+  identity: {
+    get: async () => {
+      const user = resolveDemoIdentity(useAppStore.getState()).user;
+      if (!user)
+        throw new ApiError({
+          status: 401,
+          code: "UNAUTHENTICATED",
+          title: "Not signed in",
+          correlationId: newRequestId(),
+        });
+      const allowed = companies.filter((item) =>
+        user.companyAccess.includes(item.id),
+      );
+      return {
+        user,
+        group,
+        companies: allowed,
+        branches: branches.filter(
+          (branch) =>
+            user.branchAccess.includes(branch.id) &&
+            allowed.some((company) => company.id === branch.companyId),
+        ),
+        divisions: divisions.filter(
+          (division) =>
+            division.sharedAcrossGroup ||
+            division.companyId === undefined ||
+            allowed.some((company) => company.id === division.companyId),
+        ),
+      };
+    },
+  },
   catalog: {
     products: crudOf(catalog.productMasterProductService),
     variants: crudOf(catalog.productMasterVariantService),

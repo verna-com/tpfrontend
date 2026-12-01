@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import {
   Controller,
   type Control,
@@ -43,6 +44,7 @@ export function BasicTab({
 }) {
   const { company, isGroupView } = useCompany();
   const { accessibleDivisions } = useDivision();
+  const catalogScopeId = useId();
 
   return (
     <Card>
@@ -110,7 +112,9 @@ export function BasicTab({
           name="catalogScope"
           render={({ field }) => (
             <div className="space-y-2">
-              <Label>{messages.productMaster.catalogScope}</Label>
+              <Label htmlFor={catalogScopeId}>
+                {messages.productMaster.catalogScope}
+              </Label>
               <Select
                 value={field.value}
                 onValueChange={(value) => {
@@ -118,7 +122,7 @@ export function BasicTab({
                   if (value === "group") setValue("ownerCompanyId", null);
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger id={catalogScopeId}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

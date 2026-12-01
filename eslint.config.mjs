@@ -46,11 +46,6 @@ export default defineConfig([
       ],
     },
   },
-  {
-    // Organization structure is still seed data in every mode (docs/TODO.md).
-    files: ["src/hooks/use-org-context.ts"],
-    rules: { "@typescript-eslint/no-restricted-imports": "off" },
-  },
   globalIgnores([
     ".next/**",
     "node_modules/**",

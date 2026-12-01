@@ -13,6 +13,7 @@ import {
 import { useCreateProduct, useUpdateProduct } from "@/hooks/use-product-master";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
+import { useAppStore } from "@/store/use-app-store";
 
 const headers = messages.productMaster.columns;
 
@@ -31,6 +32,7 @@ function ProductActions({
   onToggleStatus: (product: ProductRow) => void;
   onDuplicate: (product: ProductRow) => void;
 }) {
+  const openProductForm = useAppStore((state) => state.openProductForm);
   return (
     <div className="flex items-center gap-1">
       <Button
@@ -54,14 +56,12 @@ function ProductActions({
       {canEdit ? (
         <>
           <Button
-            asChild
             variant="ghost"
             size="icon-sm"
             aria-label={messages.productMaster.editProduct}
+            onClick={() => openProductForm(product.id)}
           >
-            <Link href={`/products/${product.id}/edit`}>
-              <icons.FilePen className="size-4" aria-hidden="true" />
-            </Link>
+            <icons.FilePen className="size-4" aria-hidden="true" />
           </Button>
           <Button
             variant="ghost"

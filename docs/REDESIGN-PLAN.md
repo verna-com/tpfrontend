@@ -1,6 +1,6 @@
 # Role-based redesign plan
 
-Status: approved 28 Oct 2026 (role table §5 as proposed; icon rail with a pin for labels). R1–R3 done. Covers the whole frontend, from sign-in to every module, using the `hhys-erp-theme` skill (the "Vertix" look adapted for ERP) and the six reference screens. Progress is tracked in §9.
+Status: approved 28 Oct 2026 (role table §5 as proposed; grouped sidebar with a collapsible icon rail). R1–R3 done. Covers the whole frontend, from sign-in to every module, using the `hhys-erp-theme` skill (the "Vertix" look adapted for ERP) and the six reference screens. Progress is tracked in §9.
 
 ## 1. What the analysis found
 
@@ -45,7 +45,7 @@ Taken from the theme skill and from established role-based ERP design: Microsoft
 
 1. **Each role gets a home built for its day's work**: KPIs, task queues and quick actions for that job, not a shared dashboard.
 2. **Show only what the role uses.** Navigation, home widgets, page actions and money columns all follow permissions, and every route is guarded.
-3. **Sections are work areas, pages are tasks.** Top pill tabs are the sections; the left icon rail lists the pages inside the active section. Related pages become tabs on one page (Leads · Pipeline · Follow-ups) instead of separate menu items.
+3. **Sections are work areas, pages are tasks.** One grouped sidebar holds the sections and their pages; the active section opens itself and the current page is marked. Related pages become tabs on one page (Leads · Pipeline · Follow-ups) instead of separate menu items.
 4. **Fit the screen.** Pages are designed for a 1440×900 laptop without page scroll where possible. Tables paginate inside their card with sticky headers; long forms open in drawers or steppers.
 5. **One visual system.** Tokens from the skill, shadcn primitives, lucide icons, light and dark modes, WCAG AA.
 
@@ -66,9 +66,9 @@ Taken from the theme skill and from established role-based ERP design: Microsoft
 └────┴──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Top pill bar**: logo pill; section tabs (active is a black pill) showing only the sections the role can open; search (command palette), notifications, approvals inbox with count; company, branch and division as compact pill dropdowns (hidden when the user has only one choice); user pill with avatar, name, role and email.
-- **Left rail**: theme toggle at the top; the active section's pages as icons with tooltips (active is a black circle); a pin toggle widens the rail to show labels and is remembered per user; recent items and sign-out at the bottom.
-- **Responsive**: at 1024px and below the section tabs move into a menu button; on mobile the tabs and rail become one drawer.
+- **Top pill bar**: logo pill; a section / page location crumb; search (command palette), notifications, approvals inbox with count; company, branch and division as compact pill dropdowns (hidden when the user has only one choice); user pill with avatar, name, role and email.
+- **Sidebar**: one grouped card with the sections the role can open; each section expands to show its pages, the active section opens itself and the current page is a filled pill. A collapse toggle narrows it to an icon rail with tooltips; clicking a section icon there expands it again. Theme controls and the collapse toggle sit at the bottom. Expansion and rail width are remembered per user.
+- **Responsive**: below 768px the sidebar becomes a drawer with the same grouped tree; the location crumb in the top bar keeps orientation.
 - **The app frame is the height of the screen.** The page scrolls only when its content truly does not fit; tables and feeds scroll inside their cards.
 
 ## 4. Sections and pages
@@ -160,6 +160,6 @@ This absorbs the earlier Phase C work: fixed-height layout, pagination and split
 ## 10. Decisions needed
 
 1. **Role matrix (§5).** It is a business decision; the table is a proposal.
-2. **Left rail: icons only (as in the references) or labelled.** The plan uses icons with tooltips plus a pin to show labels. ERP users with 6–8 pages per section usually prefer labels.
+2. **Sidebar: icons only or labelled.** Resolved: a labelled grouped sidebar, collapsible to an icon rail with tooltips. ERP users with 6–8 pages per section usually prefer labels.
 3. **Brand colour.** The orange `#F95B15` from the skill stays until HHYS supplies its logo colours.
 4. **Group section.** Only the Owner and Accountant see it, because they are the only demo users with more than one company.
