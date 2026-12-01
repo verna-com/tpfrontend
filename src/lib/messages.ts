@@ -175,7 +175,7 @@ export const messages = {
     data: "Data",
   },
   roles: {
-    admin: "Admin",
+    admin: "Super admin",
     companyManager: "Manager",
     salesExecutive: "Salesperson",
     billingClerk: "Cashier",
@@ -216,7 +216,7 @@ export const messages = {
     password: "Password",
     enterPassword: "Enter your password",
     quickSignIn: "Sign in as",
-    methodAdmin: "Admin",
+    methodAdmin: "Super admin",
     methodAdminDescription: "Full workspace control",
     methodManager: "Manager",
     methodManagerDescription: "Company operations & approvals",

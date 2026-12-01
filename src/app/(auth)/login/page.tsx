@@ -24,12 +24,8 @@ import { loginWithPassword } from "@/services/auth-client";
 import { BrandMark } from "@/components/shared/brand-mark";
 import type { User } from "@/types/domain";
 
-/** The demo logins offered at the bottom of the card, one per sign-in role. */
-const quickSignInEmails = [
-  "admin@tpgroup.in",
-  "manager@tpgroup.in",
-  "sales@tpgroup.in",
-];
+/** Demo-only shortcut for the single top-admin account. */
+const superAdminEmail = "admin@tpgroup.in";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -41,18 +37,13 @@ export default function LoginPage() {
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: isDemoMode
-      ? { email: quickSignInEmails[0] ?? "", password: "demo123" }
+      ? { email: superAdminEmail, password: "demo123" }
       : { email: "", password: "" },
   });
-  // One-click accounts: the seeded users behind those emails, when they exist.
-  const quickAccounts = isDemoMode
-    ? quickSignInEmails.flatMap((email) => {
-        const user = demoUserForEmail(email);
-        return user ? [{ email, name: user.name }] : [];
-      })
-    : [];
+  // One-click demo entry: only the seeded top-admin account is advertised.
+  const superAdmin = isDemoMode ? demoUserForEmail(superAdminEmail) : null;
 
-  /** Shared by the form and the one-click demo logins. */
+  /** Shared by the form and the one-click demo login. */
   const completeDemoSignIn = (user: User) => {
     signIn(user.id);
     if (user.companyAccess.length === 1)
@@ -171,26 +162,20 @@ export default function LoginPage() {
                     : messages.auth.signInAction}
                 </Button>
               </form>
-              {quickAccounts.length ? (
+              {superAdmin ? (
                 <div className="mt-6">
                   <p className="text-muted-foreground text-center text-[11px] font-semibold tracking-[0.14em] uppercase">
                     {messages.auth.quickSignIn}
                   </p>
-                  <div className="mt-3 flex flex-wrap justify-center gap-2">
-                    {quickAccounts.map((account) => (
-                      <button
-                        key={account.email}
-                        type="button"
-                        title={`${account.name} · ${account.email}`}
-                        onClick={() => {
-                          const user = demoUserForEmail(account.email);
-                          if (user) completeDemoSignIn(user);
-                        }}
-                        className="border-border hover:bg-muted rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors"
-                      >
-                        {account.email}
-                      </button>
-                    ))}
+                  <div className="mt-3 flex justify-center">
+                    <button
+                      type="button"
+                      title={`${superAdmin.name} · ${superAdmin.email}`}
+                      onClick={() => completeDemoSignIn(superAdmin)}
+                      className="border-border hover:bg-muted rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors"
+                    >
+                      {messages.roles.admin}
+                    </button>
                   </div>
                 </div>
               ) : null}

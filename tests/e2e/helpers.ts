@@ -11,7 +11,7 @@ export function dataMode(): string {
  * role name in every mode; the email decides the account in both.
  */
 const demoCredentials: Record<string, string> = {
-  Admin: "admin@tpgroup.in",
+  "Super admin": "admin@tpgroup.in",
   Manager: "manager@tpgroup.in",
   Salesperson: "sales@tpgroup.in",
   Storekeeper: "store@tpgroup.in",
@@ -25,7 +25,7 @@ export async function signIn(page: Page, role?: string) {
   await expect(
     page.getByRole("heading", { name: "Sign in to your workspace" }),
   ).toBeVisible();
-  const email = demoCredentials[role ?? "Admin"];
+  const email = demoCredentials[role ?? "Super admin"];
   if (!email) throw new Error(`No seeded user for role "${role}"`);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("demo");
