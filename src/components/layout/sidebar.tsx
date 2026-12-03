@@ -298,8 +298,7 @@ function NavTree({
       className={cn(
         "flex flex-col gap-1",
         !pinned && "items-center",
-        !mobile &&
-          "scroll-shadow-y min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto",
+        !mobile && "min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto",
       )}
     >
       <ul className={cn("w-full space-y-0.5", !pinned && "flex flex-col")}>
