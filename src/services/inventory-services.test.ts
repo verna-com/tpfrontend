@@ -107,6 +107,39 @@ describe("stock balances", () => {
       ),
     ).rejects.toThrow("Negative stock is blocked");
   });
+
+  it("lets a location opt in to negative stock (PDF 1 §3)", async () => {
+    const variant = freshVariant();
+    inventorySeed.locations.push({
+      id: "L-NEG",
+      companyId: inventorySeed.settings[0]!.companyId,
+      branchId: "b1",
+      name: "Negative-allowed location",
+      code: "NEG",
+      type: "warehouse",
+      isSellable: true,
+      allowNegativeStock: true,
+      status: "active",
+    });
+    await service.post(
+      movement(variant, {
+        toLocationId: "L-NEG",
+        quantityBase: 2,
+        enteredQuantity: 2,
+      }),
+    );
+    const posted = await service.post(
+      movement(variant, {
+        movementType: "SALE",
+        toLocationId: undefined,
+        fromLocationId: "L-NEG",
+        quantityBase: 5,
+        enteredQuantity: 5,
+      }),
+    );
+    expect(posted.fromLocationId).toBe("L-NEG");
+    expect(stockService.balanceFor(variant, "L-NEG").onHand).toBe(-3);
+  });
 });
 
 describe("reversals", () => {

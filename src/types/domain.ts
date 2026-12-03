@@ -29,11 +29,19 @@ export interface Branch {
   name: string;
   type: BranchType;
   address: string;
+  /** District for state-level tax handling and printed documents (PDF 1 §2). */
+  district?: string;
+  pincode?: string;
   /** GSTIN placeholder — legal registration numbers to be confirmed with the client. */
   gstin?: string;
   /** State decides CGST+SGST vs IGST on billing (PDF 1 §14). */
   state?: string;
   phones: string[];
+  email?: string;
+  /** Bank details printed on quotations and invoices (PDF 1 §2). */
+  bankDetails?: string;
+  /** Deactivated branches stay in history but leave the scope selectors. */
+  status?: "active" | "inactive";
 }
 
 export interface Division {
@@ -61,6 +69,8 @@ export interface User {
   roleId: string;
   companyAccess: string[];
   branchAccess: string[];
+  /** Optional seed/backend profile photo; local uploads override it. */
+  avatarUrl?: string;
   /** PDF 1 §4: hard cap on discount % this user may enter in billing. */
   maxDiscountPct?: number;
 }

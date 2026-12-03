@@ -24,14 +24,14 @@ export const loginMethods: LoginMethod[] = [
     label: messages.auth.methodAdmin,
     description: messages.auth.methodAdminDescription,
     icon: "ShieldCheck",
-    roleIds: ["admin"],
+    roleIds: ["admin", "it-admin"],
   },
   {
     id: "manager",
     label: messages.auth.methodManager,
     description: messages.auth.methodManagerDescription,
     icon: "Building2",
-    roleIds: ["company-manager"],
+    roleIds: ["company-manager", "hr-manager", "payroll-admin"],
   },
   {
     id: "employee",

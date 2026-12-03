@@ -4,6 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { ModuleScreen } from "@/components/shared/module-screen";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import {
   Badge,
   Button,
@@ -13,12 +14,14 @@ import {
   CardTitle,
 } from "@/components/ui/primitives";
 import { ReadOnlyField, Segmented } from "@/features/profile/profile-fields";
+import { ProfilePhotoActions } from "@/features/profile/profile-photo";
 import {
   useCompany,
   useDivision,
   useEffectiveDemoUser,
   useOrganization,
 } from "@/hooks/use-org-context";
+import { useProfileImage } from "@/hooks/use-profile-image";
 import { icons } from "@/lib/icons";
 import { loginMethods, methodForRole } from "@/lib/login-methods";
 import { messages } from "@/lib/messages";
@@ -42,6 +45,7 @@ export function ProfilePage() {
   const setDensity = useAppStore((state) => state.setDensity);
   const { resolvedTheme, setTheme } = useTheme();
   const [localeOpen, setLocaleOpen] = useState(false);
+  const profileImage = useProfileImage(user);
   if (!user) return null;
 
   const role = roles.find((candidate) => candidate.id === user.roleId);
@@ -49,11 +53,6 @@ export function ProfilePage() {
     (candidate) => candidate.id === methodForRole(user.roleId),
   );
   const MethodIcon = icons[method?.icon ?? "User"];
-  const initials = user.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2);
   const branchNames = branches
     .filter(
       (branch) =>
@@ -71,20 +70,26 @@ export function ProfilePage() {
       small
     >
       <Card>
-        <CardContent className="flex flex-wrap items-center gap-4 p-6">
-          <span className="from-accent-gradient-from to-accent-gradient-to grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br text-lg font-semibold text-white">
-            {initials}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-semibold">{user.name}</h2>
-            <p className="text-muted-foreground truncate text-sm">
-              {user.email}
-            </p>
+        <CardContent className="space-y-4 p-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <UserAvatar
+              name={user.name}
+              image={profileImage}
+              className="size-16"
+              fallbackClassName="text-lg"
+            />
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-xl font-semibold">{user.name}</h2>
+              <p className="text-muted-foreground truncate text-sm">
+                {user.email}
+              </p>
+            </div>
+            <Badge variant="info">
+              <MethodIcon className="size-3.5" aria-hidden="true" />
+              {role?.name ?? messages.profile.noRole}
+            </Badge>
           </div>
-          <Badge variant="info">
-            <MethodIcon className="size-3.5" aria-hidden="true" />
-            {role?.name ?? messages.profile.noRole}
-          </Badge>
+          <ProfilePhotoActions user={user} />
         </CardContent>
       </Card>
 

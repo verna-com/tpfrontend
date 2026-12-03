@@ -55,7 +55,9 @@ export function accessibleBranchesFor(
   return allBranches.filter(
     (branch) =>
       (identity.user?.branchAccess.includes(branch.id) ?? false) &&
-      branch.companyId === companyId,
+      branch.companyId === companyId &&
+      // Deactivated branches leave every scope selector; masters keep them.
+      branch.status !== "inactive",
   );
 }
 

@@ -28,7 +28,7 @@ test("counter billing hard-caps the discount at the cashier's maxDiscount%", asy
 
   // Atomic post: invoice, stock OUT and the cash receipt land together.
   await expect(page.getByText("Sale posted")).toBeVisible();
-  await expect(page.getByText(/TP\/26-27\/\d{5}/)).toBeVisible();
+  await expect(page.getByText(/KLP\/INV\/26-27\/\d{5}/)).toBeVisible();
   await expect(page.getByText("Paid in full.")).toBeVisible();
 });
 

@@ -28,6 +28,8 @@ const expectedSections: Record<string, SectionId[]> = {
     "finance",
     "reports",
     "attendance",
+    "people",
+    "administration",
     "admin",
   ],
   "company-manager": [
@@ -38,6 +40,8 @@ const expectedSections: Record<string, SectionId[]> = {
     "finance",
     "reports",
     "attendance",
+    "people",
+    "administration",
     "admin",
   ],
   "sales-executive": [
@@ -64,8 +68,12 @@ const expectedSections: Record<string, SectionId[]> = {
     "finance",
     "reports",
     "attendance",
+    "people",
     "admin",
   ],
+  "hr-manager": ["home", "reports", "attendance", "people"],
+  "payroll-admin": ["home", "reports", "attendance", "people"],
+  "it-admin": ["home", "attendance", "administration", "admin"],
 };
 
 describe("sections per role", () => {

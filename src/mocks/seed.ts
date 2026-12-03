@@ -44,10 +44,14 @@ export const branches: Branch[] = [
     name: "Kalpetta Showroom",
     type: "showroom",
     address: "Main Road, Kalpetta, Wayanad, Kerala 673121",
+    district: "Wayanad",
+    pincode: "673121",
     // Placeholder GSTIN — legal registration to be confirmed with the client.
     gstin: "32AAAAA0000A1Z5",
     state: "Kerala",
     phones: ["+91 4936 000 101"],
+    email: "kalpetta@tpgroup.in",
+    status: "active",
   },
   {
     id: "branch-sby",
@@ -56,10 +60,14 @@ export const branches: Branch[] = [
     name: "Sulthan Bathery",
     type: "showroom",
     address: "NH 766, Sulthan Bathery, Wayanad, Kerala 673592",
+    district: "Wayanad",
+    pincode: "673592",
     // Placeholder GSTIN — legal registration to be confirmed with the client.
     gstin: "32AAAAA0000B1Z6",
     state: "Kerala",
     phones: ["+91 4936 000 102"],
+    email: "sulthanbathery@tpgroup.in",
+    status: "active",
   },
   {
     id: "branch-clt",
@@ -68,10 +76,14 @@ export const branches: Branch[] = [
     name: "Calicut",
     type: "warehouse",
     address: "Mini Bypass Road, Calicut, Kerala 673004",
+    district: "Kozhikode",
+    pincode: "673004",
     // Placeholder GSTIN — legal registration to be confirmed with the client.
     gstin: "32AAAAA0000C1Z7",
     state: "Kerala",
     phones: ["+91 495 000 103"],
+    email: "calicut@tpgroup.in",
+    status: "active",
   },
 ];
 
@@ -154,6 +166,9 @@ export const demoUsers: User[] = [
     name: "Thomas Paul",
     email: "admin@tpgroup.in",
     roleId: "admin",
+    // Free-to-use Unsplash portrait; a locally uploaded photo overrides it.
+    avatarUrl:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&crop=faces&w=320&h=320&q=80",
     companyAccess: companies.map((company) => company.id),
     branchAccess: allBranches,
     // The admin has no discount cap (undefined = unlimited).
@@ -208,6 +223,33 @@ export const demoUsers: User[] = [
     name: "Manoj Kumar",
     email: "accounts@tpgroup.in",
     roleId: "accountant",
+    companyAccess: ["company-tp"],
+    branchAccess: allBranches,
+    maxDiscountPct: 0,
+  },
+  {
+    id: "user-08",
+    name: "Divya Menon",
+    email: "hr@tpgroup.in",
+    roleId: "hr-manager",
+    companyAccess: ["company-tp"],
+    branchAccess: allBranches,
+    maxDiscountPct: 0,
+  },
+  {
+    id: "user-09",
+    name: "Rajesh K",
+    email: "payroll@tpgroup.in",
+    roleId: "payroll-admin",
+    companyAccess: ["company-tp"],
+    branchAccess: allBranches,
+    maxDiscountPct: 0,
+  },
+  {
+    id: "user-10",
+    name: "Nithin V",
+    email: "it@tpgroup.in",
+    roleId: "it-admin",
     companyAccess: ["company-tp"],
     branchAccess: allBranches,
     maxDiscountPct: 0,

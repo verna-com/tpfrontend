@@ -9,7 +9,7 @@ const toneWords: Array<[Tone, RegExp]> = [
   ],
   [
     "warning",
-    /pending|partial|draft|sent|open|transit|dispatch|escalat|review|hold|low|waiting|requested|scheduled/,
+    /pending|partial|draft|sent|open|transit|dispatch|escalat|review|hold|low|waiting|requested|scheduled|expiring/,
   ],
   [
     "success",

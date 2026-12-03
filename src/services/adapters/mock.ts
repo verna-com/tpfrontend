@@ -509,6 +509,11 @@ export const mockServices: Services = {
           id: `branch-${Date.now()}-${branches.length + 1}`,
         };
         branches.push(created);
+        // A new branch must be able to hold stock and sell on day one: give it
+        // the same default locations the seeded branches got at boot.
+        inventory.inventorySeed.locations.push(
+          ...inventory.defaultLocationsFor(created),
+        );
         return structuredClone(created);
       },
       update: async (id, patch) => {

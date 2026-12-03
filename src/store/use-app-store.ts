@@ -19,6 +19,8 @@ interface AppState {
   divisionId: string | null;
   density: Density;
   localeSettings: LocaleSettings;
+  /** Profile photos uploaded in this browser, keyed by user id. */
+  profileImages: Record<string, string>;
   /** The sidebar shows section and page names next to icons. */
   railPinned: boolean;
   /** Sidebar sections the user has opened; the active section opens itself. */
@@ -43,6 +45,7 @@ interface AppState {
   setDivisionId: (divisionId: string | null) => void;
   setDensity: (density: Density) => void;
   setLocaleSettings: (settings: LocaleSettings) => void;
+  setProfileImage: (userId: string, image: string | null) => void;
   toggleRailPinned: () => void;
   toggleSectionExpanded: (sectionId: string) => void;
   expandSection: (sectionId: string) => void;
@@ -63,6 +66,7 @@ export const useAppStore = create<AppState>()(
       divisionId: null,
       density: "comfortable",
       localeSettings: appSettings.locale,
+      profileImages: {},
       railPinned: true,
       expandedSections: ["home"],
       lastDemoRole: null,
@@ -109,6 +113,13 @@ export const useAppStore = create<AppState>()(
       setDivisionId: (divisionId) => set({ divisionId }),
       setDensity: (density) => set({ density }),
       setLocaleSettings: (localeSettings) => set({ localeSettings }),
+      setProfileImage: (userId, image) =>
+        set((state) => {
+          const profileImages = { ...state.profileImages };
+          if (image) profileImages[userId] = image;
+          else delete profileImages[userId];
+          return { profileImages };
+        }),
       toggleRailPinned: () =>
         set((state) => ({ railPinned: !state.railPinned })),
       toggleSectionExpanded: (sectionId) =>
@@ -141,6 +152,7 @@ export const useAppStore = create<AppState>()(
         divisionId: state.divisionId,
         density: state.density,
         localeSettings: state.localeSettings,
+        profileImages: state.profileImages,
         railPinned: state.railPinned,
         expandedSections: state.expandedSections,
         lastDemoRole: state.lastDemoRole,

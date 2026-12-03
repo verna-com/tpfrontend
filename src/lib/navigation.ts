@@ -32,7 +32,9 @@ export type SectionId =
   | "finance"
   | "reports"
   | "attendance"
-  | "admin";
+  | "people"
+  | "admin"
+  | "administration";
 
 export interface NavSection {
   id: SectionId;
@@ -254,6 +256,140 @@ export const sections: NavSection[] = [
         "Sun",
         "/attendance/holidays",
         "attendance:view",
+      ),
+    ],
+  },
+  {
+    id: "people",
+    label: messages.sections.people || "People & HR",
+    icon: "Users",
+    pages: [
+      single(
+        "employees",
+        p.employees || "Employees",
+        "UserCog",
+        "/employees",
+        "employees:view",
+        [{ prefix: "/employees/", permission: "employees:view" }],
+      ),
+      page("recruitment", p.recruitment || "Recruitment", "Users", [
+        tab(
+          p.jobRequisitions || "Job Requisitions",
+          "/recruitment/requisitions",
+          "recruitment:view",
+        ),
+        tab(
+          p.candidates || "Candidates",
+          "/recruitment/candidates",
+          "recruitment:view",
+        ),
+        tab(
+          p.onboarding || "Onboarding",
+          "/recruitment/onboarding",
+          "recruitment:view",
+        ),
+      ]),
+      page("payroll-menu", p.payroll || "Payroll", "Wallet", [
+        tab(p.payrollCycle || "Run Payroll", "/payroll", "payroll:view"),
+        tab(p.payslips || "Payslips", "/payroll/payslips", "payroll:view"),
+        tab(
+          p.salaryStructures || "Salary Structures",
+          "/payroll/structures",
+          "payroll:view",
+        ),
+        tab(
+          p.statutory || "Statutory Compliance",
+          "/payroll/statutory",
+          "payroll:view",
+        ),
+      ]),
+      single(
+        "performance",
+        p.performance || "Performance",
+        "Target",
+        "/performance",
+        "performance:view",
+      ),
+      page("training", p.training || "Training", "GraduationCap", [
+        tab(
+          p.trainingCatalog || "Training Catalog",
+          "/training/catalog",
+          "training:view",
+        ),
+        tab(
+          p.trainingCalendar || "Training Calendar",
+          "/training/calendar",
+          "training:view",
+        ),
+        tab(
+          p.certifications || "Certifications",
+          "/training/certifications",
+          "training:view",
+        ),
+      ]),
+      single(
+        "separation",
+        p.separation || "Separation",
+        "LogOut",
+        "/separation",
+        "employees:offboard",
+      ),
+    ],
+  },
+  {
+    id: "administration",
+    label: messages.sections.administration || "Administration",
+    icon: "ShieldCheck",
+    pages: [
+      single(
+        "system-status",
+        p.systemStatus || "System Status",
+        "Activity",
+        "/administration/system",
+        "admin:system:view",
+      ),
+      single(
+        "security-center",
+        p.securityCenter || "Security Center",
+        "Shield",
+        "/administration/security",
+        "admin:security:view",
+      ),
+      page(
+        "data-management",
+        p.dataManagement || "Data Management",
+        "Database",
+        [
+          tab(
+            p.backupRestore || "Backup & Restore",
+            "/administration/backup",
+            "admin:data:manage",
+          ),
+          tab(
+            p.importExport || "Import/Export",
+            "/administration/data",
+            "admin:data:manage",
+          ),
+          tab(
+            p.dataQuality || "Data Quality",
+            "/administration/quality",
+            "admin:data:manage",
+          ),
+        ],
+      ),
+      single(
+        "integrations",
+        p.integrations || "Integrations",
+        "Plug",
+        "/administration/integrations",
+        "admin:integrations:manage",
+      ),
+      single(
+        "logs",
+        p.systemLogs || "Logs & Diagnostics",
+        "FileText",
+        "/administration/logs",
+        "admin:logs:view",
       ),
     ],
   },

@@ -372,18 +372,22 @@ export function BranchesPage() {
               code: b.code,
               name: b.name,
               type: b.type,
+              district: b.district ?? "—",
               state: b.state ?? "Kerala",
               gstin: b.gstin ?? "—",
-              phone: b.phones[0] ?? "—",
+              email: b.email ?? "—",
+              status: b.status ?? "active",
               _raw: b,
             }))}
             columns={[
               { key: "code", label: "Code" },
               { key: "name", label: "Branch name" },
               { key: "type", label: "Type" },
+              { key: "district", label: "District" },
               { key: "state", label: "State" },
               { key: "gstin", label: "GSTIN" },
-              { key: "phone", label: "Phone" },
+              { key: "email", label: "Email" },
+              { key: "status", label: "Status" },
               ...(canManage
                 ? [
                     {
@@ -544,9 +548,16 @@ function BranchFormDialog({
   const [name, setName] = useState(branch?.name ?? "");
   const [type, setType] = useState<BranchType>(branch?.type ?? "showroom");
   const [address, setAddress] = useState(branch?.address ?? "");
+  const [district, setDistrict] = useState(branch?.district ?? "");
+  const [pincode, setPincode] = useState(branch?.pincode ?? "");
   const [gstin, setGstin] = useState(branch?.gstin ?? "");
   const [state, setState] = useState(branch?.state ?? "Kerala");
   const [phone, setPhone] = useState(branch?.phones[0] ?? "");
+  const [email, setEmail] = useState(branch?.email ?? "");
+  const [bankDetails, setBankDetails] = useState(branch?.bankDetails ?? "");
+  const [status, setStatus] = useState<NonNullable<Branch["status"]>>(
+    branch?.status ?? "active",
+  );
 
   const create = useCreateBranch(() => {
     toast.success("Branch created");
@@ -565,9 +576,14 @@ function BranchFormDialog({
       name: name.trim(),
       type,
       address: address.trim(),
+      ...(district.trim() ? { district: district.trim() } : {}),
+      ...(pincode.trim() ? { pincode: pincode.trim() } : {}),
       ...(gstin.trim() ? { gstin: gstin.trim().toUpperCase() } : {}),
       state: state.trim(),
       phones: phone.trim() ? [phone.trim()] : [],
+      ...(email.trim() ? { email: email.trim() } : {}),
+      ...(bankDetails.trim() ? { bankDetails: bankDetails.trim() } : {}),
+      status,
     };
     if (isEdit && branch) {
       update.mutate({ id: branch.id, patch: payload });
@@ -644,6 +660,34 @@ function BranchFormDialog({
             />
           </WorkflowField>
         </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <WorkflowField label="District" htmlFor="br-district">
+            <input
+              id="br-district"
+              className={workflowInputClass}
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+            />
+          </WorkflowField>
+          <WorkflowField label="PIN code" htmlFor="br-pincode">
+            <input
+              id="br-pincode"
+              className={workflowInputClass}
+              value={pincode}
+              maxLength={6}
+              onChange={(e) => setPincode(e.target.value)}
+            />
+          </WorkflowField>
+          <WorkflowField label="Email" htmlFor="br-email">
+            <input
+              id="br-email"
+              type="email"
+              className={workflowInputClass}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </WorkflowField>
+        </div>
         <WorkflowField label="Address" htmlFor="br-addr">
           <input
             id="br-addr"
@@ -652,6 +696,31 @@ function BranchFormDialog({
             required
             onChange={(e) => setAddress(e.target.value)}
           />
+        </WorkflowField>
+        <WorkflowField
+          label="Bank details (printed on quotes / invoices)"
+          htmlFor="br-bank"
+        >
+          <textarea
+            id="br-bank"
+            className={workflowInputClass}
+            value={bankDetails}
+            rows={2}
+            onChange={(e) => setBankDetails(e.target.value)}
+          />
+        </WorkflowField>
+        <WorkflowField label="Status" htmlFor="br-status">
+          <select
+            id="br-status"
+            className={workflowSelectClass}
+            value={status}
+            onChange={(e) =>
+              setStatus(e.target.value as NonNullable<Branch["status"]>)
+            }
+          >
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
         </WorkflowField>
         <WorkflowError error={create.error ?? update.error} />
         <WorkflowFormActions
@@ -667,11 +736,13 @@ function BranchFormDialog({
 export function LocationsPage() {
   const locationsQuery = useLocations({ pageSize: 200 });
   const branchesQuery = useAdminBranches();
+  const usersQuery = useAdminUsers();
   const canManage = usePermission("masters:manage");
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<Location | null>(null);
 
   const branches = branchesQuery.data ?? [];
+  const users = usersQuery.data ?? [];
   const locations = locationsQuery.data?.rows ?? [];
 
   return (
@@ -702,6 +773,11 @@ export function LocationsPage() {
                 branches.find((b) => b.id === l.branchId)?.name ?? l.branchId,
               type: l.type,
               sellable: l.isSellable ? "Yes" : "No",
+              negativeStock: l.allowNegativeStock ? "Yes" : "No",
+              inCharge: l.inChargeUserId
+                ? (users.find((u) => u.id === l.inChargeUserId)?.name ??
+                  l.inChargeUserId)
+                : "—",
               status: l.status,
               _raw: l,
             }))}
@@ -711,6 +787,8 @@ export function LocationsPage() {
               { key: "branch", label: "Branch" },
               { key: "type", label: "Type" },
               { key: "sellable", label: "Sellable" },
+              { key: "negativeStock", label: "Neg. stock" },
+              { key: "inCharge", label: "In-charge" },
               { key: "status", label: "Status" },
               ...(canManage
                 ? [
@@ -739,6 +817,7 @@ export function LocationsPage() {
           open={createOpen}
           onOpenChange={setCreateOpen}
           branches={branches}
+          users={users}
         />
       ) : null}
       {editing ? (
@@ -748,6 +827,7 @@ export function LocationsPage() {
           onOpenChange={(open) => !open && setEditing(null)}
           location={editing}
           branches={branches}
+          users={users}
         />
       ) : null}
     </ModuleScreen>
@@ -759,11 +839,13 @@ function LocationFormDialog({
   onOpenChange,
   location,
   branches,
+  users,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   location?: Location | null;
   branches: Branch[];
+  users: User[];
 }) {
   const isEdit = Boolean(location);
   const [code, setCode] = useState(location?.code ?? "");
@@ -775,6 +857,12 @@ function LocationFormDialog({
     location?.type ?? "warehouse",
   );
   const [isSellable, setIsSellable] = useState(location?.isSellable ?? true);
+  const [allowNegativeStock, setAllowNegativeStock] = useState(
+    location?.allowNegativeStock ?? false,
+  );
+  const [inChargeUserId, setInChargeUserId] = useState(
+    location?.inChargeUserId ?? "",
+  );
   const [status, setStatus] = useState<Location["status"]>(
     location?.status ?? "active",
   );
@@ -797,6 +885,8 @@ function LocationFormDialog({
       name: name.trim(),
       type,
       isSellable,
+      allowNegativeStock,
+      ...(inChargeUserId ? { inChargeUserId } : {}),
       status,
     };
     if (isEdit && location) {
@@ -885,6 +975,31 @@ function LocationFormDialog({
           />
           <span>Sellable stock location</span>
         </label>
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={allowNegativeStock}
+            onChange={(e) => setAllowNegativeStock(e.target.checked)}
+          />
+          <span>Allow negative stock</span>
+        </label>
+
+        <WorkflowField label="In-charge (optional)" htmlFor="loc-incharge">
+          <select
+            id="loc-incharge"
+            className={workflowSelectClass}
+            value={inChargeUserId}
+            onChange={(e) => setInChargeUserId(e.target.value)}
+          >
+            <option value="">— None —</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+        </WorkflowField>
 
         <WorkflowError error={create.error ?? update.error} />
         <WorkflowFormActions

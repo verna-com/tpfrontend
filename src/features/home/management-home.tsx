@@ -396,12 +396,14 @@ export function ManagementHome() {
         <Card className="surface-lift">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base">Top products</CardTitle>
-            <Link
-              href="/products"
-              className="text-brand-ink text-xs font-medium hover:underline"
-            >
-              Catalogue
-            </Link>
+            {can("products:view") ? (
+              <Link
+                href="/products"
+                className="text-brand-ink text-xs font-medium hover:underline"
+              >
+                Catalogue
+              </Link>
+            ) : null}
           </CardHeader>
           <CardContent className="space-y-2.5 text-sm">
             {topProducts.length ? (

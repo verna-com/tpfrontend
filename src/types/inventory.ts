@@ -12,6 +12,10 @@ export interface Location {
   code: string;
   type: LocationType;
   isSellable: boolean;
+  /** PDF 1 §3: allows outbound movements to drive this location negative. */
+  allowNegativeStock?: boolean;
+  /** User id of the in-charge (storekeeper) for this location (PDF 1 §3). */
+  inChargeUserId?: string;
   status: InventoryStatus;
 }
 export type BatchStatus = "active" | "quarantined" | "exhausted";

@@ -35,6 +35,8 @@ export default defineConfig([
                 "!@/services/auth-client",
                 // Pure calculation engines, used for client-side previews.
                 "!@/services/*-engine",
+                // People & HR demo module; its service is not part of the HTTP contract.
+                "!@/services/hr-services",
                 "!@/services/sales-tax",
               ],
               allowTypeImports: true,

@@ -117,6 +117,48 @@ const attendanceControls: Permission[] = [
   "attendance:manage",
 ];
 
+/** Administration: system-wide controls, security, compliance */
+const administrationView: Permission[] = [
+  "admin:system:view",
+  "admin:security:view",
+  "admin:logs:view",
+  "admin:license:view",
+];
+const administrationManage: Permission[] = [
+  "admin:system:manage",
+  "admin:security:manage",
+  "admin:data:manage",
+  "admin:integrations:manage",
+  "admin:logs:export",
+  "admin:diagnostics:run",
+];
+
+/** Employee Management: HR, payroll, performance, training */
+const employeesView: Permission[] = [
+  "employees:view",
+  "recruitment:view",
+  "training:view",
+];
+const employeesHR: Permission[] = [
+  "employees:create",
+  "employees:edit",
+  "recruitment:manage",
+  "training:manage",
+  "employees:compliance",
+];
+const payrollFull: Permission[] = [
+  "payroll:view",
+  "payroll:process",
+  "payroll:approve",
+  "employees:viewSalary",
+  "employees:editSensitive",
+];
+const performanceManage: Permission[] = [
+  "performance:view",
+  "performance:setGoals",
+  "performance:appraise",
+];
+
 export const roles: Role[] = [
   { id: "admin", name: messages.roles.admin, permissions: ["*"] },
   {
@@ -135,6 +177,10 @@ export const roles: Role[] = [
       ...companyAdmin,
       ...attendanceSelfService,
       ...attendanceControls,
+      ...employeesView,
+      ...employeesHR,
+      ...performanceManage,
+      ...administrationView,
     ],
   },
   {
@@ -213,6 +259,51 @@ export const roles: Role[] = [
       ...financeFull,
       ...reportsFull,
       "taxes:manage",
+      "employees:view",
+      "employees:viewSalary",
+      ...payrollFull,
+    ],
+  },
+  {
+    id: "hr-manager",
+    name: messages.roles.hrManager || "HR Manager",
+    permissions: [
+      "dashboard:view",
+      ...attendanceSelfService,
+      ...attendanceControls,
+      ...employeesView,
+      ...employeesHR,
+      ...payrollFull,
+      ...performanceManage,
+      "performance:approve",
+      "recruitment:offer",
+      "employees:offboard",
+      "employees:settlement",
+      ...reportsFull,
+    ],
+  },
+  {
+    id: "payroll-admin",
+    name: messages.roles.payrollAdmin || "Payroll Admin",
+    permissions: [
+      "dashboard:view",
+      ...attendanceSelfService,
+      "employees:view",
+      ...payrollFull,
+      "reports:view",
+      "reports:export",
+    ],
+  },
+  {
+    id: "it-admin",
+    name: messages.roles.itAdmin || "IT Administrator",
+    permissions: [
+      "dashboard:view",
+      ...attendanceSelfService,
+      ...administrationView,
+      ...administrationManage,
+      "users:view",
+      "settings:view",
     ],
   },
 ];

@@ -3,6 +3,7 @@ import { mockDelay } from "@/services/mock-latency";
 import { pageOf } from "@/services/mock-list";
 import { branches, companies, divisions } from "@/mocks/seed";
 import { productMasterSeed } from "@/mocks/product-master-seed";
+import type { Branch } from "@/types/domain";
 import type { Scope } from "@/services/ports";
 import type { Variant } from "@/types/product-master";
 import type {
@@ -19,8 +20,9 @@ const wait = () => mockDelay(220, 220);
 const clone = <T>(value: T): T => structuredClone(value);
 const today = new Date("2026-10-23T00:00:00.000Z");
 
-function locations(): Location[] {
-  return branches.flatMap((branch) => [
+/** Default stock locations every branch gets on creation (PDF 1 §3). */
+export function defaultLocationsFor(branch: Branch): Location[] {
+  return [
     {
       id: `${branch.id}-main`,
       companyId: branch.companyId,
@@ -29,6 +31,7 @@ function locations(): Location[] {
       code: `${branch.id.slice(-4).toUpperCase()}-MAIN`,
       type: "warehouse" as const,
       isSellable: true,
+      allowNegativeStock: false,
       status: "active" as const,
     },
     {
@@ -39,6 +42,7 @@ function locations(): Location[] {
       code: `${branch.id.slice(-4).toUpperCase()}-DMG`,
       type: "damaged-bay" as const,
       isSellable: false,
+      allowNegativeStock: false,
       status: "active" as const,
     },
     {
@@ -49,9 +53,14 @@ function locations(): Location[] {
       code: `${branch.id.slice(-4).toUpperCase()}-TRANSIT`,
       type: "transit" as const,
       isSellable: false,
+      allowNegativeStock: false,
       status: "active" as const,
     },
-  ]);
+  ];
+}
+
+function locations(): Location[] {
+  return branches.flatMap((branch) => defaultLocationsFor(branch));
 }
 
 function seedData(): InventorySeedData {
@@ -329,6 +338,13 @@ export class StockPostingService {
       movement.fromLocationId,
       movement.batchId,
     );
+    // A location may opt in to negative stock even when the company forbids it
+    // for the rest of its locations (PDF 1 §3: "Allow negative stock" flag).
+    const fromLocation = movement.fromLocationId
+      ? inventorySeed.locations.find(
+          (item) => item.id === movement.fromLocationId,
+        )
+      : undefined;
     const outbound =
       [
         "ISSUE",
@@ -343,7 +359,8 @@ export class StockPostingService {
     if (
       outbound &&
       balance.available < baseQuantity &&
-      !settings?.allowNegativeStock
+      !settings?.allowNegativeStock &&
+      !fromLocation?.allowNegativeStock
     )
       throw new Error("Negative stock is blocked for this company");
     if (request.trackBatch && !movement.batchId)

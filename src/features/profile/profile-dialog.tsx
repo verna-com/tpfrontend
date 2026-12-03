@@ -11,13 +11,16 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/primitives";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { ReadOnlyField, Segmented } from "@/features/profile/profile-fields";
+import { ProfilePhotoActions } from "@/features/profile/profile-photo";
 import {
   useCompany,
   useDivision,
   useEffectiveDemoUser,
   useOrganization,
 } from "@/hooks/use-org-context";
+import { useProfileImage } from "@/hooks/use-profile-image";
 import { icons } from "@/lib/icons";
 import { loginMethods, methodForRole } from "@/lib/login-methods";
 import { messages } from "@/lib/messages";
@@ -47,6 +50,7 @@ export function ProfileDialog({
   const setDensity = useAppStore((state) => state.setDensity);
   const { resolvedTheme, setTheme } = useTheme();
   const [localeOpen, setLocaleOpen] = useState(false);
+  const profileImage = useProfileImage(user);
   if (!user) return null;
 
   const role = roles.find((candidate) => candidate.id === user.roleId);
@@ -54,11 +58,6 @@ export function ProfileDialog({
     (candidate) => candidate.id === methodForRole(user.roleId),
   );
   const MethodIcon = icons[method?.icon ?? "User"];
-  const initials = user.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2);
   const branchNames = branches
     .filter(
       (branch) =>
@@ -83,20 +82,26 @@ export function ProfileDialog({
 
         <div className="scroll-shadow-y min-h-0 flex-1 overflow-y-auto px-6 py-4">
           <div className="space-y-5">
-            <div className="bg-muted/40 flex flex-wrap items-center gap-4 rounded-2xl p-4">
-              <span className="from-accent-gradient-from to-accent-gradient-to grid size-14 shrink-0 place-items-center rounded-full bg-gradient-to-br text-base font-semibold text-white">
-                {initials}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-semibold">{user.name}</p>
-                <p className="text-muted-foreground truncate text-sm">
-                  {user.email}
-                </p>
+            <div className="bg-muted/40 space-y-4 rounded-2xl p-4">
+              <div className="flex flex-wrap items-center gap-4">
+                <UserAvatar
+                  name={user.name}
+                  image={profileImage}
+                  className="size-14"
+                  fallbackClassName="text-base"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-lg font-semibold">{user.name}</p>
+                  <p className="text-muted-foreground truncate text-sm">
+                    {user.email}
+                  </p>
+                </div>
+                <Badge variant="info">
+                  <MethodIcon className="size-3.5" aria-hidden="true" />
+                  {role?.name ?? messages.profile.noRole}
+                </Badge>
               </div>
-              <Badge variant="info">
-                <MethodIcon className="size-3.5" aria-hidden="true" />
-                {role?.name ?? messages.profile.noRole}
-              </Badge>
+              <ProfilePhotoActions user={user} />
             </div>
 
             <section className="space-y-3">

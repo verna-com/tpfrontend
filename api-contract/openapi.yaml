@@ -3876,6 +3876,11 @@ components:
           $ref: "#/components/schemas/BranchType"
         address:
           type: string
+        district:
+          type: string
+          description: District for state-level tax handling and printed documents (PDF 1 §2).
+        pincode:
+          type: string
         gstin:
           type: string
           description: GSTIN placeholder — legal registration numbers to be confirmed with the client.
@@ -3886,6 +3891,17 @@ components:
           type: array
           items:
             type: string
+        email:
+          type: string
+        bankDetails:
+          type: string
+          description: Bank details printed on quotations and invoices (PDF 1 §2).
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+          description: Deactivated branches stay in history but leave the scope selectors.
       required:
         - id
         - companyId
@@ -5465,6 +5481,12 @@ components:
           $ref: "#/components/schemas/LocationType"
         isSellable:
           type: boolean
+        allowNegativeStock:
+          type: boolean
+          description: "PDF 1 §3: allows outbound movements to drive this location negative."
+        inChargeUserId:
+          type: string
+          description: User id of the in-charge (storekeeper) for this location (PDF 1 §3).
         status:
           $ref: "#/components/schemas/InventoryStatus"
       required:
@@ -7986,6 +8008,9 @@ components:
           type: array
           items:
             type: string
+        avatarUrl:
+          type: string
+          description: Optional seed/backend profile photo; local uploads override it.
         maxDiscountPct:
           type: number
           description: "PDF 1 §4: hard cap on discount % this user may enter in billing."

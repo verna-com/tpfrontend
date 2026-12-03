@@ -11,12 +11,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Button,
-  Avatar,
-  AvatarFallback,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/primitives";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { useProfileImage } from "@/hooks/use-profile-image";
 import { roles } from "@/lib/permissions";
 import { loginMethods, methodForRole } from "@/lib/login-methods";
 import { useAppStore } from "@/store/use-app-store";
@@ -43,6 +43,7 @@ export function UserMenu() {
   const [profileOpen, setProfileOpen] = useState(false);
   const router = useRouter();
   const { user } = useEffectiveDemoUser();
+  const profileImage = useProfileImage(user);
   const role = roles.find((candidate) => candidate.id === user?.roleId);
   const method = loginMethods.find(
     (entry) => entry.id === methodForRole(role?.id ?? ""),
@@ -75,11 +76,11 @@ export function UserMenu() {
                   .join(" · ")}
                 className="bg-card hover:bg-muted/60 h-14 gap-2 rounded-full py-2 pr-3 pl-2 shadow-[var(--shadow-soft)] min-[1800px]:gap-3 min-[1800px]:pr-4"
               >
-                <Avatar className="size-10">
-                  <AvatarFallback className="from-accent-gradient-from to-accent-gradient-to size-10 bg-gradient-to-br text-xs font-semibold text-white">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  name={user?.name ?? ""}
+                  image={profileImage}
+                  className="size-10"
+                />
                 <span className="hidden max-w-36 text-left min-[1800px]:block">
                   <span className="block truncate text-sm font-semibold">
                     {user?.name}

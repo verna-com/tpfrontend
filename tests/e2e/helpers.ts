@@ -17,6 +17,9 @@ const demoCredentials: Record<string, string> = {
   Storekeeper: "store@tpgroup.in",
   Cashier: "cashier@tpgroup.in",
   Accountant: "accounts@tpgroup.in",
+  "HR Manager": "hr@tpgroup.in",
+  "Payroll Admin": "payroll@tpgroup.in",
+  "IT Administrator": "it@tpgroup.in",
 };
 
 /** Signs in through the login page with email + password in every mode. */
