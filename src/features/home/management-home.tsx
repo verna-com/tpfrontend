@@ -45,6 +45,22 @@ const ageingBuckets = [
 ];
 const monthlyCollected = 184000000;
 const monthlyTarget = 255000000;
+const monthNames = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const filterClass =
+  "border-border bg-background h-9 rounded-full border px-3 text-xs font-medium";
 
 /** Admin, company manager and branch manager: business health for the selected scope. */
 export function ManagementHome() {
@@ -54,9 +70,11 @@ export function ManagementHome() {
   const { company, isGroupView } = useCompany();
   const { branch, accessibleBranches } = useBranch();
   const { division } = useDivision();
-  const [dateRange, setDateRange] = useState<"today" | "week" | "month">(
-    "today",
-  );
+  // TP One Sales Management PDF, Dashboard inputs: View, Period, Month, Year.
+  const [salesView, setSalesView] = useState<"sales" | "product">("sales");
+  const [period, setPeriod] = useState<"month" | "year">("year");
+  const [month, setMonth] = useState(new Date().getMonth());
+  const [year, setYear] = useState(new Date().getFullYear());
   const snapshot = useDashboardSnapshot(
     company?.id ?? null,
     branch?.id ?? null,
@@ -80,9 +98,32 @@ export function ManagementHome() {
     0,
   );
 
+  const invoiceRows = useMemo(
+    () => invoicesQuery.data?.rows ?? [],
+    [invoicesQuery.data],
+  );
+  const years = useMemo(() => {
+    const values = new Set<number>([new Date().getFullYear()]);
+    for (const invoice of invoiceRows) {
+      if (invoice.postedAt)
+        values.add(new Date(invoice.postedAt).getFullYear());
+    }
+    return [...values].sort((a, b) => b - a);
+  }, [invoiceRows]);
+  const periodInvoices = useMemo(
+    () =>
+      invoiceRows.filter((invoice) => {
+        if (!invoice.postedAt) return false;
+        const posted = new Date(invoice.postedAt);
+        if (posted.getFullYear() !== year) return false;
+        return period === "year" || posted.getMonth() === month;
+      }),
+    [invoiceRows, month, period, year],
+  );
+
   const topProducts = useMemo(() => {
     const map = new Map<string, { name: string; qty: number; total: number }>();
-    for (const inv of invoicesQuery.data?.rows ?? []) {
+    for (const inv of periodInvoices) {
       for (const line of inv.lines) {
         const prev = map.get(line.description) ?? {
           name: line.description,
@@ -95,11 +136,19 @@ export function ManagementHome() {
       }
     }
     return [...map.values()].sort((a, b) => b.total - a.total).slice(0, 4);
-  }, [invoicesQuery.data]);
+  }, [periodInvoices]);
+
+  const latestSales = useMemo(
+    () =>
+      [...periodInvoices]
+        .sort((a, b) => (b.postedAt ?? "").localeCompare(a.postedAt ?? ""))
+        .slice(0, 5),
+    [periodInvoices],
+  );
 
   const branchSales = useMemo(() => {
     const map = new Map<string, { count: number; total: number }>();
-    for (const inv of invoicesQuery.data?.rows ?? []) {
+    for (const inv of periodInvoices) {
       const prev = map.get(inv.branchId) ?? { count: 0, total: 0 };
       prev.count += 1;
       prev.total += inv.totals.grandTotal;
@@ -112,7 +161,7 @@ export function ManagementHome() {
       count: map.get(b.id)?.count ?? 0,
       total: map.get(b.id)?.total ?? 0,
     }));
-  }, [accessibleBranches, invoicesQuery.data]);
+  }, [accessibleBranches, periodInvoices]);
 
   const data = snapshot.data;
   const financialState = snapshot.isError ? "—" : undefined;
@@ -134,16 +183,51 @@ export function ManagementHome() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <select
-              aria-label={messages.common.selectDateRange}
-              className="border-border bg-background h-9 rounded-full border px-3 text-xs font-medium"
-              value={dateRange}
+              aria-label="View"
+              className={filterClass}
+              value={salesView}
               onChange={(e) =>
-                setDateRange(e.target.value as "today" | "week" | "month")
+                setSalesView(e.target.value as "sales" | "product")
               }
             >
-              <option value="today">{messages.common.today}</option>
-              <option value="week">{messages.common.thisWeek}</option>
-              <option value="month">{messages.common.thisMonth}</option>
+              <option value="sales">Sales-wise</option>
+              <option value="product">Product-wise</option>
+            </select>
+            <select
+              aria-label="Period"
+              className={filterClass}
+              value={period}
+              onChange={(e) => setPeriod(e.target.value as "month" | "year")}
+            >
+              <option value="month">Month</option>
+              <option value="year">Year</option>
+            </select>
+            {period === "month" ? (
+              <select
+                aria-label="Month"
+                className={filterClass}
+                value={month}
+                onChange={(e) => setMonth(Number(e.target.value))}
+              >
+                {monthNames.map((name, index) => (
+                  <option key={name} value={index}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            <select
+              aria-label="Year"
+              className={filterClass}
+              value={year}
+              required
+              onChange={(e) => setYear(Number(e.target.value))}
+            >
+              {years.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
             </select>
             <span className="bg-success-soft text-success inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold">
               <span
@@ -395,8 +479,21 @@ export function ManagementHome() {
 
         <Card className="surface-lift">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base">Top products</CardTitle>
-            {can("products:view") ? (
+            <CardTitle className="text-base">
+              {salesView === "product"
+                ? "Product-wise sales"
+                : "Sales-wise bills"}
+            </CardTitle>
+            {salesView === "sales" ? (
+              can("invoices:view") ? (
+                <Link
+                  href="/invoices"
+                  className="text-brand-ink text-xs font-medium hover:underline"
+                >
+                  Invoices
+                </Link>
+              ) : null
+            ) : can("products:view") ? (
               <Link
                 href="/products"
                 className="text-brand-ink text-xs font-medium hover:underline"
@@ -406,21 +503,39 @@ export function ManagementHome() {
             ) : null}
           </CardHeader>
           <CardContent className="space-y-2.5 text-sm">
-            {topProducts.length ? (
-              topProducts.map((p) => (
+            {salesView === "product" ? (
+              topProducts.length ? (
+                topProducts.map((p) => (
+                  <div
+                    key={p.name}
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <span className="truncate">{p.name}</span>
+                    <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+                      {p.qty} · {money(p.total, true)}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-muted-foreground text-xs">
+                  No sales lines in the selected period.
+                </p>
+              )
+            ) : latestSales.length ? (
+              latestSales.map((inv) => (
                 <div
-                  key={p.name}
+                  key={inv.id}
                   className="flex items-center justify-between gap-2"
                 >
-                  <span className="truncate">{p.name}</span>
+                  <span className="truncate">{inv.invoiceNo}</span>
                   <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-                    {p.qty} · {money(p.total, true)}
+                    {money(inv.totals.grandTotal, true)}
                   </span>
                 </div>
               ))
             ) : (
               <p className="text-muted-foreground text-xs">
-                No sales lines in current scope.
+                No bills in the selected period.
               </p>
             )}
           </CardContent>

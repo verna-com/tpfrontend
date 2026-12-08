@@ -1,5 +1,7 @@
 import * as accounts from "@/services/accounts-services";
 import * as attendance from "@/services/attendance-services";
+import { auditLogService } from "@/services/administration-services";
+import { hrService } from "@/services/hr-services";
 import { demoGrants, resolveDemoIdentity } from "@/services/demo-session";
 import { useAppStore } from "@/store/use-app-store";
 import * as inventory from "@/services/inventory-services";
@@ -11,6 +13,7 @@ import * as sales from "@/services/sales-services";
 import type { ListParams, ListResult } from "@/types/domain";
 import { branches, companies, demoUsers, divisions, group } from "@/mocks/seed";
 import { ApiError, newRequestId } from "@/lib/api/client";
+import type { Employee } from "@/types/employee-management";
 import type {
   InventoryQuery,
   ListPort,
@@ -477,6 +480,20 @@ export const mockServices: Services = {
         ),
     },
     holidays: crudOf(attendance.holidayService),
+  },
+  hr: {
+    employees: {
+      ...listOf<Employee>(hrService.employees),
+      get: async (id, scope) =>
+        (await hrService.employees.get(id, withGrants(scope))) ?? null,
+      create: (data, scope) =>
+        hrService.employees.create(data, withGrants(scope)),
+      update: (id, patch, scope) =>
+        hrService.employees.update(id, patch, withGrants(scope)),
+    },
+  },
+  administration: {
+    auditLogs: listOf(auditLogService),
   },
   reporting: {
     run: async (id, params) => runReport(id, params),

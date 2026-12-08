@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockServices } from "@/services/adapters/mock";
+import { discountPercentForHsn } from "@/services/hsn-discount-engine";
 import { inventorySeed } from "@/services/inventory-services";
 import { salesSeed } from "@/services/sales-services";
 import { setMockLatency } from "@/services/mock-latency";
@@ -68,6 +69,24 @@ describe("counterSaleService.create", () => {
     expect(movement.fromLocationId).toBe("branch-klp-main");
     expect(movement.quantityBase).toBe(4);
     expect(inventorySeed.movements.length).toBe(movementsBefore + 1);
+  });
+
+  it("applies the HSN discount when the counter screen omits a discount", async () => {
+    const request: CounterSaleRequest = {
+      customerId: "customer-2",
+      lines: [{ ...tileLine }],
+      paymentMode: "credit",
+      amountReceived: 0,
+    };
+    const invoice = await mockServices.sales.invoices.create(request, scope);
+    expect(invoice.lines[0]!.discountType).toBe("percent");
+    expect(invoice.lines[0]!.discountValue).toBe(5);
+  });
+
+  it("applies HSN discounts only inside the from/to window", () => {
+    expect(discountPercentForHsn("6907", new Date("2026-03-31"))).toBe(0);
+    expect(discountPercentForHsn("6907", new Date("2026-04-01"))).toBe(5);
+    expect(discountPercentForHsn("9999", new Date("2026-04-01"))).toBe(0);
   });
 
   it("hard-caps the discount at the user's maxDiscount%", async () => {

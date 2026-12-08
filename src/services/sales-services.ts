@@ -34,6 +34,7 @@ import {
   calculateLine,
   determineSupplyType,
 } from "@/services/sales-tax";
+import { discountPercentForHsn } from "@/services/hsn-discount-engine";
 
 const wait = () => mockDelay(220, 220);
 const clone = <T>(value: T): T => structuredClone(value);
@@ -187,6 +188,7 @@ function seed(): SalesSeedData {
   const invoices: SalesInvoice[] = Array.from({ length: 420 }, (_, index) => {
     const salesLine = line(index);
     const totals = calculateDocument([salesLine]);
+    const cancelled = index % 17 === 0;
     const paymentStatus: SalesInvoice["paymentStatus"] =
       index % 9 === 0
         ? "overdue"
@@ -205,18 +207,21 @@ function seed(): SalesSeedData {
       invoiceType: index % 11 === 0 ? "bill-of-supply" : "tax-invoice",
       supplyType: index % 3 === 0 ? "inter-state" : "intra-state",
       placeOfSupply: customerRows[index % customerRows.length]!.stateCode,
-      status: index % 17 === 0 ? "cancelled" : "posted",
+      status: cancelled ? "cancelled" : "posted",
       paymentStatus,
       dueDate: new Date(now.getTime() + 15 * 86400000).toISOString(),
       lines: [salesLine],
       totals,
-      paidAmount:
-        paymentStatus === "paid"
+      // A cancelled invoice carries no receivable: nothing paid, nothing owed.
+      paidAmount: cancelled
+        ? 0
+        : paymentStatus === "paid"
           ? totals.grandTotal
           : paymentStatus === "partial"
             ? totals.grandTotal / 2
             : 0,
-      balanceAmount: paymentStatus === "paid" ? 0 : totals.grandTotal / 2,
+      balanceAmount:
+        cancelled || paymentStatus === "paid" ? 0 : totals.grandTotal / 2,
       einvoice: { status: "not-applicable" },
       ewayBill: { status: "not-applicable" },
       terms: "Synthetic terms",
@@ -276,8 +281,9 @@ function seed(): SalesSeedData {
     payments: invoices
       .filter(
         (invoice) =>
-          invoice.paymentStatus === "partial" ||
-          invoice.paymentStatus === "paid",
+          invoice.status !== "cancelled" &&
+          (invoice.paymentStatus === "partial" ||
+            invoice.paymentStatus === "paid"),
       )
       .map((invoice, index) => ({
         id: `payment-${index + 1}`,
@@ -423,7 +429,13 @@ export const counterSaleService = {
       if (product.trackBatch && !input.batchId)
         throw new Error(`A shade batch is required for ${product.name}`);
       const discountType = input.discountType ?? "percent";
-      const discountValue = input.discountValue ?? 0;
+      // The counter screen does not send a discount: it is applied
+      // automatically by HSN when the bill date is inside the rule's range.
+      const discountValue =
+        input.discountValue ??
+        (discountType === "percent"
+          ? discountPercentForHsn(product.hsnCode)
+          : 0);
       if (discountType === "percent" && discountValue > cap)
         throw new Error(`Discount exceeds your ${maxDiscountPct}% limit`);
       const entry =
@@ -439,8 +451,12 @@ export const counterSaleService = {
       const rate = input.rate ?? entry?.price;
       if (rate === undefined)
         throw new Error(`No price entry for ${product.name}`);
+      // GST rate by HSN (PDF: Masters used from other modules).
+      const hsnRow = productMasterSeed.hsnCodes.find(
+        (item) => item.code === product.hsnCode,
+      );
       const taxRate = productMasterSeed.taxRates.find(
-        (item) => item.id === product.taxId,
+        (item) => item.id === (hsnRow?.defaultTaxId ?? product.taxId),
       );
       if (!taxRate) throw new Error(`Tax rate not found for ${product.name}`);
       const priceListRow = productMasterSeed.priceLists.find(
@@ -469,7 +485,7 @@ export const counterSaleService = {
           discountValue,
           taxRate,
           taxInclusive: priceListRow?.taxInclusive ?? false,
-          taxId: product.taxId,
+          taxId: taxRate.id,
           costAtSale: variant.costPrice,
         },
         supplyType,
@@ -683,8 +699,12 @@ function invoiceContext(request: SalesInvoiceRequest, scope: Scope) {
     const rate = input.rate ?? entry?.price;
     if (rate === undefined || !Number.isFinite(rate) || rate < 0)
       throw new Error(`No price entry for ${product.name}`);
+    // GST rate by HSN (PDF: Masters used from other modules).
+    const hsnRow = productMasterSeed.hsnCodes.find(
+      (item) => item.code === product.hsnCode,
+    );
     const taxRate = productMasterSeed.taxRates.find(
-      (item) => item.id === product.taxId,
+      (item) => item.id === (hsnRow?.defaultTaxId ?? product.taxId),
     );
     if (!taxRate || !taxRate.isActive)
       throw new Error(`Tax rate not found for ${product.name}`);
@@ -713,7 +733,7 @@ function invoiceContext(request: SalesInvoiceRequest, scope: Scope) {
           discountValue,
           taxRate,
           taxInclusive: priceListRow?.taxInclusive ?? false,
-          taxId: product.taxId,
+          taxId: taxRate.id,
           costAtSale: variant.costPrice,
           ...(input.batchId ? { batchId: input.batchId } : {}),
         },

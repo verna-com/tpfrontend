@@ -388,6 +388,32 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/administration/audit-logs:
+    get:
+      operationId: administration.auditLogs.list
+      tags:
+        - Administration
+      summary: List auditLogs
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEntryPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/attendance/comp-offs:
     get:
       operationId: attendance.compOffs.list
@@ -2413,6 +2439,111 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/hr/employees:
+    get:
+      operationId: hr.employees.list
+      tags: &a44
+        - Hr
+      summary: List employees
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeePage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: hr.employees.create
+      tags: *a44
+      summary: Create in employees
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/hr/employees/{id}:
+    get:
+      operationId: hr.employees.get
+      tags: *a44
+      summary: Get one item from employees
+      parameters:
+        - &a45
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: hr.employees.update
+      tags: *a44
+      summary: Update one item in employees
+      parameters:
+        - *a45
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeePatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/inventory/balances:
     get:
       operationId: inventory.balances.list
@@ -2593,7 +2724,7 @@ paths:
   /v1/purchasing/goods-receipts:
     get:
       operationId: purchasing.goodsReceipts.list
-      tags: &a44
+      tags: &a46
         - Purchasing
       summary: List goodsReceipts
       parameters:
@@ -2646,7 +2777,7 @@ paths:
   /v1/purchasing/goods-receipts/{id}:
     get:
       operationId: purchasing.goodsReceipts.get
-      tags: *a44
+      tags: *a46
       summary: Get one item from goodsReceipts
       parameters:
         - name: id
@@ -2704,7 +2835,7 @@ paths:
   /v1/purchasing/payments:
     get:
       operationId: purchasing.payments.list
-      tags: &a45
+      tags: &a47
         - Purchasing
       summary: List payments
       parameters:
@@ -2730,7 +2861,7 @@ paths:
   /v1/purchasing/payments/{id}:
     get:
       operationId: purchasing.payments.get
-      tags: *a45
+      tags: *a47
       summary: Get one item from payments
       parameters:
         - name: id
@@ -2755,7 +2886,7 @@ paths:
   /v1/purchasing/purchase-orders:
     get:
       operationId: purchasing.purchaseOrders.list
-      tags: &a46
+      tags: &a48
         - Purchasing
       summary: List purchaseOrders
       parameters:
@@ -2781,7 +2912,7 @@ paths:
   /v1/purchasing/purchase-orders/{id}:
     get:
       operationId: purchasing.purchaseOrders.get
-      tags: *a46
+      tags: *a48
       summary: Get one item from purchaseOrders
       parameters:
         - name: id
@@ -2806,7 +2937,7 @@ paths:
   /v1/purchasing/returns:
     get:
       operationId: purchasing.returns.list
-      tags: &a47
+      tags: &a49
         - Purchasing
       summary: List returns
       parameters:
@@ -2832,7 +2963,7 @@ paths:
   /v1/purchasing/returns/{id}:
     get:
       operationId: purchasing.returns.get
-      tags: *a47
+      tags: *a49
       summary: Get one item from returns
       parameters:
         - name: id
@@ -2878,7 +3009,7 @@ paths:
   /v1/purchasing/supplier-bills:
     get:
       operationId: purchasing.supplierBills.list
-      tags: &a48
+      tags: &a50
         - Purchasing
       summary: List supplierBills
       parameters:
@@ -2931,7 +3062,7 @@ paths:
   /v1/purchasing/supplier-bills/{id}:
     get:
       operationId: purchasing.supplierBills.get
-      tags: *a48
+      tags: *a50
       summary: Get one item from supplierBills
       parameters:
         - name: id
@@ -2989,7 +3120,7 @@ paths:
   /v1/purchasing/supplier-items:
     get:
       operationId: purchasing.supplierItems.list
-      tags: &a49
+      tags: &a51
         - Purchasing
       summary: List supplierItems
       parameters:
@@ -3015,7 +3146,7 @@ paths:
   /v1/purchasing/supplier-items/{id}:
     get:
       operationId: purchasing.supplierItems.get
-      tags: *a49
+      tags: *a51
       summary: Get one item from supplierItems
       parameters:
         - name: id
@@ -3040,7 +3171,7 @@ paths:
   /v1/purchasing/suppliers:
     get:
       operationId: purchasing.suppliers.list
-      tags: &a50
+      tags: &a52
         - Purchasing
       summary: List suppliers
       parameters:
@@ -3066,7 +3197,7 @@ paths:
   /v1/purchasing/suppliers/{id}:
     get:
       operationId: purchasing.suppliers.get
-      tags: *a50
+      tags: *a52
       summary: Get one item from suppliers
       parameters:
         - name: id
@@ -3124,7 +3255,7 @@ paths:
   /v1/sales/customers:
     get:
       operationId: sales.customers.list
-      tags: &a51
+      tags: &a53
         - Sales
       summary: List customers
       parameters:
@@ -3150,7 +3281,7 @@ paths:
   /v1/sales/customers/{id}:
     get:
       operationId: sales.customers.get
-      tags: *a51
+      tags: *a53
       summary: Get one item from customers
       parameters:
         - name: id
@@ -3175,7 +3306,7 @@ paths:
   /v1/sales/invoices:
     get:
       operationId: sales.invoices.list
-      tags: &a52
+      tags: &a54
         - Sales
       summary: List invoices
       parameters:
@@ -3228,7 +3359,7 @@ paths:
   /v1/sales/invoices/{id}:
     get:
       operationId: sales.invoices.get
-      tags: *a52
+      tags: *a54
       summary: Get one item from invoices
       parameters:
         - name: id
@@ -3498,6 +3629,26 @@ components:
         total:
           type: integer
           minimum: 0
+    Address:
+      type: object
+      properties:
+        street:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+        country:
+          type: string
+      required:
+        - street
+        - city
+        - state
+        - pincode
+        - country
+      additionalProperties: false
     Allocation:
       type: object
       properties:
@@ -3723,24 +3874,24 @@ components:
           minimum: 0
     AttributeDefinition:
       type: object
-      properties: &a59
+      properties: &a61
         id:
           type: string
-        name: &a53
+        name: &a55
           type: string
-        type: &a54
+        type: &a56
           $ref: "#/components/schemas/AttributeType"
-        options: &a55
+        options: &a57
           type: array
           items:
             type: string
-        unit: &a56
+        unit: &a58
           type: string
-        divisionIds: &a57
+        divisionIds: &a59
           type: array
           items:
             type: string
-        isVariantAxis: &a58
+        isVariantAxis: &a60
           type: boolean
       required:
         - id
@@ -3752,12 +3903,12 @@ components:
     AttributeDefinitionCreate:
       type: object
       properties:
-        name: *a53
-        type: *a54
-        options: *a55
-        unit: *a56
-        divisionIds: *a57
-        isVariantAxis: *a58
+        name: *a55
+        type: *a56
+        options: *a57
+        unit: *a58
+        divisionIds: *a59
+        isVariantAxis: *a60
       required:
         - name
         - type
@@ -3787,7 +3938,7 @@ components:
           minimum: 0
     AttributeDefinitionPatch:
       type: object
-      properties: *a59
+      properties: *a61
       additionalProperties: false
       description: Partial AttributeDefinition; omitted fields are unchanged.
     AttributeType:
@@ -3798,40 +3949,107 @@ components:
         - select
         - multiselect
         - colour
-    BankAccount:
+    AuditEntry:
       type: object
       properties:
         id:
           type: string
-        name:
+        timestamp:
           type: string
-        accountType:
+          description: ISO timestamp of the action.
+        actorId:
           type: string
-          enum:
-            - bank
-            - cash
-        accountNo:
+        actorName:
           type: string
-        bankName:
+        role:
           type: string
-        openingBalance:
-          $ref: "#/components/schemas/Paise"
-        currentBalance:
-          $ref: "#/components/schemas/Paise"
+        module:
+          type: string
+          description: Module the action happened in, e.g. sales, inventory, hr.
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+        summary:
+          type: string
+          description: Human-readable one-liner shown in the log table.
         companyId:
           type: string
         branchId:
           type: string
       required:
         - id
-        - name
-        - accountType
-        - accountNo
+        - timestamp
+        - actorId
+        - actorName
+        - role
+        - module
+        - action
+        - entityType
+        - summary
+      additionalProperties: false
+      description: One record of a user action kept for review (administration audit log).
+    AuditEntryPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    BankAccount:
+      type: object
+      properties:
+        id:
+          type: string
+        bankName:
+          type: string
+        branchName:
+          type: string
+        accountHolderName:
+          type: string
+        accountNumber:
+          type: string
+        ifscCode:
+          type: string
+        accountType:
+          type: string
+          enum:
+            - savings
+            - current
+        isPrimary:
+          type: boolean
+        upiId:
+          type: string
+        verified:
+          type: boolean
+        verifiedAt:
+          type: string
+      required:
+        - id
         - bankName
-        - openingBalance
-        - currentBalance
-        - companyId
-        - branchId
+        - branchName
+        - accountHolderName
+        - accountNumber
+        - ifscCode
+        - accountType
+        - isPrimary
+        - verified
       additionalProperties: false
     BankAccountPage:
       type: object
@@ -3930,22 +4148,22 @@ components:
         - office
     Brand:
       type: object
-      properties: &a66
+      properties: &a68
         id:
           type: string
-        name: &a60
+        name: &a62
           type: string
-        logo: &a61
+        logo: &a63
           type: string
-        divisionIds: &a62
+        divisionIds: &a64
           type: array
           items:
             type: string
-        isAuthorizedDealer: &a63
+        isAuthorizedDealer: &a65
           type: boolean
-        defaultWarrantyMonths: &a64
+        defaultWarrantyMonths: &a66
           type: number
-        status: &a65
+        status: &a67
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -3958,12 +4176,12 @@ components:
     BrandCreate:
       type: object
       properties:
-        name: *a60
-        logo: *a61
-        divisionIds: *a62
-        isAuthorizedDealer: *a63
-        defaultWarrantyMonths: *a64
-        status: *a65
+        name: *a62
+        logo: *a63
+        divisionIds: *a64
+        isAuthorizedDealer: *a65
+        defaultWarrantyMonths: *a66
+        status: *a67
       required:
         - name
         - divisionIds
@@ -3994,7 +4212,7 @@ components:
           minimum: 0
     BrandPatch:
       type: object
-      properties: *a66
+      properties: *a68
       additionalProperties: false
       description: Partial Brand; omitted fields are unchanged.
     BulkPriceAdjustmentPreview:
@@ -4074,22 +4292,22 @@ components:
         - inactive
     Category:
       type: object
-      properties: &a73
+      properties: &a75
         id:
           type: string
-        name: &a67
+        name: &a69
           type: string
-        slug: &a68
+        slug: &a70
           type: string
-        parentId: &a69
+        parentId: &a71
           type:
             - string
             - "null"
-        divisionId: &a70
+        divisionId: &a72
           type: string
-        sortOrder: &a71
+        sortOrder: &a73
           type: number
-        status: &a72
+        status: &a74
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -4103,12 +4321,12 @@ components:
     CategoryCreate:
       type: object
       properties:
-        name: *a67
-        slug: *a68
-        parentId: *a69
-        divisionId: *a70
-        sortOrder: *a71
-        status: *a72
+        name: *a69
+        slug: *a70
+        parentId: *a71
+        divisionId: *a72
+        sortOrder: *a73
+        status: *a74
       required:
         - name
         - slug
@@ -4140,7 +4358,7 @@ components:
           minimum: 0
     CategoryPatch:
       type: object
-      properties: *a73
+      properties: *a75
       additionalProperties: false
       description: Partial Category; omitted fields are unchanged.
     Company:
@@ -4737,7 +4955,7 @@ components:
           minimum: 0
     Division:
       type: object
-      properties: &a74
+      properties: &a76
         id:
           type: string
         code:
@@ -4791,7 +5009,7 @@ components:
           minimum: 0
     DivisionPatch:
       type: object
-      properties: *a74
+      properties: *a76
       additionalProperties: false
       description: Partial Division; omitted fields are unchanged.
     DocumentStatus:
@@ -4801,6 +5019,334 @@ components:
         - posted
         - cancelled
         - bounced
+    Employee:
+      type: object
+      properties: &a136
+        id:
+          type: string
+        employeeCode: &a77
+          type: string
+        fullName: &a78
+          type: string
+        preferredName: &a79
+          type: string
+        dateOfBirth: &a80
+          type: string
+        age: &a81
+          type: number
+        gender: &a82
+          type: string
+          enum:
+            - male
+            - female
+            - other
+            - prefer-not-to-say
+        maritalStatus: &a83
+          type: string
+          enum:
+            - single
+            - married
+            - divorced
+            - widowed
+        bloodGroup: &a84
+          type: string
+        profilePhotoUrl: &a85
+          type: string
+        personalMobile: &a86
+          type: string
+        personalEmail: &a87
+          type: string
+        emergencyContactName: &a88
+          type: string
+        emergencyContactNumber: &a89
+          type: string
+        emergencyContactRelation: &a90
+          type: string
+        currentAddress: &a91
+          $ref: "#/components/schemas/Address"
+        permanentAddress: &a92
+          $ref: "#/components/schemas/Address"
+        sameAsCurrentAddress: &a93
+          type: boolean
+        identityDocuments: &a94
+          type: array
+          items:
+            $ref: "#/components/schemas/IdentityDocument"
+        documentsVerified: &a95
+          type: boolean
+        documentsVerifiedDate: &a96
+          type: string
+        documentsVerifiedBy: &a97
+          type: string
+        designation: &a98
+          type: string
+        department: &a99
+          type: string
+        reportingManagerId: &a100
+          type: string
+        reportingManagerName: &a101
+          type: string
+        employmentType: &a102
+          $ref: "#/components/schemas/EmploymentType"
+        employmentStatus: &a103
+          $ref: "#/components/schemas/EmploymentStatus"
+        dateOfJoining: &a104
+          type: string
+        probationPeriodDays: &a105
+          type: number
+        probationEndDate: &a106
+          type: string
+        confirmationDate: &a107
+          type: string
+        confirmedBy: &a108
+          type: string
+        noticePeriodDays: &a109
+          type: number
+        companyId: &a110
+          type: string
+        branchId: &a111
+          type: string
+        divisionIds: &a112
+          type: array
+          items:
+            type: string
+        costCenter: &a113
+          type: string
+        workingDays: &a114
+          type: array
+          items:
+            type: string
+        shiftType: &a115
+          $ref: "#/components/schemas/ShiftType"
+        shiftTiming: &a116
+          type: string
+        weeklyOffDays: &a117
+          type: array
+          items:
+            type: string
+        workLocation: &a118
+          $ref: "#/components/schemas/WorkLocation"
+        bankAccounts: &a119
+          type: array
+          items:
+            $ref: "#/components/schemas/BankAccount"
+        primaryBankAccountId: &a120
+          type: string
+        pfNumber: &a121
+          type: string
+        esiNumber: &a122
+          type: string
+        uanNumber: &a123
+          type: string
+        gratuityEligible: &a124
+          type: boolean
+        biometricId: &a125
+          type: string
+        userId: &a126
+          type: string
+        rfidCardNumber: &a127
+          type: string
+        active: &a128
+          type: boolean
+        deactivationReason: &a129
+          type: string
+        deactivatedAt: &a130
+          type: string
+        deactivatedBy: &a131
+          type: string
+        createdAt: &a132
+          type: string
+        createdBy: &a133
+          type: string
+        lastModifiedAt: &a134
+          type: string
+        lastModifiedBy: &a135
+          type: string
+      required:
+        - id
+        - employeeCode
+        - fullName
+        - dateOfBirth
+        - age
+        - gender
+        - maritalStatus
+        - personalMobile
+        - personalEmail
+        - emergencyContactName
+        - emergencyContactNumber
+        - emergencyContactRelation
+        - currentAddress
+        - permanentAddress
+        - sameAsCurrentAddress
+        - identityDocuments
+        - documentsVerified
+        - designation
+        - department
+        - employmentType
+        - employmentStatus
+        - dateOfJoining
+        - probationPeriodDays
+        - probationEndDate
+        - noticePeriodDays
+        - companyId
+        - branchId
+        - divisionIds
+        - workingDays
+        - shiftType
+        - weeklyOffDays
+        - workLocation
+        - bankAccounts
+        - gratuityEligible
+        - active
+        - createdAt
+        - createdBy
+        - lastModifiedAt
+        - lastModifiedBy
+      additionalProperties: false
+    EmployeeCreate:
+      type: object
+      properties:
+        employeeCode: *a77
+        fullName: *a78
+        preferredName: *a79
+        dateOfBirth: *a80
+        age: *a81
+        gender: *a82
+        maritalStatus: *a83
+        bloodGroup: *a84
+        profilePhotoUrl: *a85
+        personalMobile: *a86
+        personalEmail: *a87
+        emergencyContactName: *a88
+        emergencyContactNumber: *a89
+        emergencyContactRelation: *a90
+        currentAddress: *a91
+        permanentAddress: *a92
+        sameAsCurrentAddress: *a93
+        identityDocuments: *a94
+        documentsVerified: *a95
+        documentsVerifiedDate: *a96
+        documentsVerifiedBy: *a97
+        designation: *a98
+        department: *a99
+        reportingManagerId: *a100
+        reportingManagerName: *a101
+        employmentType: *a102
+        employmentStatus: *a103
+        dateOfJoining: *a104
+        probationPeriodDays: *a105
+        probationEndDate: *a106
+        confirmationDate: *a107
+        confirmedBy: *a108
+        noticePeriodDays: *a109
+        companyId: *a110
+        branchId: *a111
+        divisionIds: *a112
+        costCenter: *a113
+        workingDays: *a114
+        shiftType: *a115
+        shiftTiming: *a116
+        weeklyOffDays: *a117
+        workLocation: *a118
+        bankAccounts: *a119
+        primaryBankAccountId: *a120
+        pfNumber: *a121
+        esiNumber: *a122
+        uanNumber: *a123
+        gratuityEligible: *a124
+        biometricId: *a125
+        userId: *a126
+        rfidCardNumber: *a127
+        active: *a128
+        deactivationReason: *a129
+        deactivatedAt: *a130
+        deactivatedBy: *a131
+        createdAt: *a132
+        createdBy: *a133
+        lastModifiedAt: *a134
+        lastModifiedBy: *a135
+      required:
+        - employeeCode
+        - fullName
+        - dateOfBirth
+        - age
+        - gender
+        - maritalStatus
+        - personalMobile
+        - personalEmail
+        - emergencyContactName
+        - emergencyContactNumber
+        - emergencyContactRelation
+        - currentAddress
+        - permanentAddress
+        - sameAsCurrentAddress
+        - identityDocuments
+        - documentsVerified
+        - designation
+        - department
+        - employmentType
+        - employmentStatus
+        - dateOfJoining
+        - probationPeriodDays
+        - probationEndDate
+        - noticePeriodDays
+        - companyId
+        - branchId
+        - divisionIds
+        - workingDays
+        - shiftType
+        - weeklyOffDays
+        - workLocation
+        - bankAccounts
+        - gratuityEligible
+        - active
+        - createdAt
+        - createdBy
+        - lastModifiedAt
+        - lastModifiedBy
+      additionalProperties: false
+    EmployeePage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/Employee"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    EmployeePatch:
+      type: object
+      properties: *a136
+      additionalProperties: false
+      description: Partial Employee; omitted fields are unchanged.
+    EmploymentStatus:
+      type: string
+      enum:
+        - active
+        - on-leave
+        - suspended
+        - resigned
+        - terminated
+        - absconded
+    EmploymentType:
+      type: string
+      enum:
+        - permanent
+        - contract
+        - temporary
+        - intern
     GoodsReceipt:
       type: object
       properties:
@@ -5131,22 +5677,22 @@ components:
       additionalProperties: false
     Holiday:
       type: object
-      properties: &a81
+      properties: &a143
         id:
           type: string
-        year: &a75
+        year: &a137
           type: number
-        date: &a76
+        date: &a138
           type: string
           description: yyyy-mm-dd.
-        name: &a77
+        name: &a139
           type: string
-        type: &a78
+        type: &a140
           type: string
           const: public
-        companyId: &a79
+        companyId: &a141
           type: string
-        active: &a80
+        active: &a142
           type: boolean
       required:
         - id
@@ -5161,12 +5707,12 @@ components:
     HolidayCreate:
       type: object
       properties:
-        year: *a75
-        date: *a76
-        name: *a77
-        type: *a78
-        companyId: *a79
-        active: *a80
+        year: *a137
+        date: *a138
+        name: *a139
+        type: *a140
+        companyId: *a141
+        active: *a142
       required:
         - year
         - date
@@ -5199,17 +5745,17 @@ components:
           minimum: 0
     HolidayPatch:
       type: object
-      properties: *a81
+      properties: *a143
       additionalProperties: false
       description: Partial Holiday; omitted fields are unchanged.
     HSNCode:
       type: object
-      properties: &a85
-        code: &a82
+      properties: &a147
+        code: &a144
           type: string
-        description: &a83
+        description: &a145
           type: string
-        defaultTaxId: &a84
+        defaultTaxId: &a146
           type: string
       required:
         - code
@@ -5219,9 +5765,9 @@ components:
     HSNCodeCreate:
       type: object
       properties:
-        code: *a82
-        description: *a83
-        defaultTaxId: *a84
+        code: *a144
+        description: *a145
+        defaultTaxId: *a146
       required:
         - description
         - defaultTaxId
@@ -5249,9 +5795,39 @@ components:
           minimum: 0
     HSNCodePatch:
       type: object
-      properties: *a85
+      properties: *a147
       additionalProperties: false
       description: Partial HSNCode; omitted fields are unchanged.
+    IdentityDocument:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - pan
+            - aadhaar
+            - passport
+            - driving-license
+            - voter-id
+        number:
+          type: string
+        fullNumber:
+          type: string
+        issueDate:
+          type: string
+        expiryDate:
+          type: string
+        verified:
+          type: boolean
+        verifiedDate:
+          type: string
+        documentUrl:
+          type: string
+      required:
+        - type
+        - number
+        - verified
+      additionalProperties: false
     InventoryStatus:
       type: string
       enum:
@@ -5988,24 +6564,24 @@ components:
         - fixed
     PriceEntry:
       type: object
-      properties: &a94
-        variantId: &a86
+      properties: &a156
+        variantId: &a148
           type: string
-        priceListId: &a87
+        priceListId: &a149
           type: string
-        unit: &a88
+        unit: &a150
           type: string
-        price: &a89
+        price: &a151
           $ref: "#/components/schemas/Paise"
-        effectiveFrom: &a90
+        effectiveFrom: &a152
           type: string
-        effectiveTo: &a91
+        effectiveTo: &a153
           type:
             - string
             - "null"
-        changedBy: &a92
+        changedBy: &a154
           type: string
-        reason: &a93
+        reason: &a155
           type: string
       required:
         - variantId
@@ -6020,14 +6596,14 @@ components:
     PriceEntryCreate:
       type: object
       properties:
-        variantId: *a86
-        priceListId: *a87
-        unit: *a88
-        price: *a89
-        effectiveFrom: *a90
-        effectiveTo: *a91
-        changedBy: *a92
-        reason: *a93
+        variantId: *a148
+        priceListId: *a149
+        unit: *a150
+        price: *a151
+        effectiveFrom: *a152
+        effectiveTo: *a153
+        changedBy: *a154
+        reason: *a155
       required:
         - variantId
         - priceListId
@@ -6061,21 +6637,21 @@ components:
           minimum: 0
     PriceEntryPatch:
       type: object
-      properties: *a94
+      properties: *a156
       additionalProperties: false
       description: Partial PriceEntry; omitted fields are unchanged.
     PriceList:
       type: object
-      properties: &a99
+      properties: &a161
         id:
           type: string
-        name: &a95
+        name: &a157
           type: string
-        isDefault: &a96
+        isDefault: &a158
           type: boolean
-        status: &a97
+        status: &a159
           $ref: "#/components/schemas/CatalogStatus"
-        taxInclusive: &a98
+        taxInclusive: &a160
           type: boolean
       required:
         - id
@@ -6087,10 +6663,10 @@ components:
     PriceListCreate:
       type: object
       properties:
-        name: *a95
-        isDefault: *a96
-        status: *a97
-        taxInclusive: *a98
+        name: *a157
+        isDefault: *a158
+        status: *a159
+        taxInclusive: *a160
       required:
         - name
         - isDefault
@@ -6120,7 +6696,7 @@ components:
           minimum: 0
     PriceListPatch:
       type: object
-      properties: *a99
+      properties: *a161
       additionalProperties: false
       description: Partial PriceList; omitted fields are unchanged.
     PriceRoundingOptions:
@@ -6135,68 +6711,68 @@ components:
       additionalProperties: false
     Product:
       type: object
-      properties: &a124
+      properties: &a186
         id:
           type: string
-        name: &a100
+        name: &a162
           type: string
-        description: &a101
+        description: &a163
           type: string
-        divisionId: &a102
+        divisionId: &a164
           type: string
-        categoryId: &a103
+        categoryId: &a165
           type: string
-        brandId: &a104
+        brandId: &a166
           type: string
-        productType: &a105
+        productType: &a167
           $ref: "#/components/schemas/ProductType"
-        catalogScope: &a106
+        catalogScope: &a168
           $ref: "#/components/schemas/CatalogScope"
-        ownerCompanyId: &a107
+        ownerCompanyId: &a169
           type:
             - string
             - "null"
-        availableBranchIds: &a108
+        availableBranchIds: &a170
           type: array
           items:
             type: string
-        status: &a109
+        status: &a171
           $ref: "#/components/schemas/ProductStatus"
-        images: &a110
+        images: &a172
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        documents: &a111
+        documents: &a173
           type: array
           items:
             $ref: "#/components/schemas/ProductDocumentAsset"
-        tags: &a112
+        tags: &a174
           type: array
           items:
             type: string
-        hsnCode: &a113
+        hsnCode: &a175
           type: string
-        taxId: &a114
+        taxId: &a176
           type: string
-        trackBatch: &a115
+        trackBatch: &a177
           type: boolean
-        trackSerial: &a116
+        trackSerial: &a178
           type: boolean
-        warrantyMonths: &a117
+        warrantyMonths: &a179
           type: number
-        createdAt: &a118
+        createdAt: &a180
           type: string
-        updatedAt: &a119
+        updatedAt: &a181
           type: string
-        unitConversions: &a120
+        unitConversions: &a182
           type: array
           items:
             $ref: "#/components/schemas/UnitConversion"
-        saleUnit: &a121
+        saleUnit: &a183
           type: string
-        purchaseUnit: &a122
+        purchaseUnit: &a184
           type: string
-        stockUnit: &a123
+        stockUnit: &a185
           type: string
       required:
         - id
@@ -6228,30 +6804,30 @@ components:
     ProductCreate:
       type: object
       properties:
-        name: *a100
-        description: *a101
-        divisionId: *a102
-        categoryId: *a103
-        brandId: *a104
-        productType: *a105
-        catalogScope: *a106
-        ownerCompanyId: *a107
-        availableBranchIds: *a108
-        status: *a109
-        images: *a110
-        documents: *a111
-        tags: *a112
-        hsnCode: *a113
-        taxId: *a114
-        trackBatch: *a115
-        trackSerial: *a116
-        warrantyMonths: *a117
-        createdAt: *a118
-        updatedAt: *a119
-        unitConversions: *a120
-        saleUnit: *a121
-        purchaseUnit: *a122
-        stockUnit: *a123
+        name: *a162
+        description: *a163
+        divisionId: *a164
+        categoryId: *a165
+        brandId: *a166
+        productType: *a167
+        catalogScope: *a168
+        ownerCompanyId: *a169
+        availableBranchIds: *a170
+        status: *a171
+        images: *a172
+        documents: *a173
+        tags: *a174
+        hsnCode: *a175
+        taxId: *a176
+        trackBatch: *a177
+        trackSerial: *a178
+        warrantyMonths: *a179
+        createdAt: *a180
+        updatedAt: *a181
+        unitConversions: *a182
+        saleUnit: *a183
+        purchaseUnit: *a184
+        stockUnit: *a185
       required:
         - name
         - description
@@ -6334,7 +6910,7 @@ components:
           minimum: 0
     ProductPatch:
       type: object
-      properties: *a124
+      properties: *a186
       additionalProperties: false
       description: Partial Product; omitted fields are unchanged.
     ProductStatus:
@@ -7147,6 +7723,12 @@ components:
         - grandTotal
         - amountInWords
       additionalProperties: false
+    ShiftType:
+      type: string
+      enum:
+        - fixed
+        - flexible
+        - rotational
     StockBalance:
       type: object
       properties:
@@ -7845,16 +8427,16 @@ components:
         - service
     TaxRate:
       type: object
-      properties: &a129
+      properties: &a191
         id:
           type: string
-        name: &a125
+        name: &a187
           type: string
-        gstPercent: &a126
+        gstPercent: &a188
           type: number
-        cessPercent: &a127
+        cessPercent: &a189
           type: number
-        isActive: &a128
+        isActive: &a190
           type: boolean
       required:
         - id
@@ -7866,10 +8448,10 @@ components:
     TaxRateCreate:
       type: object
       properties:
-        name: *a125
-        gstPercent: *a126
-        cessPercent: *a127
-        isActive: *a128
+        name: *a187
+        gstPercent: *a188
+        cessPercent: *a189
+        isActive: *a190
       required:
         - name
         - gstPercent
@@ -7899,19 +8481,19 @@ components:
           minimum: 0
     TaxRatePatch:
       type: object
-      properties: *a129
+      properties: *a191
       additionalProperties: false
       description: Partial TaxRate; omitted fields are unchanged.
     Unit:
       type: object
-      properties: &a133
+      properties: &a195
         id:
           type: string
-        name: &a130
+        name: &a192
           type: string
-        symbol: &a131
+        symbol: &a193
           type: string
-        type: &a132
+        type: &a194
           $ref: "#/components/schemas/UnitType"
       required:
         - id
@@ -7935,9 +8517,9 @@ components:
     UnitCreate:
       type: object
       properties:
-        name: *a130
-        symbol: *a131
-        type: *a132
+        name: *a192
+        symbol: *a193
+        type: *a194
       required:
         - name
         - symbol
@@ -7977,7 +8559,7 @@ components:
           minimum: 0
     UnitPatch:
       type: object
-      properties: *a133
+      properties: *a195
       additionalProperties: false
       description: Partial Unit; omitted fields are unchanged.
     UnitType:
@@ -8024,16 +8606,16 @@ components:
       additionalProperties: false
     Variant:
       type: object
-      properties: &a143
+      properties: &a205
         id:
           type: string
-        productId: &a134
+        productId: &a196
           type: string
-        sku: &a135
+        sku: &a197
           type: string
-        barcode: &a136
+        barcode: &a198
           type: string
-        attributeValues: &a137
+        attributeValues: &a199
           type: object
           additionalProperties:
             anyOf:
@@ -8042,19 +8624,19 @@ components:
               - type: array
                 items:
                   type: string
-        unitOverrides: &a138
+        unitOverrides: &a200
           type: object
           additionalProperties:
             type: string
-        images: &a139
+        images: &a201
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        status: &a140
+        status: &a202
           $ref: "#/components/schemas/VariantStatus"
-        costPrice: &a141
+        costPrice: &a203
           $ref: "#/components/schemas/Paise"
-        stockSettings: &a142
+        stockSettings: &a204
           type: object
           additionalProperties:
             $ref: "#/components/schemas/BranchStockSettings"
@@ -8073,15 +8655,15 @@ components:
     VariantCreate:
       type: object
       properties:
-        productId: *a134
-        sku: *a135
-        barcode: *a136
-        attributeValues: *a137
-        unitOverrides: *a138
-        images: *a139
-        status: *a140
-        costPrice: *a141
-        stockSettings: *a142
+        productId: *a196
+        sku: *a197
+        barcode: *a198
+        attributeValues: *a199
+        unitOverrides: *a200
+        images: *a201
+        status: *a202
+        costPrice: *a203
+        stockSettings: *a204
       required:
         - productId
         - sku
@@ -8116,7 +8698,7 @@ components:
           minimum: 0
     VariantPatch:
       type: object
-      properties: *a143
+      properties: *a205
       additionalProperties: false
       description: Partial Variant; omitted fields are unchanged.
     VariantStatus:
@@ -8140,6 +8722,12 @@ components:
         - ADVANCE
         - REFUND
         - REVERSAL
+    WorkLocation:
+      type: string
+      enum:
+        - on-site
+        - remote
+        - hybrid
     Problem:
       type: object
       required:

@@ -1,5 +1,14 @@
 # Changelog
 
+## Employee master CRUD and the Administration hub with audit log
+
+The People & HR employee directory and the Administration section are now fully working modules, wired through the same contract chain as every other list service.
+
+- **Employee master** (`/employees`). Add, edit and view employees in the directory. Editing reuses the add dialog prefilled with the employee's job details; the monthly salary field belongs to creation only. Deactivating (View > Deactivate, after confirmation) marks the employee as resigned and inactive with a deactivation reason, date and actor — there is no hard delete, so history and payroll stay intact. The employee master is exposed as `hr.employees` (`GET/POST/PATCH /v1/hr/employees`) in the API contract, backed by the same mock/http adapter pair and MSW handlers as the other resources, and scoped like every list: permissions (`employees:view/create/edit`), company and branch grants, and rows outside scope never leave the mock server.
+- **Administration hub** (`/administration`). One landing page for the section: company, branch and user counts, the audit-event total, quick links into Branches, Users & roles, Audit log, Settings, Security center and System status, and the five most recent audit entries with relative timestamps.
+- **Audit log** (`/administration/audit`). A read-only, paginated, searchable and sortable trail of user actions (`administration.auditLogs`, `GET /v1/administration/audit-logs`) seeded with a 14-entry `AuditEntry` trail that stays fresh relative to first load. Scope rules apply as usual: company-level entries show everywhere, branch entries only in their branch.
+- **Navigation.** The Administration section gains Overview (`/administration`) and Audit log (`/administration/audit`) entries; system status, security center, data management, integrations and logs stay as planned screens. Roles see them via `admin:system:view` and `admin:logs:view`.
+
 ## Cards over the page - profile and product forms
 
 The account menu's profile and the product form no longer take over the screen as separate pages. They open as cards over the page you are on, and closing them returns you to exactly where you were.

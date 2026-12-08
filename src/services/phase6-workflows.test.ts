@@ -193,6 +193,7 @@ describe("Phase 6 transactional workflow", () => {
           quantity: 1,
           unit: "unit-box",
           rate: 200_000,
+          discountValue: 0,
         },
       ],
       paymentMode: "cash" as const,

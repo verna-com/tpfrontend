@@ -81,7 +81,7 @@ describe("list and get return the same data over HTTP", () => {
 
   it("covers every resource in the table", () => {
     // Exact count: growing the table must update the contract expectations.
-    expect(resourceCases.length).toBe(41);
+    expect(resourceCases.length).toBe(43);
   });
 });
 

@@ -1,8 +1,15 @@
 # New Modules Summary: Administration & Employee Management
 
-**Date:** December 2024  
-**Status:** Design Complete, Implementation Pending  
+**Date:** December 2024 (design), updated November 2026 (implementation)  
+**Status:** Employee Management implemented (recruitment, payroll, performance, training, separation, employee master CRUD); Administration implemented as overview hub + audit log, with system status/security/data/integrations screens still to come.  
 **Author:** AI-Assisted Design based on ERP best practices and existing codebase patterns
+
+---
+
+## Implementation status
+
+- **Employee Management** (`src/features/hr`, `/employees`, `/recruitment/*`, `/payroll/*`, `/performance`, `/training/*`, `/separation`): employee master with add/edit/view and deactivation (resigned, no hard delete), recruitment pipeline, payroll runs, salary structures, statutory filing, performance appraisals, training programs and separation with settlement. The employee master is wired through the contract chain (`hr.employees` in `src/services/api/resources.ts`) with `list/get/create/update` — deactivation is an update patch (`employmentStatus`, `active`, `deactivationReason`, `deactivatedAt`, `deactivatedBy`), and there is no delete endpoint.
+- **Administration** (`src/features/administration`, `/administration`, `/administration/audit`): an overview hub (companies, branches, users, audit-event counts, quick links, recent activity) and a read-only, paginated audit log backed by `administration.auditLogs` in the contract chain with a seeded `AuditEntry` trail (`src/mocks/administration-seed.ts`).
 
 ---
 

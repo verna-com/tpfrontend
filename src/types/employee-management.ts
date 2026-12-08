@@ -51,6 +51,20 @@ export type EmploymentStatus =
 export type ShiftType = "fixed" | "flexible" | "rotational";
 export type WorkLocation = "on-site" | "remote" | "hybrid";
 
+/** Fields captured on the Add employee form; defaults fill the rest. */
+export interface NewEmployeeInput {
+  fullName: string;
+  designation: string;
+  department: string;
+  dateOfJoining: string;
+  branchId: string;
+  employmentType: EmploymentType;
+  personalEmail?: string;
+  personalMobile?: string;
+  /** Optional. Creates the first salary structure. */
+  basicSalary?: Paise;
+}
+
 export interface Employee {
   id: string;
   employeeCode: string; // EMP0001, auto-generated

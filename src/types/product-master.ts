@@ -150,6 +150,21 @@ export interface PriceEntry {
   reason: string;
 }
 
+/**
+ * HSN-level discount maintained by the Product module (TP One Sales Management
+ * PDF, Tab 4): a percent that applies while the bill date is inside the range.
+ */
+export interface HsnDiscount {
+  id: string;
+  hsnCode: string;
+  percent: number;
+  /** ISO date (YYYY-MM-DD), inclusive. */
+  fromDate: string;
+  /** ISO date (YYYY-MM-DD), inclusive. */
+  toDate: string;
+  isActive: boolean;
+}
+
 export interface ActivityLog {
   id: string;
   productId: string;
@@ -168,6 +183,7 @@ export interface ProductMasterSeedData {
   attributes: AttributeDefinition[];
   taxRates: TaxRate[];
   hsnCodes: HSNCode[];
+  hsnDiscounts: HsnDiscount[];
   priceLists: PriceList[];
   priceEntries: PriceEntry[];
   activityLogs: ActivityLog[];

@@ -4,6 +4,7 @@ import type {
   Brand,
   Category,
   HSNCode,
+  HsnDiscount,
   PriceEntry,
   PriceList,
   Product,
@@ -12,6 +13,7 @@ import type {
   Unit,
   Variant,
 } from "@/types/product-master";
+import { hsnDiscountMaster } from "@/services/hsn-discount-engine";
 import { branches, companies, divisions } from "./seed";
 
 const SEED_DATE = "2026-04-01T09:00:00.000Z";
@@ -286,6 +288,10 @@ const hsnCodes: HSNCode[] = [
     defaultTaxId: "tax-gst-18",
   },
 ];
+
+const hsnDiscounts: HsnDiscount[] = hsnDiscountMaster.map((rule) => ({
+  ...rule,
+}));
 
 const priceLists: PriceList[] = [
   {
@@ -1254,6 +1260,7 @@ export const createProductMasterSeedData = (): ProductMasterSeedData =>
     attributes: attributeDefinitions,
     taxRates,
     hsnCodes,
+    hsnDiscounts,
     products,
     variants,
     priceLists,

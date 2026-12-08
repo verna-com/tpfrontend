@@ -25,6 +25,7 @@ import type {
   ReconciliationResult,
   SupplierPaymentRequest,
 } from "@/types/accounts";
+import type { AuditEntry } from "@/types/administration";
 import type {
   AttendanceDay,
   AttendanceDecisionRequest,
@@ -57,6 +58,7 @@ import type {
   StockMovement,
   StockPostingRequest,
 } from "@/types/inventory";
+import type { Employee, NewEmployeeInput } from "@/types/employee-management";
 import type {
   ActivityLog,
   AttributeDefinition,
@@ -437,6 +439,23 @@ export interface DashboardPort {
   showcaseProducts: ListPort<DemoProduct>;
 }
 
+/** Employee Management (People & HR): the employee master through the chain. */
+export interface HrPort {
+  employees: ListPort<Employee> & {
+    get(id: string, scope: Scope): Promise<Employee | null>;
+    create(data: NewEmployeeInput, scope: Scope): Promise<Employee>;
+    update(
+      id: string,
+      patch: Partial<Employee>,
+      scope: Scope,
+    ): Promise<Employee>;
+  };
+}
+
+export interface AdministrationPort {
+  auditLogs: ListPort<AuditEntry>;
+}
+
 export interface AdminPort {
   companies: {
     list(): Promise<Company[]>;
@@ -467,6 +486,8 @@ export interface Services {
   purchasing: PurchasingPort;
   accounts: AccountsPort;
   attendance: AttendancePort;
+  hr: HrPort;
+  administration: AdministrationPort;
   reporting: ReportingPort;
   dashboard: DashboardPort;
   admin: AdminPort;

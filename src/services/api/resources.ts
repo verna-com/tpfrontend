@@ -190,6 +190,22 @@ export const resources = {
       ops: crud,
     },
   },
+  hr: {
+    employees: {
+      path: "/v1/hr/employees",
+      schema: "Employee",
+      // No delete: an employee is never hard-deleted, only deactivated
+      // through an update patch.
+      ops: ["list", "get", "create", "update"],
+    },
+  },
+  administration: {
+    auditLogs: {
+      path: "/v1/administration/audit-logs",
+      schema: "AuditEntry",
+      ops: list,
+    },
+  },
   dashboard: {
     showcaseProducts: {
       path: "/v1/dev/showcase-products",

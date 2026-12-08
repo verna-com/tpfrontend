@@ -15,11 +15,18 @@ import {
   type NewSeparationInput,
   type NewSessionInput,
 } from "@/services/hr-services";
-import type { Candidate, Separation } from "@/types/employee-management";
+import { services } from "@/services/registry";
+import type {
+  Candidate,
+  Employee,
+  Separation,
+} from "@/types/employee-management";
 
+const { hr } = services;
 const hrKeys = ["hr"];
 
-const employeesPort = { list: hrService.employees.list };
+export const useHrEmployees = (options: ListOptions = {}) =>
+  useListQuery("hr", "employees", hr.employees, options);
 const requisitionsPort = { list: hrService.requisitions.list };
 const candidatesPort = { list: hrService.candidates.list };
 const onboardingPort = { list: hrService.onboarding.list };
@@ -32,8 +39,6 @@ const sessionsPort = { list: hrService.sessions.list };
 const certificationsPort = { list: hrService.certifications.list };
 const separationsPort = { list: hrService.separations.list };
 
-export const useHrEmployees = (options: ListOptions = {}) =>
-  useListQuery("hr", "employees", employeesPort, options);
 export const useHrRequisitions = (options: ListOptions = {}) =>
   useListQuery("hr", "requisitions", requisitionsPort, options);
 export const useHrCandidates = (options: ListOptions = {}) =>
@@ -76,8 +81,30 @@ function useHrMutation<TArgs, TResult>(
   });
 }
 
-export const useCreateEmployee = () =>
-  useHrMutation((input: NewEmployeeInput) => hrService.employees.create(input));
+export function useCreateEmployee(onSuccess?: (employee: Employee) => void) {
+  const client = useQueryClient();
+  const { scope } = useQueryScope();
+  return useMutation({
+    mutationFn: (input: NewEmployeeInput) => hr.employees.create(input, scope),
+    onSuccess: (data) => {
+      void client.invalidateQueries({ queryKey: hrKeys });
+      onSuccess?.(data);
+    },
+  });
+}
+
+export function useUpdateEmployee(onSuccess?: (employee: Employee) => void) {
+  const client = useQueryClient();
+  const { scope } = useQueryScope();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: Partial<Employee> }) =>
+      hr.employees.update(id, patch, scope),
+    onSuccess: (data) => {
+      void client.invalidateQueries({ queryKey: hrKeys });
+      onSuccess?.(data);
+    },
+  });
+}
 export const useCreateRequisition = () =>
   useHrMutation((input: NewRequisitionInput) =>
     hrService.requisitions.create(input),

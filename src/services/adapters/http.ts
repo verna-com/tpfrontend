@@ -16,6 +16,7 @@ import type {
   WriteOptions,
 } from "@/services/ports";
 import type { ListResult, OrgContext } from "@/types/domain";
+import type { Employee } from "@/types/employee-management";
 
 /** List parameters as query string. Filters travel as JSON so value types survive. */
 export function listSearchParams(query: InventoryQuery): URLSearchParams {
@@ -453,6 +454,12 @@ export const httpServices: Services = {
         }),
     },
     holidays: crudHttp(attendance.holidays),
+  },
+  hr: {
+    employees: crudHttp<Employee>(resources.hr.employees),
+  },
+  administration: {
+    auditLogs: listHttp(resources.administration.auditLogs),
   },
   reporting: {
     run: (id, params) =>

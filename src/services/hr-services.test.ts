@@ -29,6 +29,77 @@ describe("People & HR service", () => {
     );
   });
 
+  it("updates an employee and keeps the code and id stable", async () => {
+    signInAs("admin");
+    const created = await hrService.employees.create({
+      fullName: "Update Test",
+      designation: "Sales Trainee",
+      department: "Sales",
+      dateOfJoining: "2031-01-05",
+      branchId: "branch-klp",
+      employmentType: "permanent",
+    });
+    const updated = await hrService.employees.update(created.id, {
+      designation: "Senior Sales Executive",
+      personalEmail: "update@example.com",
+    });
+    expect(updated.id).toBe(created.id);
+    expect(updated.employeeCode).toBe(created.employeeCode);
+    expect(updated.designation).toBe("Senior Sales Executive");
+    expect(updated.personalEmail).toBe("update@example.com");
+    expect(updated.lastModifiedBy).toBeTruthy();
+  });
+
+  it("deactivates an employee through an update patch", async () => {
+    signInAs("admin");
+    const created = await hrService.employees.create({
+      fullName: "Deactivate Test",
+      designation: "Sales Trainee",
+      department: "Sales",
+      dateOfJoining: "2031-01-05",
+      branchId: "branch-klp",
+      employmentType: "permanent",
+    });
+    const updated = await hrService.employees.update(created.id, {
+      employmentStatus: "resigned",
+      active: false,
+      deactivationReason: "Test deactivation",
+      deactivatedAt: "2031-04-01",
+      deactivatedBy: "Thomas Paul",
+    });
+    expect(updated.employmentStatus).toBe("resigned");
+    expect(updated.active).toBe(false);
+    expect(updated.deactivationReason).toBe("Test deactivation");
+    expect(updated.deactivatedAt).toBe("2031-04-01");
+  });
+
+  it("rejects employee edits for a role without employees:edit", async () => {
+    signInAs("payroll-admin");
+    const employees = await hrService.employees.list(query);
+    await expect(
+      hrService.employees.update(employees.rows[0]!.id, {
+        designation: "Nope",
+      }),
+    ).rejects.toThrow(/permission/);
+  });
+
+  it("hides employees outside the granted branch scope", async () => {
+    signInAs("admin");
+    const employees = await hrService.employees.list({
+      ...query,
+      branchId: "branch-klp",
+    });
+    await expect(
+      hrService.employees.update(
+        employees.rows[0]!.id,
+        { department: "Ops" },
+        {
+          allowedBranchIds: ["branch-clt"],
+        },
+      ),
+    ).rejects.toThrow(/not found/i);
+  });
+
   it("rejects payroll for a role without payroll permission", async () => {
     signInAs("it-admin");
     await expect(hrService.payroll.run("2031-01")).rejects.toThrow(

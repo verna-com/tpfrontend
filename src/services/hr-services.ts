@@ -29,6 +29,7 @@ import type {
   Candidate,
   Employee,
   JobRequisition,
+  NewEmployeeInput,
   OnboardingChecklist,
   PayrollCycle,
   PayrollRecord,
@@ -39,6 +40,8 @@ import type {
   TrainingSession,
 } from "@/types/employee-management";
 import type { Paise } from "@/types/money";
+
+export type { NewEmployeeInput };
 
 const wait = () => mockDelay(120, 220);
 const clone = <T>(value: T): T => structuredClone(value);
@@ -102,18 +105,6 @@ const latestStructures = () => {
   }
   return byEmployee;
 };
-
-export interface NewEmployeeInput {
-  fullName: string;
-  designation: string;
-  department: string;
-  dateOfJoining: string;
-  branchId: string;
-  employmentType: Employee["employmentType"];
-  personalEmail?: string;
-  personalMobile?: string;
-  basicSalary?: Paise;
-}
 
 export interface NewRequisitionInput {
   positionTitle: string;
@@ -186,10 +177,17 @@ export const hrService = {
         "branchId",
       ]);
     },
-    create: async (input: NewEmployeeInput) => {
+    create: async (input: NewEmployeeInput, params: MockListParams = {}) => {
       const user = actor();
       requirePermission(user, "employees:create", "add employees");
       await wait();
+      if (
+        input.branchId &&
+        params.allowedBranchIds &&
+        !params.allowedBranchIds.includes(input.branchId)
+      ) {
+        throw new Error("Branch is outside your access scope");
+      }
       const template = store.employees[0]!;
       const nextNumber =
         Math.max(
@@ -227,6 +225,32 @@ export const hrService = {
           buildSalaryStructure(employee, input.basicSalary),
         );
       }
+      return clone(employee);
+    },
+    get: async (id: string, params: MockListParams = {}) => {
+      await wait();
+      const employee = store.employees.find((item) => item.id === id);
+      return employee && rowInScope(employee, params) ? clone(employee) : null;
+    },
+    update: async (
+      id: string,
+      patch: Partial<Employee>,
+      params: MockListParams = {},
+    ) => {
+      const user = actor();
+      requirePermission(user, "employees:edit", "edit employees");
+      await wait();
+      const employee = store.employees.find((item) => item.id === id);
+      if (!employee || !rowInScope(employee, params))
+        throw new Error("Employee not found");
+      // A deactivation is an update: status moves to resigned/terminated and
+      // the flag, reason and audit trail ride along in the same patch.
+      Object.assign(employee, patch, {
+        id: employee.id,
+        employeeCode: patch.employeeCode || employee.employeeCode,
+        lastModifiedAt: today(),
+        lastModifiedBy: user.name,
+      });
       return clone(employee);
     },
   },

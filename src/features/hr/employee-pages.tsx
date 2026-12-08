@@ -27,8 +27,9 @@ import {
   useCreateEmployee,
   useHrEmployees,
   useHrSalaryStructures,
+  useUpdateEmployee,
 } from "@/hooks/use-hr";
-import { useOrganization } from "@/hooks/use-org-context";
+import { useEffectiveDemoUser, useOrganization } from "@/hooks/use-org-context";
 import { formatINR } from "@/lib/formatters";
 import { toPaise } from "@/lib/money";
 import type { Employee } from "@/types/employee-management";
@@ -50,10 +51,14 @@ export function EmployeesPage() {
   const query = useHrEmployees(table.options);
   const structures = useHrSalaryStructures({ pageSize: 500 });
   const createEmployee = useCreateEmployee();
+  const updateEmployee = useUpdateEmployee();
   const organization = useOrganization();
   const branchName = useBranchName();
   const canViewSalary = usePermission("employees:viewSalary");
+  const canEdit = usePermission("employees:edit");
+  const { user } = useEffectiveDemoUser();
   const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<Employee | null>(null);
   const [selected, setSelected] = useState<Employee | null>(null);
   const [form, setForm] = useState(emptyForm);
 
@@ -68,6 +73,61 @@ export function EmployeesPage() {
   const selectedStructure = structures.data?.rows.find(
     (structure) => structure.employeeId === selected?.id,
   );
+
+  function openCreate() {
+    setEditing(null);
+    setForm(emptyForm);
+    setCreateOpen(true);
+  }
+
+  function openEdit(employee: Employee) {
+    setEditing(employee);
+    setForm({
+      fullName: employee.fullName,
+      designation: employee.designation,
+      department: employee.department,
+      dateOfJoining: employee.dateOfJoining.slice(0, 10),
+      branchId: employee.branchId,
+      employmentType: employee.employmentType,
+      personalEmail: employee.personalEmail ?? "",
+      personalMobile: employee.personalMobile ?? "",
+      basicSalary: "",
+    });
+    setCreateOpen(true);
+  }
+
+  function deactivate(employee: Employee) {
+    if (
+      !window.confirm(
+        `Deactivate ${employee.fullName}? The employee is marked as resigned and the record becomes inactive.`,
+      )
+    )
+      return;
+    updateEmployee.mutate(
+      {
+        id: employee.id,
+        patch: {
+          employmentStatus: "resigned",
+          active: false,
+          deactivationReason: "Deactivated from employee directory",
+          deactivatedAt: new Date().toISOString().slice(0, 10),
+          deactivatedBy: user?.name,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.success("Employee deactivated");
+          setSelected(null);
+        },
+        onError: (error) =>
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Could not deactivate employee",
+          ),
+      },
+    );
+  }
 
   const tableColumns: ColumnDef<Employee>[] = [
     ...columns<Employee>(
@@ -98,7 +158,16 @@ export function EmployeesPage() {
       enableSorting: false,
       meta: { exportable: false },
       cell: ({ row }) => (
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          {canEdit ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => openEdit(row.original)}
+            >
+              Edit
+            </Button>
+          ) : null}
           <Button
             variant="outline"
             size="sm"
@@ -113,16 +182,38 @@ export function EmployeesPage() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const input = {
+      fullName: form.fullName,
+      designation: form.designation,
+      department: form.department,
+      dateOfJoining: form.dateOfJoining,
+      branchId: form.branchId || organization.branches[0]?.id || "",
+      employmentType: form.employmentType,
+      personalEmail: form.personalEmail || undefined,
+      personalMobile: form.personalMobile || undefined,
+    };
+    if (editing) {
+      updateEmployee.mutate(
+        { id: editing.id, patch: input },
+        {
+          onSuccess: () => {
+            toast.success("Employee updated");
+            setCreateOpen(false);
+            setEditing(null);
+          },
+          onError: (error) =>
+            toast.error(
+              error instanceof Error
+                ? error.message
+                : "Could not update employee",
+            ),
+        },
+      );
+      return;
+    }
     createEmployee.mutate(
       {
-        fullName: form.fullName,
-        designation: form.designation,
-        department: form.department,
-        dateOfJoining: form.dateOfJoining,
-        branchId: form.branchId || organization.branches[0]?.id || "",
-        employmentType: form.employmentType,
-        personalEmail: form.personalEmail || undefined,
-        personalMobile: form.personalMobile || undefined,
+        ...input,
         basicSalary: form.basicSalary
           ? toPaise(Number(form.basicSalary))
           : undefined,
@@ -149,7 +240,7 @@ export function EmployeesPage() {
         action={{
           label: "Add employee",
           permission: "employees:create",
-          onClick: () => setCreateOpen(true),
+          onClick: openCreate,
         }}
         query={query}
         table={table}
@@ -168,8 +259,12 @@ export function EmployeesPage() {
       <WorkflowDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-        title="Add employee"
-        description="Creates the employee record and, when given, the first salary structure."
+        title={editing ? "Edit employee" : "Add employee"}
+        description={
+          editing
+            ? "Updates job details on the employee record."
+            : "Creates the employee record and, when given, the first salary structure."
+        }
       >
         <form className="space-y-4" onSubmit={submit}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -279,27 +374,29 @@ export function EmployeesPage() {
                 }
               />
             </WorkflowField>
-            <WorkflowField
-              label="Monthly basic salary (₹)"
-              htmlFor="emp-salary"
-              hint="Optional. Creates the first salary structure."
-            >
-              <input
-                id="emp-salary"
-                type="number"
-                min="0"
-                step="100"
-                className={workflowInputClass}
-                value={form.basicSalary}
-                onChange={(event) =>
-                  setForm({ ...form, basicSalary: event.target.value })
-                }
-              />
-            </WorkflowField>
+            {!editing ? (
+              <WorkflowField
+                label="Monthly basic salary (₹)"
+                htmlFor="emp-salary"
+                hint="Optional. Creates the first salary structure."
+              >
+                <input
+                  id="emp-salary"
+                  type="number"
+                  min="0"
+                  step="100"
+                  className={workflowInputClass}
+                  value={form.basicSalary}
+                  onChange={(event) =>
+                    setForm({ ...form, basicSalary: event.target.value })
+                  }
+                />
+              </WorkflowField>
+            ) : null}
           </div>
           <WorkflowFormActions
-            pending={createEmployee.isPending}
-            submitLabel="Add employee"
+            pending={createEmployee.isPending || updateEmployee.isPending}
+            submitLabel={editing ? "Save changes" : "Add employee"}
             onCancel={() => setCreateOpen(false)}
           />
         </form>
@@ -375,6 +472,29 @@ export function EmployeesPage() {
                     No salary structure on record.
                   </p>
                 )}
+              </div>
+            ) : null}
+            {canEdit ? (
+              <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                {selected.employmentStatus === "active" ||
+                selected.employmentStatus === "on-leave" ? (
+                  <Button
+                    variant="destructive"
+                    disabled={updateEmployee.isPending}
+                    onClick={() => deactivate(selected)}
+                  >
+                    Deactivate
+                  </Button>
+                ) : null}
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    openEdit(selected);
+                    setSelected(null);
+                  }}
+                >
+                  Edit
+                </Button>
               </div>
             ) : null}
           </div>

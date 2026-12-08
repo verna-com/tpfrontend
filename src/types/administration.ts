@@ -450,3 +450,22 @@ export interface MaintenanceMode {
   enabledBy: string;
   enabledAt: string;
 }
+
+/** One record of a user action kept for review (administration audit log). */
+export interface AuditEntry {
+  id: string;
+  /** ISO timestamp of the action. */
+  timestamp: string;
+  actorId: string;
+  actorName: string;
+  role: string;
+  /** Module the action happened in, e.g. sales, inventory, hr. */
+  module: string;
+  action: string;
+  entityType: string;
+  entityId?: string;
+  /** Human-readable one-liner shown in the log table. */
+  summary: string;
+  companyId?: string;
+  branchId?: string;
+}
