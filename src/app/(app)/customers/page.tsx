@@ -1,4 +1,5 @@
-import { AccountsPage } from "@/features/accounts/accounts-pages";
+import { CustomerOnboarding } from "@/features/sales/customer-onboarding";
+
 export default function Page() {
-  return <AccountsPage mode="customers" />;
+  return <CustomerOnboarding />;
 }

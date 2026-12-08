@@ -1,35 +1,75 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
 
-test("counter billing hard-caps the discount at the cashier's maxDiscount%", async ({
+test("customer onboarding follows the PDF accordions and posts a bill", async ({
   page,
 }) => {
   await signIn(page, "Cashier");
-  await page.goto("/billing/counter");
+  await page.goto("/customers");
   await expect(
-    page.getByRole("heading", { name: "Counter billing", level: 1 }),
+    page.getByRole("heading", { name: "Customer onboarding", level: 1 }),
   ).toBeVisible();
   // PDF 1 §3: the user's maxDiscount% is shown and enforced in the bill.
   await expect(page.getByText(/capped at 5%/)).toBeVisible();
+  await page.getByRole("button", { name: "New bill" }).click();
 
-  await page.getByLabel("Search products").fill("tile");
-  const add = page.getByRole("button", { name: "Add" }).first();
-  await expect(add).toBeVisible();
-  await add.click();
-  await expect(page.getByText("Bill (1)")).toBeVisible();
+  // Accordion 1 — Billed by: auto from the logged-in user and their branch.
+  await expect(page.getByLabel("Employee name")).toHaveValue("Shahina M");
+  await expect(page.getByLabel("Employee ID")).not.toHaveValue("");
+  await expect(page.getByLabel("Location (branch)")).not.toHaveValue("");
+  // …and the customer details below it: name and phone required.
+  await page.getByLabel("Customer name *").fill("E2E Onboarding Customer");
+  await page.getByLabel("Phone number *").fill("9876500011");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
 
-  // 6% is typed, the input clamps to the 5% cap.
-  const discount = page.getByLabel(/Discount for/);
-  await discount.fill("6");
-  await expect(discount).toHaveValue("5");
+  // Accordion 2 — Billing: the product drives price, HSN, GST and discount.
+  const product = page.getByLabel("Product name *").first();
+  await expect.poll(() => product.locator("option").count()).toBeGreaterThan(1);
+  const tile = (await product.locator("option").allTextContents()).find(
+    (text) => /tile/i.test(text),
+  );
+  expect(tile).toBeTruthy();
+  await product.selectOption({ label: tile! });
+  await expect(page.getByLabel("HSN number").first()).toHaveValue(/\d{4}/);
+  await expect(page.getByLabel("GST").first()).toHaveValue(/\d+%/);
+  await expect(page.getByLabel("Discount").first()).toHaveValue(/\d+%/);
+  // "Add product" appends another billing row.
+  await page.getByRole("button", { name: "Add product" }).click();
+  await expect(page.getByLabel("Product name *")).toHaveCount(2);
 
-  await page.getByRole("button", { name: "Exact" }).click();
-  await page.getByRole("button", { name: "Confirm sale" }).click();
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  await expect(next).toBeEnabled({ timeout: 10000 });
+  await next.click();
 
-  // Atomic post: invoice, stock OUT and the cash receipt land together.
-  await expect(page.getByText("Sale posted")).toBeVisible();
+  // Accordion 3 — Billing address: employee address is auto, customer is typed.
+  await expect(page.getByLabel("Employee billing address")).not.toHaveValue("");
+  await page
+    .getByLabel("Customer billing address *")
+    .fill("12/345, Main Road, Kalpetta");
+  await page.getByRole("button", { name: "Create invoice" }).click();
+
+  // Create invoice posts atomically: invoice, stock OUT and the cash receipt.
+  await expect(page.getByText("Invoice created")).toBeVisible();
   await expect(page.getByText(/KLP\/INV\/26-27\/\d{5}/)).toBeVisible();
   await expect(page.getByText("Paid in full.")).toBeVisible();
+});
+
+test("dashboard exposes the PDF sales filters: view, period, month, year", async ({
+  page,
+}) => {
+  await signIn(page);
+  const view = page.getByLabel("View", { exact: true });
+  const period = page.getByLabel("Period", { exact: true });
+  const year = page.getByLabel("Year", { exact: true });
+  await expect(view).toHaveValue("sales");
+  await expect(period).toHaveValue("year");
+  await expect(year).toHaveValue(String(new Date().getFullYear()));
+  // Month only appears when the period is a month.
+  await expect(page.getByLabel("Month", { exact: true })).toHaveCount(0);
+  await period.selectOption("month");
+  await expect(page.getByLabel("Month", { exact: true })).toBeVisible();
+  await view.selectOption("product");
+  await expect(page.getByText("Product-wise sales")).toBeVisible();
 });
 
 test("stock overview shows the simplified In/Out/threshold/status view", async ({

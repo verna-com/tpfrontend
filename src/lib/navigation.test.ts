@@ -111,8 +111,7 @@ describe("route guard", () => {
     ["sales-executive", "/masters/categories"],
     ["sales-executive", "/users-roles"],
     ["sales-executive", "/supplier-bills"],
-    ["sales-executive", "/billing/counter"],
-    ["warehouse-staff", "/billing/counter"],
+    ["warehouse-staff", "/customers"],
   ])("%s cannot open %s", (roleId, path) => {
     expect(canOpenRoute(userFor(roleId), path)).toBe(false);
   });
@@ -121,7 +120,7 @@ describe("route guard", () => {
     ["warehouse-staff", "/goods-receipt"],
     ["warehouse-staff", "/stock/reports"],
     ["sales-executive", "/customers"],
-    ["billing-clerk", "/billing/counter"],
+    ["billing-clerk", "/customers"],
     ["accountant", "/supplier-bills"],
     ["billing-clerk", "/products/prod-1"],
     ["accountant", "/profile"],

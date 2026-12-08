@@ -136,8 +136,9 @@ export const messages = {
   pages: {
     home: "Home",
     customers: "Customers",
+    customerOnboarding: "Customer onboarding",
     invoices: "Invoices",
-    counterBilling: "Counter billing",
+    newBill: "New bill",
     stock: "Stock overview",
     products: "Products",
     stockLedger: "Stock ledger",
@@ -199,6 +200,8 @@ export const messages = {
     dataQuality: "Data quality",
     integrations: "Integrations",
     systemLogs: "Logs & diagnostics",
+    administrationOverview: "Overview",
+    auditLog: "Audit log",
   },
   roles: {
     admin: "Super admin",

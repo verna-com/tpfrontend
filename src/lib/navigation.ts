@@ -79,19 +79,16 @@ export const sections: NavSection[] = [
     pages: [
       single(
         "customers",
-        p.customers,
+        p.customerOnboarding,
         "Users",
         "/customers",
         "customers:view",
-        [{ prefix: "/customers/", permission: "customers:view" }],
-      ),
-      single("invoices", p.invoices, "Receipt", "/invoices", "invoices:view"),
-      single(
-        "counter",
-        p.counterBilling,
-        "Store",
-        "/billing/counter",
-        "pos:use",
+        [
+          { prefix: "/customers/", permission: "customers:view" },
+          // The invoice list stays routable for the dashboard links, but the
+          // Sales menu shows only customer onboarding.
+          { prefix: "/invoices", permission: "invoices:view" },
+        ],
       ),
     ],
   },
@@ -341,6 +338,20 @@ export const sections: NavSection[] = [
     label: messages.sections.administration || "Administration",
     icon: "ShieldCheck",
     pages: [
+      single(
+        "administration-overview",
+        p.administrationOverview,
+        "LayoutDashboard",
+        "/administration",
+        "admin:system:view",
+      ),
+      single(
+        "audit-log",
+        p.auditLog,
+        "History",
+        "/administration/audit",
+        "admin:logs:view",
+      ),
       single(
         "system-status",
         p.systemStatus || "System Status",

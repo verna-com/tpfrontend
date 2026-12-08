@@ -23,12 +23,12 @@ const cases = [
       "Attendance",
     ],
     allowed: "/customers",
-    forbidden: "/billing/counter",
+    forbidden: "/supplier-bills",
   },
   {
     role: "Cashier",
     sections: ["Home", "Sales", "Inventory", "Finance", "Attendance"],
-    allowed: "/billing/counter",
+    allowed: "/customers",
     forbidden: "/purchase-orders",
   },
 ];
