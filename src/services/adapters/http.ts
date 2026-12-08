@@ -106,6 +106,11 @@ function crudHttp<T>(spec: ResourceSpec): CrudPort<T> {
   };
 }
 
+/** A port the hosted API does not serve yet. */
+function notOnApi(area: string): never {
+  throw new Error(`${area} is available in the demo data only.`);
+}
+
 function action<T>(
   id: ActionId,
   scope: Scope | undefined,
@@ -238,6 +243,18 @@ export const httpServices: Services = {
         action("sales.invoices.confirm", scope, {
           params: { id },
           body: request,
+          options,
+        }),
+      update: (id, request, scope, options) =>
+        action("sales.invoices.update", scope, {
+          params: { id },
+          body: request,
+          options,
+        }),
+      remove: (id, scope, options) =>
+        action("sales.invoices.remove", scope, {
+          params: { id },
+          body: {},
           options,
         }),
     },
@@ -460,6 +477,19 @@ export const httpServices: Services = {
   },
   administration: {
     auditLogs: listHttp(resources.administration.auditLogs),
+  },
+  // Employee management runs on the demo store; the API has no endpoints yet.
+  employeeMaster: {
+    employees: {
+      list: async () => notOnApi("Employee management"),
+      save: async () => notOnApi("Employee management"),
+      remove: async () => notOnApi("Employee management"),
+    },
+    masters: {
+      list: async () => notOnApi("Employee management"),
+      save: async () => notOnApi("Employee management"),
+      remove: async () => notOnApi("Employee management"),
+    },
   },
   reporting: {
     run: (id, params) =>

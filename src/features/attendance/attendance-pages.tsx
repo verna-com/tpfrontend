@@ -4,7 +4,16 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
-import { Button, Card, CardContent } from "@/components/ui/primitives";
+import {
+  Button,
+  Card,
+  CardContent,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  Input,
+} from "@/components/ui/primitives";
 import { columns } from "@/components/shared/columns";
 import { DataTable } from "@/components/shared/data-table";
 import {
@@ -15,13 +24,13 @@ import {
 import { StatusPill } from "@/components/shared/status-pill";
 import { usePermission } from "@/components/shared/can";
 import {
+  DayColourLegend,
   ExportButtons,
   dayRowClass,
   timeOf,
   useEmployeeMap,
 } from "@/features/attendance/attendance-shared";
 import {
-  CompOffApplyDialog,
   LeaveApplyDialog,
   PermissionApplyDialog,
   PunchDialog,
@@ -29,8 +38,7 @@ import {
 import {
   useAttendanceDays,
   useAttendanceEmployees,
-  useCompOffRequests,
-  useDecideCompOff,
+  useAttendancePunches,
   useDecideLeave,
   useDecidePermission,
   useHolidays,
@@ -41,19 +49,48 @@ import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 import { workflowSelectClass } from "@/components/shared/workflow-form";
 import {
   dateKey,
+  dateRange,
   formatMinutes,
+  isWeeklyOff,
+  leaveLedger,
   liveTotalMinutes,
   summarizeMonth,
+  weekdayName,
   type MonthlySummary,
 } from "@/services/attendance-engine";
 import type {
   AttendanceDay,
-  CompOffRequest,
+  AttendancePunch,
   LeaveRequest,
   PermissionRequest,
 } from "@/types/attendance";
 
 const currentMonth = () => dateKey(new Date()).slice(0, 7);
+
+/**
+ * A supervisor (approve or manage) sees every login; everyone else sees only
+ * their own attendance and leave balance.
+ */
+function useSeesEveryone() {
+  const canApprove = usePermission("attendance:approve");
+  const canManage = usePermission("attendance:manage");
+  return canApprove || canManage;
+}
+
+/** Every punch of one employee on one day, in time order. */
+function usePunchesByEmployee(date: string) {
+  const punches = useAttendancePunches({ pageSize: 2000 });
+  return useMemo(() => {
+    const map = new Map<string, AttendancePunch[]>();
+    for (const punch of punches.data?.rows ?? []) {
+      if (dateKey(new Date(punch.punchedAt)) !== date) continue;
+      map.set(punch.employeeId, [...(map.get(punch.employeeId) ?? []), punch]);
+    }
+    for (const list of map.values())
+      list.sort((a, b) => a.punchedAt.localeCompare(b.punchedAt));
+    return map;
+  }, [punches.data, date]);
+}
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
@@ -78,13 +115,23 @@ export function LiveTrackPage() {
     sort: { id: "employeeName", desc: false },
   });
   const [punchOpen, setPunchOpen] = useState(false);
+  const [viewing, setViewing] = useState<AttendanceDay | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const { user } = useEffectiveDemoUser();
+  const seesEveryone = useSeesEveryone();
+  const punchesByEmployee = usePunchesByEmployee(today);
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(timer);
   }, []);
 
-  const rows = query.data?.rows ?? [];
+  // Your own day unless you supervise the module.
+  const rows = useMemo(() => {
+    const all = query.data?.rows ?? [];
+    return seesEveryone
+      ? all
+      : all.filter((day) => day.employeeId === user?.id);
+  }, [query.data, seesEveryone, user?.id]);
   const count = (status: AttendanceDay["status"]) =>
     rows.filter((day) => day.status === status).length;
 
@@ -138,6 +185,25 @@ export function LiveTrackPage() {
           cell: ({ row }) => formatMinutes(runningEffective(row.original)),
         },
         {
+          // The list shows the day's in and out; the view lists every punch.
+          id: "punches",
+          header: "In / Out",
+          enableSorting: false,
+          cell: ({ row }) => {
+            const count =
+              punchesByEmployee.get(row.original.employeeId)?.length ?? 0;
+            return (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setViewing(row.original)}
+              >
+                View ({count})
+              </Button>
+            );
+          },
+        },
+        {
           accessorKey: "status",
           header: "Status",
           cell: ({ row }) => <StatusPill value={row.original.status} />,
@@ -145,14 +211,14 @@ export function LiveTrackPage() {
       ),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [employees, now],
+    [employees, now, punchesByEmployee],
   );
 
   return (
     <>
       <ModuleScreen
         title="Live track"
-        description={`Biometric punch feed for ${today}. Running time updates while an employee is still working.`}
+        description={`Biometric punch feed for ${today}. ${seesEveryone ? "Every employee" : "Your own"} in and out for the day; open View for each punch.`}
         query={query}
         action={{
           label: "Simulate punch",
@@ -199,7 +265,65 @@ export function LiveTrackPage() {
         />
       </ModuleScreen>
       <PunchDialog open={punchOpen} onOpenChange={setPunchOpen} />
+      {viewing ? (
+        <PunchLogDialog
+          key={viewing.id}
+          day={viewing}
+          punches={punchesByEmployee.get(viewing.employeeId) ?? []}
+          onClose={() => setViewing(null)}
+        />
+      ) : null}
     </>
+  );
+}
+
+/** Every access-card punch of one day: in, out, and any in and out after it. */
+function PunchLogDialog({
+  day,
+  punches,
+  onClose,
+}: {
+  day: AttendanceDay;
+  punches: AttendancePunch[];
+  onClose: () => void;
+}) {
+  return (
+    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent className="max-w-md">
+        <DialogTitle>
+          {day.employeeName} · {day.date}
+        </DialogTitle>
+        <DialogDescription>
+          Every punch on the access card for this day. The list keeps the
+          running totals; the in and out times are here.
+        </DialogDescription>
+        <ol className="mt-4 space-y-2 text-sm">
+          {punches.map((punch, index) => (
+            <li
+              key={punch.id}
+              className="flex items-center justify-between rounded-xl border px-3 py-2"
+            >
+              <span className="font-medium">
+                {index % 2 === 0 ? "In" : "Out"}
+              </span>
+              <span className="tabular-nums">{timeOf(punch.punchedAt)}</span>
+            </li>
+          ))}
+          {punches.length === 0 ? (
+            <li className="text-muted-foreground">
+              No punches recorded for this day.
+            </li>
+          ) : null}
+        </ol>
+        <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+          <span className="text-muted-foreground">
+            Total {formatMinutes(day.totalMinutes)} · Effective{" "}
+            {formatMinutes(day.effectiveMinutes)}
+          </span>
+          <Button onClick={onClose}>Close</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -208,7 +332,10 @@ export function AttendanceDetailsPage() {
   const [month, setMonth] = useState(currentMonth);
   const days = useAttendanceDays({ filters: { month }, pageSize: 2000 });
   const employees = useAttendanceEmployees({ pageSize: 200 });
+  const employeeCodes = useEmployeeMap();
   const holidays = useHolidays({ pageSize: 200 });
+  const { user } = useEffectiveDemoUser();
+  const seesEveryone = useSeesEveryone();
 
   const summaries = useMemo<MonthlySummary[]>(() => {
     const holidayDates = new Set(
@@ -216,46 +343,37 @@ export function AttendanceDetailsPage() {
         .filter((holiday) => holiday.active)
         .map((holiday) => holiday.date),
     );
-    return (employees.data?.rows ?? []).map((employee) =>
+    const all = (employees.data?.rows ?? []).map((employee) =>
       summarizeMonth(employee, days.data?.rows ?? [], month, holidayDates),
     );
-  }, [employees.data, days.data, holidays.data, month]);
+    // Your own month unless you supervise the module.
+    return seesEveryone
+      ? all
+      : all.filter((row) => row.employeeId === user?.id);
+  }, [employees.data, days.data, holidays.data, month, seesEveryone, user?.id]);
 
   const summaryColumns = useMemo<ColumnDef<MonthlySummary>[]>(
     () => [
       ...columns<MonthlySummary>(
-        ["employeeName", "Employee"],
-        ["workingDays", "Working days"],
-        ["daysWorked", "Days worked"],
+        {
+          id: "employeeCode",
+          header: "Employee ID",
+          enableSorting: false,
+          cell: ({ row }) =>
+            employeeCodes.get(row.original.employeeId)?.code ?? "—",
+        },
+        ["employeeName", "Name"],
         {
           id: "total",
-          header: "Total time",
+          header: "Total hours",
           enableSorting: false,
           cell: ({ row }) => formatMinutes(row.original.totalMinutes),
         },
         {
           id: "effective",
-          header: "Effective time",
+          header: "Effective hours",
           enableSorting: false,
           cell: ({ row }) => formatMinutes(row.original.effectiveMinutes),
-        },
-        {
-          accessorKey: "completedDays",
-          header: "≥ 8h days",
-          cell: ({ row }) => (
-            <span className="text-success font-medium">
-              {row.original.completedDays}
-            </span>
-          ),
-        },
-        {
-          accessorKey: "shortDays",
-          header: "Short days",
-          cell: ({ row }) => (
-            <span className="text-destructive font-medium">
-              {row.original.shortDays}
-            </span>
-          ),
         },
         {
           id: "actions",
@@ -272,25 +390,22 @@ export function AttendanceDetailsPage() {
         },
       ),
     ],
-    [month],
+    [employeeCodes, month],
   );
 
   return (
     <ModuleScreen
       title="Attendance details"
-      description="Monthly summary per employee. Green rows completed 8 effective hours; red rows fell short."
+      description={`Access-card (biometric) hours for ${seesEveryone ? "the month: employee ID, name, total hours and effective hours" : "your month"}. 8 hours a day is mandatory; open View days for the in and out of every day.`}
       query={days}
       actions={
         <ExportButtons
           title="Monthly attendance"
           columns={[
-            { key: "employeeName", label: "Employee" },
-            { key: "workingDays", label: "Working days" },
-            { key: "daysWorked", label: "Days worked" },
-            { key: "total", label: "Total" },
-            { key: "effective", label: "Effective" },
-            { key: "completedDays", label: "≥8h days" },
-            { key: "shortDays", label: "Short days" },
+            { key: "employeeId", label: "Employee ID" },
+            { key: "employeeName", label: "Name" },
+            { key: "total", label: "Total hours" },
+            { key: "effective", label: "Effective hours" },
           ]}
           rows={summaries.map((summary) => ({
             ...summary,
@@ -335,17 +450,74 @@ export function EmployeeDailyPage() {
   const month = search.get("month") ?? currentMonth();
   const employees = useEmployeeMap();
   const employee = employees.get(employeeId);
+  const { user } = useEffectiveDemoUser();
+  const seesEveryone = useSeesEveryone();
+  const allowed = seesEveryone || employeeId === user?.id;
   const query = useAttendanceDays({
     filters: { employeeId, month },
     pageSize: 100,
     sort: { id: "date", desc: false },
   });
-  const rows = query.data?.rows ?? [];
+  // The month reads as a chart: weekly offs appear too, marked, without
+  // punches, so Saturday and Sunday are visible in the day column.
+  const chartRows = useMemo<AttendanceDay[]>(() => {
+    const merged = [...(query.data?.rows ?? [])];
+    const [year, monthNumber] = month.split("-").map(Number);
+    const lastDay = new Date(year!, monthNumber!, 0).getDate();
+    const range = dateRange(
+      `${month}-01`,
+      `${month}-${String(lastDay).padStart(2, "0")}`,
+    );
+    for (const date of range) {
+      if (!isWeeklyOff(date) || merged.some((day) => day.date === date))
+        continue;
+      merged.push({
+        id: `att-${employeeId}-${date}`,
+        employeeId,
+        employeeName: employee?.name ?? "",
+        companyId: employee?.companyId ?? "",
+        branchId: employee?.branchId ?? "",
+        date,
+        punchIn: null,
+        punchOut: null,
+        breakMinutes: 0,
+        unpaidPermissionMinutes: 0,
+        totalMinutes: null,
+        effectiveMinutes: null,
+        completed8h: false,
+        status: "week-off",
+      });
+    }
+    return merged.sort((a, b) => a.date.localeCompare(b.date));
+  }, [query.data, month, employeeId, employee]);
 
   const dayColumns = useMemo<ColumnDef<AttendanceDay>[]>(
     () =>
       columns<AttendanceDay>(
         ["date", "Date"],
+        {
+          // The day of the week, with Saturday and Sunday marked, so the month
+          // reads as a chart of in and out times.
+          id: "day",
+          header: "Day",
+          enableSorting: false,
+          cell: ({ row }) => {
+            const date = row.original.date;
+            const weekday = weekdayName(date);
+            return (
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                {weekday}
+                {isWeeklyOff(date) ? (
+                  <span className="text-muted-foreground text-xs">
+                    week off
+                  </span>
+                ) : weekday === "Saturday" ? (
+                  <span className="text-muted-foreground text-xs">weekend</span>
+                ) : null}
+              </span>
+            );
+          },
+        },
         {
           id: "punchIn",
           header: "Punch in",
@@ -392,7 +564,7 @@ export function EmployeeDailyPage() {
   return (
     <ModuleScreen
       title={`${employee?.name ?? "Employee"} · daily attendance`}
-      description={`${employee?.code ?? employeeId} · ${month}. Weekly offs and public holidays are not listed.`}
+      description={`${employee?.code ?? employeeId} · ${month}. Biometric in and out for every day; weekly offs are shown as week off.`}
       query={query}
       actions={
         <>
@@ -403,14 +575,16 @@ export function EmployeeDailyPage() {
             title="Daily attendance"
             columns={[
               { key: "date", label: "Date" },
+              { key: "day", label: "Day" },
               { key: "punchIn", label: "Punch in" },
               { key: "punchOut", label: "Punch out" },
               { key: "total", label: "Total" },
               { key: "effective", label: "Effective" },
               { key: "status", label: "Status" },
             ]}
-            rows={rows.map((day) => ({
+            rows={chartRows.map((day) => ({
               date: day.date,
+              day: weekdayName(day.date),
               punchIn: timeOf(day.punchIn),
               punchOut: timeOf(day.punchOut),
               total: formatMinutes(day.totalMinutes),
@@ -421,16 +595,30 @@ export function EmployeeDailyPage() {
         </>
       }
     >
-      <DataTable
-        columns={dayColumns}
-        data={rows}
-        isLoading={query.isLoading}
-        manualPagination={false}
-        initialPageSize={50}
-        rowClassName={dayRowClass}
-        emptyTitle="No records this month"
-        emptyDescription="Days appear once the biometric feed reports punches."
-      />
+      {allowed ? (
+        <>
+          <DataTable
+            columns={dayColumns}
+            data={chartRows}
+            isLoading={query.isLoading}
+            manualPagination={false}
+            initialPageSize={50}
+            rowClassName={dayRowClass}
+            emptyTitle="No records this month"
+            emptyDescription="Days appear once the biometric feed reports punches."
+          />
+          <div className="mt-3">
+            <DayColourLegend />
+          </div>
+        </>
+      ) : (
+        <Card>
+          <CardContent className="text-muted-foreground p-6 text-sm">
+            You can open only your own attendance. Use Attendance details to see
+            your month.
+          </CardContent>
+        </Card>
+      )}
     </ModuleScreen>
   );
 }
@@ -468,10 +656,138 @@ const statusFilter = (
   </div>
 );
 
+/**
+ * Leave balance per employee: one leave credited a month, approved leave drawn
+ * down from it, and anything above the credit posted as loss of pay.
+ */
+function LeaveBalanceTable({ month }: { month: string }) {
+  const { user } = useEffectiveDemoUser();
+  const seesEveryone = useSeesEveryone();
+  const [search, setSearch] = useState("");
+  const employees = useAttendanceEmployees({ pageSize: 200 });
+  const leaves = useLeaveRequests({ pageSize: 2000 });
+  const holidays = useHolidays({ pageSize: 200 });
+  const rows = useMemo(() => {
+    const holidayDates = new Set(
+      (holidays.data?.rows ?? [])
+        .filter((holiday) => holiday.active)
+        .map((holiday) => holiday.date),
+    );
+    const allLeaves = leaves.data?.rows ?? [];
+    const term = search.trim().toLowerCase();
+    // Your own balance unless you supervise the module; supervisors can
+    // search every login.
+    return (employees.data?.rows ?? [])
+      .filter((employee) => {
+        if (!seesEveryone) return employee.id === user?.id;
+        if (!term) return true;
+        return (
+          employee.name.toLowerCase().includes(term) ||
+          employee.code.toLowerCase().includes(term)
+        );
+      })
+      .map((employee) => leaveLedger(employee, allLeaves, month, holidayDates));
+  }, [
+    employees.data,
+    holidays.data,
+    leaves.data,
+    month,
+    search,
+    seesEveryone,
+    user?.id,
+  ]);
+
+  return (
+    <Card>
+      <CardContent className="space-y-3 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold">
+              {seesEveryone ? "Leave balance" : "Your leave balance"}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              One leave is credited every month of the leave year (April to
+              March). Approved leave reduces the balance; days beyond it are
+              posted as loss of pay.
+            </p>
+          </div>
+          <div className="flex items-end gap-3">
+            {seesEveryone ? (
+              <div>
+                <label
+                  htmlFor="leave-balance-search"
+                  className="text-muted-foreground text-xs"
+                >
+                  Search employee
+                </label>
+                <Input
+                  id="leave-balance-search"
+                  value={search}
+                  placeholder="Name or employee ID"
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </div>
+            ) : null}
+            <p className="text-muted-foreground text-xs">{month}</p>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-sm">
+            <thead>
+              <tr className="text-muted-foreground border-b text-left text-xs uppercase">
+                <th className="px-2 py-2 font-medium">Employee</th>
+                <th className="px-2 py-2 font-medium">Monthly open</th>
+                <th className="px-2 py-2 font-medium">Credited limit</th>
+                <th className="px-2 py-2 font-medium">Leave taken</th>
+                <th className="px-2 py-2 font-medium">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.employeeId} className="border-b last:border-b-0">
+                  <td className="px-2 py-2">{row.employeeName}</td>
+                  <td className="px-2 py-2 tabular-nums">
+                    {row.monthlyCredit}
+                  </td>
+                  <td className="px-2 py-2 tabular-nums">
+                    {row.creditedToDate}
+                  </td>
+                  <td className="px-2 py-2 tabular-nums">
+                    {row.taken}
+                    {row.lopDays ? (
+                      <span className="text-destructive ml-1 text-xs">
+                        ({row.lopDays} LOP)
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-2 py-2 font-semibold tabular-nums">
+                    {row.balance}
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="text-muted-foreground px-2 py-4 text-sm"
+                  >
+                    No employees in scope.
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 /** PDF §4: leave applications with manager/admin approval. */
 export function LeavePage() {
   const table = useServerTable();
   const [status, setStatus] = useState("");
+  const [month, setMonth] = useState(currentMonth);
   const query = useLeaveRequests({
     ...table.options,
     sort: table.options.sort ?? { id: "appliedAt", desc: true },
@@ -563,6 +879,20 @@ export function LeavePage() {
               : (row.original.leaveDate ?? "—"),
         },
         ["days", "Days"],
+        {
+          id: "lop",
+          header: "Loss of pay",
+          enableSorting: false,
+          cell: ({ row }) =>
+            row.original.lopDays ? (
+              <span className="text-destructive font-medium">
+                {row.original.lopDays} day
+                {row.original.lopDays === 1 ? "" : "s"}
+              </span>
+            ) : (
+              <span className="text-muted-foreground">—</span>
+            ),
+        },
         ["reason", "Reason"],
         ["status", "Status"],
       ),
@@ -573,9 +903,28 @@ export function LeavePage() {
 
   return (
     <>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <label htmlFor="leave-month" className="text-sm font-medium">
+            Leave month
+          </label>
+          <input
+            id="leave-month"
+            type="month"
+            className={`${workflowSelectClass} ml-2 w-44`}
+            value={month}
+            onChange={(event) =>
+              event.target.value && setMonth(event.target.value)
+            }
+          />
+        </div>
+      </div>
+      <div className="mb-4">
+        <LeaveBalanceTable month={month} />
+      </div>
       <ListScreen
         title="Leave"
-        description="One day, half day or multi-day leave. Holidays and weekly offs are excluded from the day count."
+        description="One day, half day or multi-day leave. Holidays and weekly offs are excluded from the day count. Leave beyond the monthly credit is loss of pay."
         action={{
           label: "Apply leave",
           permission: "attendance:apply",
@@ -726,114 +1075,6 @@ export function PermissionPage() {
         {statusFilter(status, setStatus, ["pending", "approved", "rejected"])}
       </ListScreen>
       <PermissionApplyDialog open={applyOpen} onOpenChange={setApplyOpen} />
-    </>
-  );
-}
-
-/** PDF §6: comp-off requests, separate from the leave balance. */
-export function CompOffPage() {
-  const table = useServerTable();
-  const [status, setStatus] = useState("");
-  const query = useCompOffRequests({
-    ...table.options,
-    sort: table.options.sort ?? { id: "appliedAt", desc: true },
-    ...(status ? { filters: { status } } : {}),
-  });
-  const { canApprove } = useDecisionButtons();
-  const [applyOpen, setApplyOpen] = useState(false);
-  const decide = useDecideCompOff((comp) =>
-    toast.success(`Comp-off request ${comp.status}`),
-  );
-
-  const actionColumn = useMemo<ColumnDef<CompOffRequest>>(
-    () => ({
-      id: "actions",
-      header: "Decision",
-      enableSorting: false,
-      cell: ({ row }) => {
-        const comp = row.original;
-        if (comp.status !== "pending" || !canApprove)
-          return <span className="text-muted-foreground">—</span>;
-        return (
-          <div className="flex flex-wrap gap-1.5">
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={decide.isPending}
-              onClick={() =>
-                decide.mutate({
-                  id: comp.id,
-                  request: { decision: "approved" },
-                })
-              }
-            >
-              Approve
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={decide.isPending}
-              onClick={() =>
-                decide.mutate({
-                  id: comp.id,
-                  request: { decision: "rejected" },
-                })
-              }
-            >
-              Reject
-            </Button>
-          </div>
-        );
-      },
-    }),
-    [canApprove, decide],
-  );
-
-  const compColumns = useMemo<ColumnDef<CompOffRequest>[]>(
-    () => [
-      ...columns<CompOffRequest>(
-        ["employeeName", "Employee"],
-        ["date", "Date"],
-        ["dayType", "Day type"],
-        ["reason", "Reason"],
-        ["status", "Status"],
-      ),
-      actionColumn,
-    ],
-    [actionColumn],
-  );
-
-  return (
-    <>
-      <ListScreen
-        title="Comp-off"
-        description="Compensatory off for work on holidays or weekly offs. Kept separate from normal leave."
-        action={{
-          label: "Apply comp-off",
-          permission: "attendance:apply",
-          onClick: () => setApplyOpen(true),
-        }}
-        actions={
-          <ExportButtons
-            title="Comp-off report"
-            columns={[
-              { key: "employeeName", label: "Employee" },
-              { key: "date", label: "Date" },
-              { key: "dayType", label: "Day type" },
-              { key: "status", label: "Status" },
-            ]}
-            rows={
-              (query.data?.rows ?? []) as unknown as Record<string, unknown>[]
-            }
-          />
-        }
-        query={query}
-        table={table}
-        columns={compColumns}
-      >
-        {statusFilter(status, setStatus, ["pending", "approved", "rejected"])}
-      </ListScreen>
-      <CompOffApplyDialog open={applyOpen} onOpenChange={setApplyOpen} />
     </>
   );
 }

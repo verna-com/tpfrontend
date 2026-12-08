@@ -39,6 +39,13 @@ const branchFor = [
   "branch-klp",
 ];
 
+/** Staff without a login: numbered after the demo users so IDs stay unique. */
+const extraStaff = [
+  { id: "emp-08", name: "Rijesh Nair", branchId: "branch-klp" },
+  { id: "emp-09", name: "Fathima Rasheed", branchId: "branch-sby" },
+  { id: "emp-10", name: "Praveen Das", branchId: "branch-clt" },
+];
+
 export const attendanceEmployees: AttendanceEmployee[] = [
   ...demoUsers.map((user, index) => ({
     id: user.id,
@@ -49,33 +56,15 @@ export const attendanceEmployees: AttendanceEmployee[] = [
     branchId: branchFor[index] ?? branches[0]!.id,
     active: true,
   })),
-  {
-    id: "emp-08",
-    code: "EMP0008",
-    name: "Rijesh Nair",
-    biometricId: "BIO-1008",
+  ...extraStaff.map((person, index) => ({
+    id: person.id,
+    code: `EMP${String(demoUsers.length + index + 1).padStart(4, "0")}`,
+    name: person.name,
+    biometricId: `BIO-${1001 + demoUsers.length + index}`,
     companyId: "company-tp",
-    branchId: "branch-klp",
+    branchId: person.branchId,
     active: true,
-  },
-  {
-    id: "emp-09",
-    code: "EMP0009",
-    name: "Fathima Rasheed",
-    biometricId: "BIO-1009",
-    companyId: "company-tp",
-    branchId: "branch-sby",
-    active: true,
-  },
-  {
-    id: "emp-10",
-    code: "EMP0010",
-    name: "Praveen Das",
-    biometricId: "BIO-1010",
-    companyId: "company-tp",
-    branchId: "branch-clt",
-    active: true,
-  },
+  })),
 ];
 
 /** Public holidays only (PDF §7). Onam/Vishu dates are placeholders to confirm. */

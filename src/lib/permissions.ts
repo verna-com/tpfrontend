@@ -308,9 +308,42 @@ export const roles: Role[] = [
   },
 ];
 
+/**
+ * Live grants per role, seeded from the table above. Administration -> User
+ * permission edits these, so a saved matrix changes the menus at once.
+ */
+const grants = new Map<string, Set<Permission>>(
+  roles.map((role) => [role.id, new Set(role.permissions)]),
+);
+
+/** The permissions a role currently holds. */
+export function rolePermissions(roleId: string): Permission[] {
+  return [...(grants.get(roleId) ?? [])];
+}
+
+/** Replace every grant of a role (the permission matrix saves this way). */
+export function setRolePermissions(roleId: string, permissions: Permission[]) {
+  grants.set(roleId, new Set(permissions));
+}
+
+/** Grant or revoke one permission on a role. */
+export function setRolePermission(
+  roleId: string,
+  permission: Permission,
+  granted: boolean,
+) {
+  if (roleId === "admin") return;
+  const current = new Set(grants.get(roleId) ?? []);
+  if (granted) current.add(permission);
+  else current.delete(permission);
+  grants.set(roleId, current);
+}
+
 export function getEffectiveRole(user: User | null): Role | null {
   const roleId = user?.roleId;
-  return roles.find((role) => role.id === roleId) ?? null;
+  const role = roles.find((item) => item.id === roleId);
+  if (!role) return null;
+  return { ...role, permissions: rolePermissions(role.id) };
 }
 
 export function hasPermission(

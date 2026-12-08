@@ -1,6 +1,7 @@
 import * as accounts from "@/services/accounts-services";
 import * as attendance from "@/services/attendance-services";
 import { auditLogService } from "@/services/administration-services";
+import { employeeMasterService } from "@/services/employee-master-store";
 import { hrService } from "@/services/hr-services";
 import { demoGrants, resolveDemoIdentity } from "@/services/demo-session";
 import { useAppStore } from "@/store/use-app-store";
@@ -272,6 +273,19 @@ export const mockServices: Services = {
               withGrants(scope),
             ),
         ),
+      update: (id, request, scope, options) =>
+        idempotent(
+          "sales.invoices.update",
+          options,
+          scope,
+          { id, request },
+          () =>
+            sales.billMaintenanceService.update(id, request, withGrants(scope)),
+        ),
+      remove: (id, scope, options) =>
+        idempotent("sales.invoices.remove", options, scope, { id }, () =>
+          sales.billMaintenanceService.remove(id, withGrants(scope)),
+        ),
     },
     settings: {
       get: (scope) => sales.salesSettingsService.get(companyOf(scope)),
@@ -494,6 +508,18 @@ export const mockServices: Services = {
   },
   administration: {
     auditLogs: listOf(auditLogService),
+  },
+  employeeMaster: {
+    employees: {
+      list: () => employeeMasterService.listEmployees(),
+      save: (input) => employeeMasterService.saveEmployee(input),
+      remove: (id) => employeeMasterService.removeEmployee(id),
+    },
+    masters: {
+      list: (kind) => employeeMasterService.listMasters(kind),
+      save: (kind, input) => employeeMasterService.saveMaster(kind, input),
+      remove: (kind, id) => employeeMasterService.removeMaster(kind, id),
+    },
   },
   reporting: {
     run: async (id, params) => runReport(id, params),

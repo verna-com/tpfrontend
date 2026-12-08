@@ -145,7 +145,7 @@ describe("actions return the same data over HTTP", () => {
   });
 
   it("has a mock handler and spec entry for every action", () => {
-    expect(Object.keys(actions).length).toBe(28);
+    expect(Object.keys(actions).length).toBe(30);
   });
 });
 

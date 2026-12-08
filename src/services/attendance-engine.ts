@@ -3,12 +3,19 @@
  * Pure functions shared by the mock server and the screens, so the live
  * running time and the stored daily totals follow the same rules.
  */
-import type { AttendanceDay } from "@/types/attendance";
+import type { AttendanceDay, LeaveRequest } from "@/types/attendance";
 
 /** PDF §3.3: a day is complete at 8 effective hours. */
 export const WORKDAY_MINUTES = 8 * 60;
 /** Weekly off: Sunday. Not counted as leave (PDF §4.2). */
 export const WEEKLY_OFF_WEEKDAY = 0;
+/** Leave accrual: one leave is credited to every employee each month. */
+export const LEAVE_CREDIT_PER_MONTH = 1;
+/** Permission rules: 2 hours each, at most twice a month, 2 hours in all. */
+export const PERMISSION_MAX_MINUTES = 120;
+export const PERMISSION_MAX_PER_MONTH = 2;
+/** The leave year runs April to March (Indian financial year). */
+export const LEAVE_YEAR_START_MONTH = 4;
 
 export function minutesBetween(startIso: string, endIso: string): number {
   return Math.max(
@@ -107,6 +114,101 @@ export function workingDaysInMonth(
     if (!isWeeklyOff(date) && !holidayDates.has(date)) count += 1;
   }
   return count;
+}
+
+/** "Monday", used by the daily attendance chart. */
+export function weekdayName(date: string): string {
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+    weekday: "long",
+  });
+}
+
+/** "2026-12" → the leave year it belongs to: April to March. */
+export function leaveYear(month: string): { start: string; end: string } {
+  const [year, mon] = month.split("-").map(Number);
+  const startYear = mon! >= LEAVE_YEAR_START_MONTH ? year! : year! - 1;
+  return {
+    start: `${startYear}-${String(LEAVE_YEAR_START_MONTH).padStart(2, "0")}`,
+    end: `${startYear + 1}-03`,
+  };
+}
+
+/** Whole months from the leave year start to `month`, inclusive. */
+export function creditedMonths(start: string, month: string): number {
+  const [startYear, startMonth] = start.split("-").map(Number);
+  const [year, mon] = month.split("-").map(Number);
+  return Math.max(0, (year! - startYear!) * 12 + (mon! - startMonth!) + 1);
+}
+
+/** Dates a leave request covers; holidays and weekly offs are excluded. */
+export function leaveRequestDates(
+  request: Pick<
+    LeaveRequest,
+    "durationType" | "leaveDate" | "fromDate" | "toDate"
+  >,
+  holidayDates: ReadonlySet<string>,
+): string[] {
+  if (request.durationType === "multi-day")
+    return request.fromDate && request.toDate
+      ? dateRange(request.fromDate, request.toDate).filter(
+          (date) => !isWeeklyOff(date) && !holidayDates.has(date),
+        )
+      : [];
+  return request.leaveDate ? [request.leaveDate] : [];
+}
+
+/** One row of the leave balance table on the Leave screen. */
+export interface LeaveLedgerRow {
+  employeeId: string;
+  employeeName: string;
+  month: string;
+  /** Leave credited for this month alone. */
+  monthlyCredit: number;
+  /** Every leave credited from the leave year start to this month. */
+  creditedToDate: number;
+  /** Approved leave days taken up to this month, loss of pay included. */
+  taken: number;
+  /** Credit less what was taken; never negative. */
+  balance: number;
+  /** Days taken beyond the credit; posted as loss of pay. */
+  lopDays: number;
+}
+
+/**
+ * Leave balance for one employee in one month. One leave is credited every
+ * month of the leave year; approved leave reduces the balance and anything
+ * beyond the credit is loss of pay.
+ */
+export function leaveLedger(
+  employee: { id: string; name: string },
+  leaves: readonly LeaveRequest[],
+  month: string,
+  holidayDates: ReadonlySet<string>,
+): LeaveLedgerRow {
+  const year = leaveYear(month);
+  let taken = 0;
+  for (const leave of leaves) {
+    if (leave.employeeId !== employee.id || leave.status !== "approved")
+      continue;
+    const fraction = leave.durationType === "half-day" ? 0.5 : 1;
+    for (const date of leaveRequestDates(leave, holidayDates)) {
+      const dateMonth = monthKey(date);
+      if (dateMonth < year.start || dateMonth > month) continue;
+      taken += fraction;
+    }
+  }
+  const creditedToDate =
+    creditedMonths(year.start, month) * LEAVE_CREDIT_PER_MONTH;
+  return {
+    employeeId: employee.id,
+    employeeName: employee.name,
+    month,
+    monthlyCredit: LEAVE_CREDIT_PER_MONTH,
+    creditedToDate,
+    taken,
+    balance: Math.max(0, creditedToDate - taken),
+    lopDays: Math.max(0, taken - creditedToDate),
+  };
 }
 
 /** "8h 10m"; an em dash for null (still working). */

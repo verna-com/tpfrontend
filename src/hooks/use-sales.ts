@@ -12,6 +12,7 @@ import type {
   SalesInvoice,
   SalesInvoiceConfirmRequest,
   SalesInvoiceRequest,
+  SalesInvoiceUpdateRequest,
 } from "@/types/sales";
 
 const { sales } = services;
@@ -47,6 +48,26 @@ export function useCreateInvoiceDraft(
     "sales.invoices.createDraft",
     (request, scope, options) =>
       sales.invoices.createDraft(request, scope, options),
+    { invalidate: workflowKeys, onSuccess },
+  );
+}
+
+export function useUpdateBill(onSuccess?: (invoice: SalesInvoice) => void) {
+  return useIdempotentMutation<
+    SalesInvoice,
+    { id: string; request: SalesInvoiceUpdateRequest }
+  >(
+    "sales.invoices.update",
+    ({ id, request }, scope, options) =>
+      sales.invoices.update(id, request, scope, options),
+    { invalidate: workflowKeys, onSuccess },
+  );
+}
+
+export function useDeleteBill(onSuccess?: (invoice: SalesInvoice) => void) {
+  return useIdempotentMutation<SalesInvoice, { id: string }>(
+    "sales.invoices.remove",
+    ({ id }, scope, options) => sales.invoices.remove(id, scope, options),
     { invalidate: workflowKeys, onSuccess },
   );
 }

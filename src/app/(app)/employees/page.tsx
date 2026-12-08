@@ -1,5 +1,5 @@
-import { EmployeesPage } from "@/features/hr/employee-pages";
+import { EmployeeListPage } from "@/features/employees/employee-pages";
 
 export default function Page() {
-  return <EmployeesPage />;
+  return <EmployeeListPage />;
 }

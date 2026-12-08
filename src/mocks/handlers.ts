@@ -230,6 +230,15 @@ function actionHandlers(
         c.scope,
         c.options,
       ),
+    "sales.invoices.update": (c) =>
+      sales.invoices.update(
+        c.params.id ?? "",
+        c.body as never,
+        c.scope,
+        c.options,
+      ),
+    "sales.invoices.remove": (c) =>
+      sales.invoices.remove(c.params.id ?? "", c.scope, c.options),
     "purchasing.settings.get": (c) => purchasing.settings.get(c.scope),
     "purchasing.goods-receipts.create": (c) =>
       purchasing.goodsReceipts.create(c.body as never, c.scope, c.options),

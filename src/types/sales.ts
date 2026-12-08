@@ -238,6 +238,15 @@ export interface SalesInvoiceRequest {
 export interface SalesInvoiceConfirmRequest {
   locationId?: string;
 }
+export interface SalesInvoiceLineQuantity {
+  /** The bill line this quantity belongs to; order must match the invoice. */
+  variantId: string;
+  quantity: number;
+}
+/** Correct the product quantities on a bill from the bill list. */
+export interface SalesInvoiceUpdateRequest {
+  lines: SalesInvoiceLineQuantity[];
+}
 export interface NumberSeries {
   id: string;
   companyId: string;

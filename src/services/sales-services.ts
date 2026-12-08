@@ -23,6 +23,7 @@ import type {
   SalesInvoice,
   SalesInvoiceConfirmRequest,
   SalesInvoiceRequest,
+  SalesInvoiceUpdateRequest,
   SalesLine,
   SalesOrder,
   SalesQuotation,
@@ -628,6 +629,89 @@ export const counterSaleService = {
     return clone(invoice);
   },
 };
+
+/**
+ * Bill list maintenance (Sales -> Customer onboarding). A bill can be
+ * corrected (product quantities) or deleted from the list. The stock and
+ * payment effects of the original bill were posted with it and are not
+ * re-posted here.
+ */
+export const billMaintenanceService = {
+  async update(
+    id: string,
+    request: SalesInvoiceUpdateRequest,
+    scope: Scope,
+  ): Promise<SalesInvoice> {
+    await wait();
+    const invoice = scopedInvoice(id, scope);
+    if (invoice.status === "cancelled")
+      throw new Error("A cancelled bill cannot be edited");
+    if (request.lines.length !== invoice.lines.length)
+      throw new Error("Every product on the bill needs a line");
+    const lines = invoice.lines.map((line, index) => {
+      const input = request.lines[index]!;
+      if (input.variantId !== line.variantId)
+        throw new Error("The bill changed while editing; reopen it");
+      if (!Number.isFinite(input.quantity) || input.quantity <= 0)
+        throw new Error("Quantity must be positive");
+      const ratio = input.quantity / line.quantity;
+      const scale = (value: number) => Math.round(value * ratio);
+      return {
+        ...line,
+        quantity: input.quantity,
+        baseQuantity: Math.round(line.baseQuantity * ratio * 1000) / 1000,
+        taxableValue: scale(line.taxableValue),
+        cgst: scale(line.cgst),
+        sgst: scale(line.sgst),
+        igst: scale(line.igst),
+        cess: scale(line.cess),
+        lineTotal: scale(line.lineTotal),
+        ...(line.costAtSale === undefined
+          ? {}
+          : { costAtSale: scale(line.costAtSale) }),
+        ...(line.marginValue === undefined
+          ? {}
+          : { marginValue: scale(line.marginValue) }),
+      } satisfies SalesLine;
+    });
+    invoice.lines = lines;
+    invoice.totals = calculateDocument(lines);
+    invoice.paidAmount = Math.min(
+      invoice.paidAmount,
+      invoice.totals.grandTotal,
+    );
+    invoice.balanceAmount = invoice.totals.grandTotal - invoice.paidAmount;
+    return clone(invoice);
+  },
+
+  async remove(id: string, scope: Scope): Promise<SalesInvoice> {
+    await wait();
+    const invoice = scopedInvoice(id, scope);
+    const index = salesSeed.invoices.findIndex((item) => item.id === id);
+    salesSeed.invoices.splice(index, 1);
+    // Deleting a bill removes the receipts that paid it, so no orphan money
+    // stays behind in Payment.
+    salesSeed.payments = salesSeed.payments.filter(
+      (payment) => payment.invoiceId !== id,
+    );
+    return clone(invoice);
+  },
+};
+
+/** The bill, when it belongs to the selected company and branch. */
+function scopedInvoice(id: string, scope: Scope): SalesInvoice {
+  const invoice = salesSeed.invoices.find((item) => item.id === id);
+  if (!invoice) throw new Error("Bill not found");
+  if (scope.companyId && invoice.companyId !== scope.companyId)
+    throw new Error(
+      "Outside the current organization scope: company not permitted",
+    );
+  if (scope.branchId && invoice.branchId !== scope.branchId)
+    throw new Error(
+      "Outside the current organization scope: branch not permitted",
+    );
+  return invoice;
+}
 
 function invoiceContext(request: SalesInvoiceRequest, scope: Scope) {
   const companyId = scope.companyId;

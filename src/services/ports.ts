@@ -27,6 +27,12 @@ import type {
 } from "@/types/accounts";
 import type { AuditEntry } from "@/types/administration";
 import type {
+  EmployeeInput,
+  EmployeeRecord,
+  MasterKind,
+  MasterRecord,
+} from "@/types/employee-master";
+import type {
   AttendanceDay,
   AttendanceDecisionRequest,
   AttendanceEmployee,
@@ -97,6 +103,7 @@ import type {
   SalesInvoice,
   SalesInvoiceConfirmRequest,
   SalesInvoiceRequest,
+  SalesInvoiceUpdateRequest,
   SalesSettings,
 } from "@/types/sales";
 
@@ -247,6 +254,19 @@ export interface SalesPort {
     confirm(
       id: string,
       request: SalesInvoiceConfirmRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<SalesInvoice>;
+    /** Correct the product quantities on a bill from the bill list. */
+    update(
+      id: string,
+      request: SalesInvoiceUpdateRequest,
+      scope: Scope,
+      options?: WriteOptions,
+    ): Promise<SalesInvoice>;
+    /** Delete a bill from the list, with the receipts it was paid with. */
+    remove(
+      id: string,
       scope: Scope,
       options?: WriteOptions,
     ): Promise<SalesInvoice>;
@@ -456,6 +476,23 @@ export interface AdministrationPort {
   auditLogs: ListPort<AuditEntry>;
 }
 
+/** Employee management: the three masters and the flat employee list. */
+export interface EmployeeMasterPort {
+  employees: {
+    list(): Promise<EmployeeRecord[]>;
+    save(input: EmployeeInput): Promise<EmployeeRecord>;
+    remove(id: string): Promise<void>;
+  };
+  masters: {
+    list(kind: MasterKind): Promise<MasterRecord[]>;
+    save(
+      kind: MasterKind,
+      input: { id?: string; name: string; active: boolean },
+    ): Promise<MasterRecord>;
+    remove(kind: MasterKind, id: string): Promise<void>;
+  };
+}
+
 export interface AdminPort {
   companies: {
     list(): Promise<Company[]>;
@@ -488,6 +525,7 @@ export interface Services {
   attendance: AttendancePort;
   hr: HrPort;
   administration: AdministrationPort;
+  employeeMaster: EmployeeMasterPort;
   reporting: ReportingPort;
   dashboard: DashboardPort;
   admin: AdminPort;

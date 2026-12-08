@@ -3381,6 +3381,38 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+    post:
+      operationId: sales.invoices.update
+      tags:
+        - Sales
+      summary: Correct the product quantities on a bill
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalesInvoiceUpdateRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesInvoice"
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/sales/invoices/{id}/confirm:
     post:
       operationId: sales.invoices.confirm
@@ -3404,6 +3436,33 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/SalesInvoiceConfirmRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesInvoice"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/sales/invoices/{id}/removal:
+    post:
+      operationId: sales.invoices.remove
+      tags:
+        - Sales
+      summary: Delete a bill and the receipts that paid it
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
       responses:
         "200":
           description: Success
@@ -3760,6 +3819,7 @@ components:
         - punched-out
         - absent
         - leave
+        - week-off
     AttendanceDecisionRequest:
       type: object
       properties:
@@ -5898,6 +5958,9 @@ components:
         days:
           type: number
           description: Working days counted, excluding holidays and weekly offs.
+        lopDays:
+          type: number
+          description: Days beyond the monthly leave credit. They are posted as loss of pay on the leave page instead of reducing the balance.
         reason:
           type: string
         attachmentName:
@@ -7533,6 +7596,18 @@ components:
         locationId:
           type: string
       additionalProperties: false
+    SalesInvoiceLineQuantity:
+      type: object
+      properties:
+        variantId:
+          type: string
+          description: The bill line this quantity belongs to; order must match the invoice.
+        quantity:
+          type: number
+      required:
+        - variantId
+        - quantity
+      additionalProperties: false
     SalesInvoicePage:
       type: object
       required:
@@ -7569,6 +7644,17 @@ components:
         - customerId
         - lines
       additionalProperties: false
+    SalesInvoiceUpdateRequest:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalesInvoiceLineQuantity"
+      required:
+        - lines
+      additionalProperties: false
+      description: Correct the product quantities on a bill from the bill list.
     SalesLine:
       type: object
       properties:

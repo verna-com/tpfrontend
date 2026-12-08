@@ -14,17 +14,13 @@ import {
   useEmployeeMap,
 } from "@/features/attendance/attendance-shared";
 import {
-  useApplyCompOff,
   useApplyLeave,
   useApplyPermission,
-  useCreateHoliday,
   useRecordPunch,
-  useUpdateHoliday,
 } from "@/hooks/use-attendance";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
-import { useQueryScope } from "@/hooks/use-query-scope";
 import { formatMinutes, minutesBetween } from "@/services/attendance-engine";
-import type { Holiday, LeaveDurationType, LeaveType } from "@/types/attendance";
+import type { LeaveDurationType, LeaveType } from "@/types/attendance";
 
 /** PDF §4: one day, half day or more-than-one-day leave application. */
 export function LeaveApplyDialog({
@@ -214,7 +210,7 @@ export function PermissionApplyDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Apply for permission"
-      description="Short absence during working hours. Approved unpaid time is deducted from effective time."
+      description="Short absence during working hours. A permission is at most 2 hours, twice a month, with 2 hours in total each month. Approved unpaid time is deducted from effective time."
       className="max-w-xl"
     >
       <form className="space-y-5" onSubmit={submit}>
@@ -291,96 +287,6 @@ export function PermissionApplyDialog({
   );
 }
 
-/** PDF §6: compensatory off, kept separate from normal leave. */
-export function CompOffApplyDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { user } = useEffectiveDemoUser();
-  const [employeeId, setEmployeeId] = useState(user?.id ?? "");
-  const [date, setDate] = useState("");
-  const [dayType, setDayType] = useState<"full-day" | "half-day">("full-day");
-  const [reason, setReason] = useState("");
-
-  const apply = useApplyCompOff(() => {
-    toast.success("Comp-off request submitted for approval");
-    onOpenChange(false);
-  });
-
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    apply.mutate({ employeeId, date, dayType, reason });
-  }
-
-  return (
-    <WorkflowDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Apply for comp-off"
-      description="Compensatory off for work on a holiday or weekly off. Not counted against leave balance."
-      className="max-w-xl"
-    >
-      <form className="space-y-5" onSubmit={submit}>
-        <WorkflowField label="Employee" htmlFor="comp-employee">
-          <EmployeeSelect
-            id="comp-employee"
-            value={employeeId}
-            onChange={setEmployeeId}
-          />
-        </WorkflowField>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <WorkflowField label="Comp-off date" htmlFor="comp-date">
-            <input
-              id="comp-date"
-              type="date"
-              className={workflowInputClass}
-              value={date}
-              required
-              onChange={(event) => setDate(event.target.value)}
-            />
-          </WorkflowField>
-          <WorkflowField label="Day type" htmlFor="comp-day-type">
-            <select
-              id="comp-day-type"
-              className={workflowSelectClass}
-              value={dayType}
-              onChange={(event) =>
-                setDayType(event.target.value as "full-day" | "half-day")
-              }
-            >
-              <option value="full-day">Full day</option>
-              <option value="half-day">Half day</option>
-            </select>
-          </WorkflowField>
-        </div>
-        <WorkflowField
-          label="Reason"
-          htmlFor="comp-reason"
-          hint="Mention the holiday or weekly off worked."
-        >
-          <textarea
-            id="comp-reason"
-            className={`${workflowInputClass} h-20 py-2`}
-            value={reason}
-            required
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </WorkflowField>
-        <WorkflowError error={apply.error} onRetry={apply.retry} />
-        <WorkflowFormActions
-          pending={apply.isPending}
-          submitLabel="Submit comp-off request"
-          onCancel={() => onOpenChange(false)}
-        />
-      </form>
-    </WorkflowDialog>
-  );
-}
-
-/** Simulated biometric device feed (PDF §2): first punch in, next out. */
 export function PunchDialog({
   open,
   onOpenChange,
@@ -450,97 +356,6 @@ export function PunchDialog({
         <WorkflowFormActions
           pending={record.isPending}
           submitLabel="Record punch"
-          onCancel={() => onOpenChange(false)}
-        />
-      </form>
-    </WorkflowDialog>
-  );
-}
-
-/** PDF §7: public holidays for the year, active or inactive. */
-export function HolidayFormDialog({
-  open,
-  onOpenChange,
-  holiday,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  holiday?: Holiday;
-}) {
-  const { scope } = useQueryScope();
-  const [date, setDate] = useState(holiday?.date ?? "");
-  const [name, setName] = useState(holiday?.name ?? "");
-  const [active, setActive] = useState(holiday?.active ?? true);
-
-  const create = useCreateHoliday(() => {
-    toast.success("Holiday added");
-    onOpenChange(false);
-  });
-  const update = useUpdateHoliday(() => {
-    toast.success("Holiday updated");
-    onOpenChange(false);
-  });
-  const mutation = holiday ? update : create;
-
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (holiday) {
-      update.mutate({ id: holiday.id, patch: { date, name, active } });
-    } else {
-      create.mutate({
-        date,
-        name,
-        active,
-        year: Number(date.slice(0, 4)),
-        type: "public",
-        companyId: scope.companyId ?? "company-tp",
-      });
-    }
-  }
-
-  return (
-    <WorkflowDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={holiday ? "Edit holiday" : "Add holiday"}
-      description="Public holidays only. Inactive holidays are ignored by leave counting."
-      className="max-w-xl"
-    >
-      <form className="space-y-5" onSubmit={submit}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <WorkflowField label="Date" htmlFor="holiday-date">
-            <input
-              id="holiday-date"
-              type="date"
-              className={workflowInputClass}
-              value={date}
-              required
-              onChange={(event) => setDate(event.target.value)}
-            />
-          </WorkflowField>
-          <WorkflowField label="Holiday name" htmlFor="holiday-name">
-            <input
-              id="holiday-name"
-              className={workflowInputClass}
-              value={name}
-              required
-              placeholder="e.g. Kerala Piravi"
-              onChange={(event) => setName(event.target.value)}
-            />
-          </WorkflowField>
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={active}
-            onChange={(event) => setActive(event.target.checked)}
-          />
-          Active (counted in leave and working-day calculations)
-        </label>
-        <WorkflowError error={mutation.error} />
-        <WorkflowFormActions
-          pending={mutation.isPending}
-          submitLabel={holiday ? "Save holiday" : "Add holiday"}
           onCancel={() => onOpenChange(false)}
         />
       </form>

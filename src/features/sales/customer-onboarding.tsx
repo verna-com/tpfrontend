@@ -44,6 +44,7 @@ import {
   determineSupplyType,
 } from "@/services/sales-tax";
 import { discountPercentForHsn } from "@/services/hsn-discount-engine";
+import { BillsList } from "@/features/sales/bill-list";
 import type { Customer } from "@/types/accounts";
 import type { Paise } from "@/types/money";
 import type { SalesInvoice, SalesLine } from "@/types/sales";
@@ -470,6 +471,7 @@ export function CustomerOnboarding() {
             </div>
           </CardContent>
         </Card>
+        <BillsList />
       </div>
     );
   }
@@ -966,6 +968,8 @@ export function CustomerOnboarding() {
           </CardContent>
         </Card>
       )}
+
+      <BillsList />
     </div>
   );
 }

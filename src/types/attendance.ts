@@ -31,7 +31,12 @@ export interface AttendancePunch {
 }
 
 export type AttendanceDayStatus =
-  "working" | "punched-out" | "absent" | "leave";
+  | "working"
+  | "punched-out"
+  | "absent"
+  | "leave"
+  /** Weekly off (Sunday): shown in the month chart without punches. */
+  | "week-off";
 
 /**
  * PDF §3.2: one attendance record per employee per day. While the employee
@@ -86,6 +91,11 @@ export interface LeaveRequest {
   toDate: string | null;
   /** Working days counted, excluding holidays and weekly offs. */
   days: number;
+  /**
+   * Days beyond the monthly leave credit. They are posted as loss of pay on
+   * the leave page instead of reducing the balance.
+   */
+  lopDays?: number;
   reason: string;
   /** Supporting document file name; optional. */
   attachmentName?: string;

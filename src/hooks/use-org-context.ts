@@ -30,6 +30,9 @@ export function useOrganization(): Organization {
 export function useEffectiveDemoUser() {
   const userId = useAppStore((state) => state.userId);
   const sessionUser = useAppStore((state) => state.sessionUser);
+  // Grants saved in Administration -> User permission re-render every menu,
+  // so a role's checkboxes change what it can open straight away.
+  useAppStore((state) => state.permissionsVersion);
   return resolveDemoIdentity({ userId, sessionUser });
 }
 

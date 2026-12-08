@@ -17,10 +17,13 @@ import { hasPermission } from "@/lib/permissions";
 import {
   countLeaveDays,
   dateKey,
-  dateRange,
   dayTotals,
-  isWeeklyOff,
+  leaveLedger,
+  leaveRequestDates,
   minutesBetween,
+  monthKey,
+  PERMISSION_MAX_MINUTES,
+  PERMISSION_MAX_PER_MONTH,
 } from "@/services/attendance-engine";
 import { resolveDemoIdentity } from "@/services/demo-session";
 import { mockDelay } from "@/services/mock-latency";
@@ -147,12 +150,7 @@ function markLeaveDay(
 
 /** Working days a leave request covers; holidays/weekly offs excluded. */
 function leaveDates(request: LeaveRequest): string[] {
-  const holidays = activeHolidayDates();
-  if (request.durationType === "multi-day")
-    return dateRange(request.fromDate!, request.toDate!).filter(
-      (date) => !isWeeklyOff(date) && !holidays.has(date),
-    );
-  return request.leaveDate ? [request.leaveDate] : [];
+  return leaveRequestDates(request, activeHolidayDates());
 }
 
 /** PDF §8: no second pending/approved request may cover the same day. */
@@ -353,6 +351,18 @@ export const leaveService = {
     }
     if (days === 0)
       throw new Error("Leave falls entirely on holidays or weekly offs");
+    // One leave is credited every month. Days above the balance are posted as
+    // loss of pay instead of drawing the balance further down.
+    const ledgerMonth = monthKey(
+      request.durationType === "multi-day" ? fromDate! : leaveDate!,
+    );
+    const ledger = leaveLedger(
+      { id: employee.id, name: employee.name },
+      store.leaves,
+      ledgerMonth,
+      holidays,
+    );
+    const lopDays = Math.max(0, days - ledger.balance);
     const draft: LeaveRequest = {
       id: `leave-${store.leaves.length + 1}`,
       employeeId: employee.id,
@@ -365,6 +375,7 @@ export const leaveService = {
       fromDate,
       toDate,
       days,
+      ...(lopDays > 0 ? { lopDays } : {}),
       reason: request.reason.trim(),
       ...(request.attachmentName
         ? { attachmentName: request.attachmentName }
@@ -415,6 +426,24 @@ export const permissionService = {
     );
     if (minutes <= 0)
       throw new Error("Permission end time must be after the start time");
+    // PDF §5 limits: 2 hours per permission, twice a month, 2 hours in all.
+    if (minutes > PERMISSION_MAX_MINUTES)
+      throw new Error("A permission can be at most 2 hours");
+    const permissionMonth = monthKey(request.date);
+    const monthPermissions = store.permissions.filter(
+      (item) =>
+        item.employeeId === employee.id &&
+        monthKey(item.date) === permissionMonth &&
+        (item.status === "pending" || item.status === "approved"),
+    );
+    if (monthPermissions.length >= PERMISSION_MAX_PER_MONTH)
+      throw new Error("Only two permissions are allowed in a month");
+    const usedMinutes = monthPermissions.reduce(
+      (sum, item) => sum + item.minutes,
+      0,
+    );
+    if (usedMinutes + minutes > PERMISSION_MAX_MINUTES)
+      throw new Error("Only two hours of permission are allowed in a month");
     const clash = store.permissions.some(
       (item) =>
         item.employeeId === employee.id &&

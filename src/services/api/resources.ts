@@ -292,6 +292,19 @@ export const actions = {
     request: "SalesInvoiceConfirmRequest",
     response: "SalesInvoice",
   },
+  "sales.invoices.update": {
+    method: "post",
+    path: "/v1/sales/invoices/{id}",
+    summary: "Correct the product quantities on a bill",
+    request: "SalesInvoiceUpdateRequest",
+    response: "SalesInvoice",
+  },
+  "sales.invoices.remove": {
+    method: "post",
+    path: "/v1/sales/invoices/{id}/removal",
+    summary: "Delete a bill and the receipts that paid it",
+    response: "SalesInvoice",
+  },
   "purchasing.settings.get": {
     method: "get",
     path: "/v1/purchasing/settings",

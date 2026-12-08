@@ -33,6 +33,8 @@ interface AppState {
   /** null creates a product; an id edits that product. */
   productFormProductId: string | null;
   hydrated: boolean;
+  /** Bumped when a role's grants change, so menus re-read the permission set. */
+  permissionsVersion: number;
   /** Http mode: the session cookie has been checked (false until resolved). */
   sessionResolved: boolean;
   signIn: (userId: string) => void;
@@ -53,6 +55,7 @@ interface AppState {
   openProductForm: (productId?: string | null) => void;
   closeProductForm: () => void;
   setHydrated: (hydrated: boolean) => void;
+  bumpPermissions: () => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -74,6 +77,7 @@ export const useAppStore = create<AppState>()(
       productFormOpen: false,
       productFormProductId: null,
       hydrated: false,
+      permissionsVersion: 0,
       sessionResolved: true,
       signIn: (userId) =>
         set({
@@ -140,6 +144,8 @@ export const useAppStore = create<AppState>()(
       closeProductForm: () =>
         set({ productFormOpen: false, productFormProductId: null }),
       setHydrated: (hydrated) => set({ hydrated }),
+      bumpPermissions: () =>
+        set((state) => ({ permissionsVersion: state.permissionsVersion + 1 })),
     }),
     {
       name: "tpgroup-erp-demo-state",
