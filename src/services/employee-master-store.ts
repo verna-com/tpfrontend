@@ -43,7 +43,7 @@ const employee = (
   fullName: string,
   designation: string,
   department: string,
-  branch: { location: string; code: string },
+  branch: { location: string; code: string; attendance: string },
   rest: Partial<EmployeeRecord> = {},
 ): EmployeeRecord => ({
   id,
@@ -54,6 +54,7 @@ const employee = (
   companyName: "TP Group Builders",
   location: branch.location,
   branchCode: branch.code,
+  attendanceLocation: branch.attendance,
   biometricId: `BIO${employeeCode.replace("EMP", "")}`,
   email: `${fullName.toLowerCase().replace(/[^a-z]+/g, ".")}@tpgroup.in`,
   phone: "+91 90000 00000",
@@ -65,9 +66,21 @@ const employee = (
   ...rest,
 });
 
-const klp = { location: "Kalpetta", code: "KLP" };
-const sby = { location: "Sulthan Bathery", code: "SBY" };
-const clt = { location: "Calicut", code: "CLT" };
+const klp = {
+  location: "Kalpetta",
+  code: "KLP",
+  attendance: "Kalpetta – Head office",
+};
+const sby = {
+  location: "Sulthan Bathery",
+  code: "SBY",
+  attendance: "Sulthan Bathery – Branch office",
+};
+const clt = {
+  location: "Calicut",
+  code: "CLT",
+  attendance: "Calicut – Branch office",
+};
 
 const employees: EmployeeRecord[] = [
   employee(

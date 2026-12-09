@@ -28,6 +28,8 @@ export interface EmployeeRecord {
   location: string;
   branchCode: string;
   biometricId: string;
+  /** Office or site where the employee punches attendance. */
+  attendanceLocation: string;
   email: string;
   phone: string;
   bloodGroup: string;
