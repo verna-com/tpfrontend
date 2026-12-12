@@ -331,54 +331,23 @@ export const sections: NavSection[] = [
               "masters:manage",
             ),
           ]),
-          page(
-            "tax-masters",
-            p.productTaxMaster,
-            "Receipt",
-            [
-              tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
-              tab(
-                p.productCategoryMaster,
-                "/masters/product-categories",
-                "masters:manage",
-              ),
-              tab(
-                p.productSubcategoryMaster,
-                "/masters/product-subcategories",
-                "masters:manage",
-              ),
-              tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
-              tab(p.discountMaster, "/masters/discounts", "masters:manage"),
-            ],
-            undefined,
-            [
-              page("tax-gst-rates", p.gstRateMaster, "Receipt", [
-                tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
-              ]),
-              page("tax-categories", p.productCategoryMaster, "Tags", [
-                tab(
-                  p.productCategoryMaster,
-                  "/masters/product-categories",
-                  "masters:manage",
-                ),
-              ]),
-              page("tax-subcategories", p.productSubcategoryMaster, "Tags", [
-                tab(
-                  p.productSubcategoryMaster,
-                  "/masters/product-subcategories",
-                  "masters:manage",
-                ),
-              ]),
-              page("tax-hsn", p.hsnMaster, "ClipboardList", [
-                tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
-              ]),
-              page("tax-discounts", p.discountMaster, "CircleDollarSign", [
-                tab(p.discountMaster, "/masters/discounts", "masters:manage"),
-              ]),
-            ],
-          ),
         ],
       ),
+      page("tax-masters", p.productTaxMaster, "Receipt", [
+        tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
+        tab(
+          p.productCategoryMaster,
+          "/masters/product-categories",
+          "masters:manage",
+        ),
+        tab(
+          p.productSubcategoryMaster,
+          "/masters/product-subcategories",
+          "masters:manage",
+        ),
+        tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
+        tab(p.discountMaster, "/masters/discounts", "masters:manage"),
+      ]),
       page(
         "settings",
         p.settings,
