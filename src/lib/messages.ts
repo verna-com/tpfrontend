@@ -167,6 +167,7 @@ export const messages = {
     companyMaster: "Company master",
     branchMaster: "Branch master",
     departmentMaster: "Department master",
+    productTaxMaster: "Product & tax master",
     gstRateMaster: "GST rate master",
     productCategoryMaster: "Product category master",
     productSubcategoryMaster: "Product subcategory master",
