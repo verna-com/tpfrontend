@@ -17,6 +17,7 @@ import {
   useProducts,
   useVariants,
 } from "@/hooks/use-product-master";
+import { useProductCategories } from "@/hooks/use-product-tax-master";
 import type { ListOptions } from "@/hooks/use-query-scope";
 import { countWhere } from "@/lib/collections";
 import { messages } from "@/lib/messages";
@@ -29,12 +30,34 @@ export function useProductListData(query: ListOptions, canViewCost: boolean) {
   const variants = useVariants({ page: 1, pageSize: 2000 });
   const prices = usePriceEntries({ page: 1, pageSize: 9000 });
   const categories = useCategories({ page: 1, pageSize: 300 });
+  // The form picks categories from the product category master, so the list
+  // resolves both kinds of category id.
+  const masterCategories = useProductCategories();
   const brands = useBrands({ page: 1, pageSize: 300 });
   const priceLists = usePriceLists({ page: 1, pageSize: 100 });
   const defaultPriceList = priceLists.data?.rows.find((item) => item.isDefault);
   const defaultPriceListId = defaultPriceList?.id;
 
-  const categoryNames = useNames(categories.data?.rows);
+  const masterCategoryRows = useMemo(
+    () => masterCategories.data ?? [],
+    [masterCategories.data],
+  );
+  const categoryNames = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const row of categories.data?.rows ?? []) map.set(row.id, row.name);
+    for (const row of masterCategoryRows) map.set(row.id, row.name);
+    return map;
+  }, [categories.data?.rows, masterCategoryRows]);
+  const categoryOptions = useMemo(() => {
+    const catalogRows = categories.data?.rows ?? [];
+    const names = new Set(catalogRows.map((row) => row.name.toLowerCase()));
+    return [
+      ...catalogRows.map((row) => ({ id: row.id, name: row.name })),
+      ...masterCategoryRows
+        .filter((row) => !names.has(row.name.toLowerCase()))
+        .map((row) => ({ id: row.id, name: row.name })),
+    ];
+  }, [categories.data?.rows, masterCategoryRows]);
   const brandNames = useNames(brands.data?.rows);
   const divisionNames = useNames(accessibleDivisions);
   const variantMap = useMemo(() => {
@@ -138,7 +161,7 @@ export function useProductListData(query: ListOptions, canViewCost: boolean) {
     metricsLoading,
     defaultPriceList,
     accessibleDivisions,
-    categories: categories.data?.rows ?? [],
+    categories: categoryOptions,
     brands: brands.data?.rows ?? [],
     priceLists: priceLists.data?.rows ?? [],
   };

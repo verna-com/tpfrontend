@@ -9,6 +9,7 @@ import { InventoryTab } from "@/features/products/form/inventory-tab";
 import { MediaTab } from "@/features/products/form/media-tab";
 import { PricingTab } from "@/features/products/form/pricing-tab";
 import { TaxTab } from "@/features/products/form/tax-tab";
+import { TilePackagingTab } from "@/features/products/form/tile-packaging-tab";
 import {
   UnitsTab,
   useConversionDraft,
@@ -126,6 +127,7 @@ export function ProductForm({
           <TabsTrigger value="pricing">
             {messages.productMaster.tabs.pricing}
           </TabsTrigger>
+          <TabsTrigger value="tile">Tile &amp; packing</TabsTrigger>
           <TabsTrigger value="tax">{messages.productMaster.tax}</TabsTrigger>
           <TabsTrigger value="inventory">
             {messages.productMaster.inventorySettings}
@@ -139,6 +141,7 @@ export function ProductForm({
             control={control}
             setValue={setValue}
             categories={options.categories}
+            subcategories={options.subcategories}
             brands={options.brands}
             catalogScope={watched.catalogScope}
           />
@@ -170,9 +173,13 @@ export function ProductForm({
         <TabsContent value="pricing">
           <PricingTab priceLists={options.priceLists} />
         </TabsContent>
+        <TabsContent value="tile">
+          <TilePackagingTab control={control} />
+        </TabsContent>
         <TabsContent value="tax">
           <TaxTab
             control={control}
+            setValue={setValue}
             hsnCodes={options.hsnCodes}
             taxRates={options.taxRates}
           />

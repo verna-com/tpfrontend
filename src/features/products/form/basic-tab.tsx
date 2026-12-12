@@ -5,6 +5,7 @@ import {
   Controller,
   type Control,
   type UseFormSetValue,
+  useWatch,
 } from "react-hook-form";
 import { FormField } from "@/components/shared/form-field";
 import {
@@ -14,7 +15,7 @@ import {
 import { useCompany, useDivision } from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
 import type { ProductValues } from "@/types/product-master.schemas";
-import type { Brand, Category } from "@/types/product-master";
+import type { Brand } from "@/types/product-master";
 import {
   Card,
   CardContent,
@@ -29,22 +30,33 @@ import {
   SelectValue,
 } from "@/components/ui/primitives";
 
+type MasterOption = { id: string; name: string };
+type SubcategoryOption = MasterOption & { categoryId: string };
+
 export function BasicTab({
   control,
   setValue,
   categories,
+  subcategories,
   brands,
   catalogScope,
 }: {
   control: Control<ProductValues>;
   setValue: UseFormSetValue<ProductValues>;
-  categories: Category[];
+  /** Category and subcategory options come from the product masters. */
+  categories: MasterOption[];
+  subcategories: SubcategoryOption[];
   brands: Brand[];
   catalogScope: ProductValues["catalogScope"];
 }) {
   const { company, isGroupView } = useCompany();
   const { accessibleDivisions } = useDivision();
   const catalogScopeId = useId();
+  const categoryId = useWatch({ control, name: "categoryId" }) ?? "";
+  // Only the subcategories of the chosen category, as the master requires.
+  const subcategoryOptions = subcategories.filter(
+    (subcategory) => !categoryId || subcategory.categoryId === categoryId,
+  );
 
   return (
     <Card>
@@ -74,7 +86,6 @@ export function BasicTab({
             label: division.name,
           }))}
           onChange={() => {
-            setValue("categoryId", "");
             setValue("brandId", "");
           }}
         />
@@ -85,6 +96,16 @@ export function BasicTab({
           options={categories.map((category) => ({
             value: category.id,
             label: category.name,
+          }))}
+          onChange={() => setValue("subcategoryId", "")}
+        />
+        <ChoiceField
+          control={control}
+          name="subcategoryId"
+          label={messages.productMaster.subcategory}
+          options={subcategoryOptions.map((subcategory) => ({
+            value: subcategory.id,
+            label: subcategory.name,
           }))}
         />
         <ChoiceField

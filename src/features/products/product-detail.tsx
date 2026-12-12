@@ -25,6 +25,7 @@ import {
   useUpdateProduct,
   useVariants,
 } from "@/hooks/use-product-master";
+import { useProductCategories } from "@/hooks/use-product-tax-master";
 import { useEffectiveDemoUser, useDivision } from "@/hooks/use-org-context";
 import { useLocaleSettings } from "@/hooks/use-locale-settings";
 import { useStockBalances } from "@/hooks/use-inventory";
@@ -96,9 +97,13 @@ export function ProductDetail({ productId }: { productId: string }) {
     warrantyMonths: number;
   } | null>(null);
 
+  const masterCategories = useProductCategories();
   const categoryName = product
     ? (categoriesQuery.data?.rows.find((item) => item.id === product.categoryId)
-        ?.name ?? messages.common.unavailable)
+        ?.name ??
+      masterCategories.data?.find((item) => item.id === product.categoryId)
+        ?.name ??
+      messages.common.unavailable)
     : messages.common.unavailable;
   const brandName = product
     ? (brandsQuery.data?.rows.find((item) => item.id === product.brandId)

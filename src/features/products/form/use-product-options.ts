@@ -1,36 +1,44 @@
 "use client";
 
 import {
-  useAttributes,
   useBrands,
-  useCategories,
-  useHsnCodes,
+  useAttributes,
   usePriceLists,
-  useTaxRates,
   useUnits,
   useVariants,
 } from "@/hooks/use-product-master";
+import {
+  useGstRates,
+  useHsnCodes,
+  useProductCategories,
+  useProductSubcategories,
+} from "@/hooks/use-product-tax-master";
 
 /**
  * Lookup lists for every tab, fetched up front so a tab opens with its
- * options ready. Division-bound lists follow the chosen division.
+ * options ready. Category, subcategory, HSN and GST options come from the
+ * Admin > Masters > Product & tax master records.
  */
 export function useProductOptions(
   divisionId: string,
   productId: string | undefined,
 ) {
-  const categoriesQuery = useCategories({ pageSize: 200 });
+  const categoriesQuery = useProductCategories();
+  const subcategoriesQuery = useProductSubcategories();
+  const hsnQuery = useHsnCodes();
+  const ratesQuery = useGstRates();
   const brandsQuery = useBrands({ pageSize: 200 });
   const unitsQuery = useUnits({ pageSize: 200 });
   const attributesQuery = useAttributes({ pageSize: 200 });
-  const taxRatesQuery = useTaxRates({ pageSize: 200 });
-  const hsnQuery = useHsnCodes({ pageSize: 200 });
   const priceListsQuery = usePriceLists({ pageSize: 200 });
   const variantsQuery = useVariants({ pageSize: 500 });
 
   return {
-    categories: (categoriesQuery.data?.rows ?? []).filter(
-      (category) => !divisionId || category.divisionId === divisionId,
+    categories: (categoriesQuery.data ?? []).filter(
+      (category) => category.status === "active",
+    ),
+    subcategories: (subcategoriesQuery.data ?? []).filter(
+      (subcategory) => subcategory.status === "active",
     ),
     brands: (brandsQuery.data?.rows ?? []).filter(
       (brand) => !divisionId || brand.divisionIds.includes(divisionId),
@@ -42,10 +50,10 @@ export function useProductOptions(
       (variant) => variant.productId === productId,
     ),
     units: unitsQuery.data?.rows ?? [],
-    taxRates: (taxRatesQuery.data?.rows ?? []).filter(
-      (taxRate) => taxRate.isActive,
+    hsnCodes: (hsnQuery.data ?? []).filter((hsn) => hsn.status === "active"),
+    taxRates: (ratesQuery.data ?? []).filter(
+      (rate) => rate.status === "active",
     ),
-    hsnCodes: hsnQuery.data?.rows ?? [],
     priceLists: priceListsQuery.data?.rows ?? [],
   };
 }

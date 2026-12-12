@@ -348,7 +348,6 @@ export const sections: NavSection[] = [
                 "masters:manage",
               ),
               tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
-              tab(p.productMaster, "/masters/product-master", "masters:manage"),
               tab(p.discountMaster, "/masters/discounts", "masters:manage"),
             ],
             undefined,
@@ -372,13 +371,6 @@ export const sections: NavSection[] = [
               ]),
               page("tax-hsn", p.hsnMaster, "ClipboardList", [
                 tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
-              ]),
-              page("tax-products", p.productMaster, "Package", [
-                tab(
-                  p.productMaster,
-                  "/masters/product-master",
-                  "masters:manage",
-                ),
               ]),
               page("tax-discounts", p.discountMaster, "CircleDollarSign", [
                 tab(p.discountMaster, "/masters/discounts", "masters:manage"),

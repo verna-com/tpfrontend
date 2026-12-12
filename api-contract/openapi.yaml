@@ -6774,7 +6774,7 @@ components:
       additionalProperties: false
     Product:
       type: object
-      properties: &a186
+      properties: &a207
         id:
           type: string
         name: &a162
@@ -6837,6 +6837,49 @@ components:
           type: string
         stockUnit: &a185
           type: string
+        subcategoryId: &a186
+          type: string
+          description: Subcategory from the product subcategory master.
+        tileMaterial: &a187
+          type: string
+        tileSize: &a188
+          type: string
+        tileLength: &a189
+          type: string
+        tileWidth: &a190
+          type: string
+        tileThickness: &a191
+          type: string
+        surfaceFinish: &a192
+          type: string
+        design: &a193
+          type: string
+        colour: &a194
+          type: string
+        shape: &a195
+          type: string
+        grade: &a196
+          type: string
+        usage: &a197
+          type: string
+        edgeType: &a198
+          type: string
+        conversionFactor: &a199
+          type: number
+        piecesPerBox: &a200
+          type: number
+        sqftPerBox: &a201
+          type: number
+        sqmPerBox: &a202
+          type: number
+        boxesPerPallet: &a203
+          type: number
+        grossWeight: &a204
+          type: number
+        netWeight: &a205
+          type: number
+        packagingType: &a206
+          type: string
       required:
         - id
         - name
@@ -6891,6 +6934,27 @@ components:
         saleUnit: *a183
         purchaseUnit: *a184
         stockUnit: *a185
+        subcategoryId: *a186
+        tileMaterial: *a187
+        tileSize: *a188
+        tileLength: *a189
+        tileWidth: *a190
+        tileThickness: *a191
+        surfaceFinish: *a192
+        design: *a193
+        colour: *a194
+        shape: *a195
+        grade: *a196
+        usage: *a197
+        edgeType: *a198
+        conversionFactor: *a199
+        piecesPerBox: *a200
+        sqftPerBox: *a201
+        sqmPerBox: *a202
+        boxesPerPallet: *a203
+        grossWeight: *a204
+        netWeight: *a205
+        packagingType: *a206
       required:
         - name
         - description
@@ -6973,7 +7037,7 @@ components:
           minimum: 0
     ProductPatch:
       type: object
-      properties: *a186
+      properties: *a207
       additionalProperties: false
       description: Partial Product; omitted fields are unchanged.
     ProductStatus:
@@ -8513,16 +8577,16 @@ components:
         - service
     TaxRate:
       type: object
-      properties: &a191
+      properties: &a212
         id:
           type: string
-        name: &a187
+        name: &a208
           type: string
-        gstPercent: &a188
+        gstPercent: &a209
           type: number
-        cessPercent: &a189
+        cessPercent: &a210
           type: number
-        isActive: &a190
+        isActive: &a211
           type: boolean
       required:
         - id
@@ -8534,10 +8598,10 @@ components:
     TaxRateCreate:
       type: object
       properties:
-        name: *a187
-        gstPercent: *a188
-        cessPercent: *a189
-        isActive: *a190
+        name: *a208
+        gstPercent: *a209
+        cessPercent: *a210
+        isActive: *a211
       required:
         - name
         - gstPercent
@@ -8567,19 +8631,19 @@ components:
           minimum: 0
     TaxRatePatch:
       type: object
-      properties: *a191
+      properties: *a212
       additionalProperties: false
       description: Partial TaxRate; omitted fields are unchanged.
     Unit:
       type: object
-      properties: &a195
+      properties: &a216
         id:
           type: string
-        name: &a192
+        name: &a213
           type: string
-        symbol: &a193
+        symbol: &a214
           type: string
-        type: &a194
+        type: &a215
           $ref: "#/components/schemas/UnitType"
       required:
         - id
@@ -8603,9 +8667,9 @@ components:
     UnitCreate:
       type: object
       properties:
-        name: *a192
-        symbol: *a193
-        type: *a194
+        name: *a213
+        symbol: *a214
+        type: *a215
       required:
         - name
         - symbol
@@ -8645,7 +8709,7 @@ components:
           minimum: 0
     UnitPatch:
       type: object
-      properties: *a195
+      properties: *a216
       additionalProperties: false
       description: Partial Unit; omitted fields are unchanged.
     UnitType:
@@ -8692,16 +8756,16 @@ components:
       additionalProperties: false
     Variant:
       type: object
-      properties: &a205
+      properties: &a226
         id:
           type: string
-        productId: &a196
+        productId: &a217
           type: string
-        sku: &a197
+        sku: &a218
           type: string
-        barcode: &a198
+        barcode: &a219
           type: string
-        attributeValues: &a199
+        attributeValues: &a220
           type: object
           additionalProperties:
             anyOf:
@@ -8710,19 +8774,19 @@ components:
               - type: array
                 items:
                   type: string
-        unitOverrides: &a200
+        unitOverrides: &a221
           type: object
           additionalProperties:
             type: string
-        images: &a201
+        images: &a222
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        status: &a202
+        status: &a223
           $ref: "#/components/schemas/VariantStatus"
-        costPrice: &a203
+        costPrice: &a224
           $ref: "#/components/schemas/Paise"
-        stockSettings: &a204
+        stockSettings: &a225
           type: object
           additionalProperties:
             $ref: "#/components/schemas/BranchStockSettings"
@@ -8741,15 +8805,15 @@ components:
     VariantCreate:
       type: object
       properties:
-        productId: *a196
-        sku: *a197
-        barcode: *a198
-        attributeValues: *a199
-        unitOverrides: *a200
-        images: *a201
-        status: *a202
-        costPrice: *a203
-        stockSettings: *a204
+        productId: *a217
+        sku: *a218
+        barcode: *a219
+        attributeValues: *a220
+        unitOverrides: *a221
+        images: *a222
+        status: *a223
+        costPrice: *a224
+        stockSettings: *a225
       required:
         - productId
         - sku
@@ -8784,7 +8848,7 @@ components:
           minimum: 0
     VariantPatch:
       type: object
-      properties: *a205
+      properties: *a226
       additionalProperties: false
       description: Partial Variant; omitted fields are unchanged.
     VariantStatus:

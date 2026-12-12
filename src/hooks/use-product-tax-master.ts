@@ -7,7 +7,6 @@ import type {
   GstRateInput,
   HsnCodeInput,
   ProductCategoryInput,
-  ProductRecordInput,
   ProductSubcategoryInput,
 } from "@/types/product-tax-master";
 
@@ -85,16 +84,6 @@ export function useSaveHsnCode() {
   );
 }
 
-export function useProductRecords() {
-  return useMasterQuery("products", () => productTaxMaster.products.list());
-}
-
-export function useSaveProductRecord() {
-  return useMasterSave<ProductRecordInput, unknown>("products", (input) =>
-    productTaxMaster.products.save(input),
-  );
-}
-
 export function useDiscountRecords() {
   return useMasterQuery("discounts", () => productTaxMaster.discounts.list());
 }
@@ -113,13 +102,11 @@ export function useMasterOptions() {
   const subcategories = useProductSubcategories();
   const hsn = useHsnCodes();
   const rates = useGstRates();
-  const products = useProductRecords();
   return {
     categories: categories.data ?? [],
     subcategories: subcategories.data ?? [],
     hsnCodes: hsn.data ?? [],
     rates: rates.data ?? [],
-    products: products.data ?? [],
     categoryMap: new Map((categories.data ?? []).map((row) => [row.id, row])),
     subcategoryMap: new Map(
       (subcategories.data ?? []).map((row) => [row.id, row]),

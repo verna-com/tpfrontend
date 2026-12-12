@@ -102,6 +102,30 @@ export interface Product {
   saleUnit: string;
   purchaseUnit: string;
   stockUnit: string;
+  /** Subcategory from the product subcategory master. */
+  subcategoryId?: string;
+  // Tile specifications, from the product master requirement.
+  tileMaterial?: string;
+  tileSize?: string;
+  tileLength?: string;
+  tileWidth?: string;
+  tileThickness?: string;
+  surfaceFinish?: string;
+  design?: string;
+  colour?: string;
+  shape?: string;
+  grade?: string;
+  usage?: string;
+  edgeType?: string;
+  // Packing and weights.
+  conversionFactor?: number;
+  piecesPerBox?: number;
+  sqftPerBox?: number;
+  sqmPerBox?: number;
+  boxesPerPallet?: number;
+  grossWeight?: number;
+  netWeight?: number;
+  packagingType?: string;
 }
 
 export interface Variant {

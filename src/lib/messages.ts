@@ -576,6 +576,7 @@ export const messages = {
     discontinued: "Discontinued",
     division: "Division",
     category: "Category",
+    subcategory: "Subcategory",
     brand: "Brand",
     tracking: "Tracking",
     batch: "Batch tracked",

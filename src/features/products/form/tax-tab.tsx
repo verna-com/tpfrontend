@@ -1,10 +1,14 @@
 "use client";
 
-import { Controller, type Control } from "react-hook-form";
+import {
+  Controller,
+  type Control,
+  type UseFormSetValue,
+} from "react-hook-form";
 import { ChoiceSelect } from "@/features/products/form/choice-select";
 import { messages } from "@/lib/messages";
 import type { ProductValues } from "@/types/product-master.schemas";
-import type { HSNCode, TaxRate } from "@/types/product-master";
+import type { GstRate, HsnCode } from "@/types/product-tax-master";
 import {
   Card,
   CardContent,
@@ -16,12 +20,15 @@ import {
 
 export function TaxTab({
   control,
+  setValue,
   hsnCodes,
   taxRates,
 }: {
   control: Control<ProductValues>;
-  hsnCodes: HSNCode[];
-  taxRates: TaxRate[];
+  setValue: UseFormSetValue<ProductValues>;
+  /** HSN codes and GST rates from the Admin > Masters records. */
+  hsnCodes: HsnCode[];
+  taxRates: GstRate[];
 }) {
   return (
     <Card>
@@ -39,9 +46,13 @@ export function TaxTab({
             <ChoiceSelect
               label={messages.productMaster.taxCode}
               value={field.value || "none"}
-              onChange={(value) =>
-                field.onChange(value === "none" ? "" : value)
-              }
+              onChange={(value) => {
+                const code = value === "none" ? "" : value;
+                field.onChange(code);
+                // The HSN master gives the default GST rate for this code.
+                const hsn = hsnCodes.find((row) => row.code === code);
+                if (hsn?.gstRateId) setValue("taxId", hsn.gstRateId);
+              }}
               options={hsnCodes.map((hsn) => ({
                 value: hsn.code,
                 label: `${hsn.code} · ${hsn.description}`,
@@ -61,9 +72,9 @@ export function TaxTab({
               onChange={(value) =>
                 field.onChange(value === "none" ? "" : value)
               }
-              options={taxRates.map((tax) => ({
-                value: tax.id,
-                label: `${tax.name} (${tax.gstPercent}%)`,
+              options={taxRates.map((rate) => ({
+                value: rate.id,
+                label: `${rate.code} (${rate.percent}%)`,
               }))}
               error={fieldState.error?.message}
               allowNone
