@@ -491,6 +491,39 @@ export const httpServices: Services = {
       remove: async () => notOnApi("Employee management"),
     },
   },
+  // Tax, category, HSN, product and discount masters run on the demo store.
+  productTaxMaster: {
+    gstRates: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
+    categories: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
+    subcategories: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
+    hsnCodes: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
+    products: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
+    discounts: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
+  },
   // Organisation master runs on the demo store; the API has no endpoints yet.
   organisationMaster: {
     companies: {

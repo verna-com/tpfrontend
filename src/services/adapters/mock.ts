@@ -3,6 +3,7 @@ import * as attendance from "@/services/attendance-services";
 import { auditLogService } from "@/services/administration-services";
 import { employeeMasterService } from "@/services/employee-master-store";
 import { organisationMasterService } from "@/services/organisation-master-store";
+import { productTaxMasterService } from "@/services/product-tax-master-store";
 import { hrService } from "@/services/hr-services";
 import { demoGrants, resolveDemoIdentity } from "@/services/demo-session";
 import { useAppStore } from "@/store/use-app-store";
@@ -537,6 +538,38 @@ export const mockServices: Services = {
       list: () => organisationMasterService.listDepartments(),
       save: (input) => organisationMasterService.saveDepartment(input),
       remove: (id) => organisationMasterService.removeDepartment(id),
+    },
+  },
+  productTaxMaster: {
+    gstRates: {
+      list: () => productTaxMasterService.listGstRates(),
+      save: (input) => productTaxMasterService.saveGstRate(input),
+      remove: (id) => productTaxMasterService.removeGstRate(id),
+    },
+    categories: {
+      list: () => productTaxMasterService.listCategories(),
+      save: (input) => productTaxMasterService.saveCategory(input),
+      remove: (id) => productTaxMasterService.removeCategory(id),
+    },
+    subcategories: {
+      list: () => productTaxMasterService.listSubcategories(),
+      save: (input) => productTaxMasterService.saveSubcategory(input),
+      remove: (id) => productTaxMasterService.removeSubcategory(id),
+    },
+    hsnCodes: {
+      list: () => productTaxMasterService.listHsnCodes(),
+      save: (input) => productTaxMasterService.saveHsnCode(input),
+      remove: (id) => productTaxMasterService.removeHsnCode(id),
+    },
+    products: {
+      list: () => productTaxMasterService.listProducts(),
+      save: (input) => productTaxMasterService.saveProduct(input),
+      remove: (id) => productTaxMasterService.removeProduct(id),
+    },
+    discounts: {
+      list: () => productTaxMasterService.listDiscounts(),
+      save: (input) => productTaxMasterService.saveDiscount(input),
+      remove: (id) => productTaxMasterService.removeDiscount(id),
     },
   },
   reporting: {

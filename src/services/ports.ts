@@ -35,6 +35,20 @@ import type {
   OrganisationDepartment,
 } from "@/types/organisation-master";
 import type {
+  DiscountRecord,
+  DiscountRecordInput,
+  GstRate,
+  GstRateInput,
+  HsnCode,
+  HsnCodeInput,
+  ProductCategory,
+  ProductCategoryInput,
+  ProductRecord,
+  ProductRecordInput,
+  ProductSubcategory,
+  ProductSubcategoryInput,
+} from "@/types/product-tax-master";
+import type {
   EmployeeInput,
   EmployeeRecord,
   MasterKind,
@@ -520,6 +534,40 @@ export interface OrganisationMasterPort {
   };
 }
 
+/** Tax, category, HSN, product and discount masters. */
+export interface ProductTaxMasterPort {
+  gstRates: {
+    list(): Promise<GstRate[]>;
+    save(input: GstRateInput): Promise<GstRate>;
+    remove(id: string): Promise<void>;
+  };
+  categories: {
+    list(): Promise<ProductCategory[]>;
+    save(input: ProductCategoryInput): Promise<ProductCategory>;
+    remove(id: string): Promise<void>;
+  };
+  subcategories: {
+    list(): Promise<ProductSubcategory[]>;
+    save(input: ProductSubcategoryInput): Promise<ProductSubcategory>;
+    remove(id: string): Promise<void>;
+  };
+  hsnCodes: {
+    list(): Promise<HsnCode[]>;
+    save(input: HsnCodeInput): Promise<HsnCode>;
+    remove(id: string): Promise<void>;
+  };
+  products: {
+    list(): Promise<ProductRecord[]>;
+    save(input: ProductRecordInput): Promise<ProductRecord>;
+    remove(id: string): Promise<void>;
+  };
+  discounts: {
+    list(): Promise<DiscountRecord[]>;
+    save(input: DiscountRecordInput): Promise<DiscountRecord>;
+    remove(id: string): Promise<void>;
+  };
+}
+
 export interface AdminPort {
   companies: {
     list(): Promise<Company[]>;
@@ -554,6 +602,7 @@ export interface Services {
   administration: AdministrationPort;
   employeeMaster: EmployeeMasterPort;
   organisationMaster: OrganisationMasterPort;
+  productTaxMaster: ProductTaxMasterPort;
   reporting: ReportingPort;
   dashboard: DashboardPort;
   admin: AdminPort;
