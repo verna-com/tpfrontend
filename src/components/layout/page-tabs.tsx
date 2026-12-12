@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
-import { locate, routeFor, visibleSections } from "@/lib/navigation";
+import { locate, pagesOf, routeFor, visibleSections } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 /** Pill tabs for pages that group several views, e.g. Orders · Challans. */
@@ -14,7 +14,8 @@ export function PageTabs() {
   const { sectionId, pageId } = locate(pathname);
   const navPage = visibleSections(user)
     .find((section) => section.id === sectionId)
-    ?.pages.find((item) => item.id === pageId);
+    ?.pages.flatMap(pagesOf)
+    .find((item) => item.id === pageId);
   if (!navPage || navPage.tabs.length < 2) return null;
   const activeHref = routeFor(pathname)?.prefix;
   return (

@@ -27,6 +27,14 @@ import type {
 } from "@/types/accounts";
 import type { AuditEntry } from "@/types/administration";
 import type {
+  BranchInput,
+  CompanyInput,
+  DepartmentInput,
+  OrganisationBranch,
+  OrganisationCompany,
+  OrganisationDepartment,
+} from "@/types/organisation-master";
+import type {
   EmployeeInput,
   EmployeeRecord,
   MasterKind,
@@ -493,6 +501,25 @@ export interface EmployeeMasterPort {
   };
 }
 
+/** Organisation master: company, branch and department records. */
+export interface OrganisationMasterPort {
+  companies: {
+    list(): Promise<OrganisationCompany[]>;
+    save(input: CompanyInput): Promise<OrganisationCompany>;
+    remove(id: string): Promise<void>;
+  };
+  branches: {
+    list(): Promise<OrganisationBranch[]>;
+    save(input: BranchInput): Promise<OrganisationBranch>;
+    remove(id: string): Promise<void>;
+  };
+  departments: {
+    list(): Promise<OrganisationDepartment[]>;
+    save(input: DepartmentInput): Promise<OrganisationDepartment>;
+    remove(id: string): Promise<void>;
+  };
+}
+
 export interface AdminPort {
   companies: {
     list(): Promise<Company[]>;
@@ -526,6 +553,7 @@ export interface Services {
   hr: HrPort;
   administration: AdministrationPort;
   employeeMaster: EmployeeMasterPort;
+  organisationMaster: OrganisationMasterPort;
   reporting: ReportingPort;
   dashboard: DashboardPort;
   admin: AdminPort;

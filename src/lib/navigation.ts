@@ -22,6 +22,8 @@ export interface NavPage {
   tabs: NavTab[];
   /** Deeper routes owned by this page (detail and edit screens). */
   matches?: { prefix: string; permission: Permission }[];
+  /** Sub-pages listed under this page in the sidebar, e.g. Organisation master. */
+  children?: NavPage[];
 }
 
 export type SectionId =
@@ -55,7 +57,15 @@ const page = (
   icon: IconName,
   tabs: NavTab[],
   matches?: NavPage["matches"],
-): NavPage => ({ id, label, icon, tabs, ...(matches ? { matches } : {}) });
+  children?: NavPage[],
+): NavPage => ({
+  id,
+  label,
+  icon,
+  tabs,
+  ...(matches ? { matches } : {}),
+  ...(children ? { children } : {}),
+});
 const single = (
   id: string,
   label: string,
@@ -287,17 +297,42 @@ export const sections: NavSection[] = [
     label: messages.sections.admin,
     icon: "Settings",
     pages: [
-      page("masters", p.masters, "Tags", [
-        tab(p.categories, "/masters/categories", "masters:manage"),
-        tab(p.brands, "/masters/brands", "masters:manage"),
-        tab(p.units, "/masters/units", "masters:manage"),
-        tab(p.attributes, "/masters/attributes", "masters:manage"),
-        tab(p.taxHsn, "/masters/taxes", "taxes:manage"),
-        tab(p.priceLists, "/masters/price-lists", "masters:manage"),
-        tab(p.divisions, "/masters/divisions", "masters:manage"),
-        tab(p.branches, "/masters/branches", "masters:manage"),
-        tab(p.locations, "/masters/locations", "masters:manage"),
-      ]),
+      page(
+        "masters",
+        p.masters,
+        "Tags",
+        [
+          tab(p.categories, "/masters/categories", "masters:manage"),
+          tab(p.brands, "/masters/brands", "masters:manage"),
+          tab(p.units, "/masters/units", "masters:manage"),
+          tab(p.attributes, "/masters/attributes", "masters:manage"),
+          tab(p.taxHsn, "/masters/taxes", "taxes:manage"),
+          tab(p.priceLists, "/masters/price-lists", "masters:manage"),
+          tab(p.divisions, "/masters/divisions", "masters:manage"),
+          tab(p.branches, "/masters/branches", "masters:manage"),
+          tab(p.locations, "/masters/locations", "masters:manage"),
+        ],
+        undefined,
+        [
+          page("organisation", p.organisationMaster, "Building2", [
+            tab(
+              p.companyMaster,
+              "/masters/organisation/company",
+              "masters:manage",
+            ),
+            tab(
+              p.branchMaster,
+              "/masters/organisation/branch",
+              "masters:manage",
+            ),
+            tab(
+              p.departmentMaster,
+              "/masters/organisation/department",
+              "masters:manage",
+            ),
+          ]),
+        ],
+      ),
       page(
         "settings",
         p.settings,
@@ -328,24 +363,34 @@ interface RouteRule {
   page: NavPage | null;
 }
 
+/** A page and every sub-page below it, in menu order. */
+export function pagesOf(navPage: NavPage): NavPage[] {
+  return [
+    navPage,
+    ...(navPage.children ?? []).flatMap((child) => pagesOf(child)),
+  ];
+}
+
 const routeRules: RouteRule[] = [
   ...sections.flatMap((section) =>
-    section.pages.flatMap((navPage) => [
-      ...navPage.tabs.map((item) => ({
-        prefix: item.href,
-        exact: false,
-        permission: item.permission,
-        section: section.id,
-        page: navPage,
-      })),
-      ...(navPage.matches ?? []).map((match) => ({
-        prefix: match.prefix,
-        exact: false,
-        permission: match.permission,
-        section: section.id,
-        page: navPage,
-      })),
-    ]),
+    section.pages.flatMap((navPage) =>
+      pagesOf(navPage).flatMap((item) => [
+        ...item.tabs.map((tabItem) => ({
+          prefix: tabItem.href,
+          exact: false,
+          permission: tabItem.permission,
+          section: section.id,
+          page: item,
+        })),
+        ...(item.matches ?? []).map((match) => ({
+          prefix: match.prefix,
+          exact: false,
+          permission: match.permission,
+          section: section.id,
+          page: item,
+        })),
+      ]),
+    ),
   ),
   ...globalRoutes.map((route) => ({
     ...route,
@@ -376,17 +421,22 @@ export function canOpenRoute(user: User | null, pathname: string): boolean {
 
 /** Sections, pages and tabs this user may open, empty ones removed. */
 export function visibleSections(user: User | null): NavSection[] {
+  const visiblePage = (navPage: NavPage): NavPage | null => {
+    const tabs = navPage.tabs.filter((item) =>
+      hasPermission(user, item.permission),
+    );
+    const children = (navPage.children ?? [])
+      .map(visiblePage)
+      .filter((child): child is NavPage => child !== null);
+    if (tabs.length === 0 && children.length === 0) return null;
+    return { ...navPage, tabs, children };
+  };
   return sections
     .map((section) => ({
       ...section,
       pages: section.pages
-        .map((navPage) => ({
-          ...navPage,
-          tabs: navPage.tabs.filter((item) =>
-            hasPermission(user, item.permission),
-          ),
-        }))
-        .filter((navPage) => navPage.tabs.length > 0),
+        .map(visiblePage)
+        .filter((navPage): navPage is NavPage => navPage !== null),
     }))
     .filter((section) => section.pages.length > 0);
 }
@@ -419,13 +469,15 @@ export interface NavGroup {
 export const navigation: NavGroup[] = sections.map((section) => ({
   label: section.label,
   items: section.pages.flatMap((navPage) =>
-    navPage.tabs.map((item) => ({
-      ...(navPage.tabs.length > 1 && item.label !== navPage.label
-        ? { label: item.label, page: navPage.label }
-        : { label: navPage.label }),
-      href: item.href,
-      icon: navPage.icon,
-      permission: item.permission,
-    })),
+    pagesOf(navPage).flatMap((item) =>
+      item.tabs.map((tabItem) => ({
+        ...(item.tabs.length > 1 && tabItem.label !== item.label
+          ? { label: tabItem.label, page: item.label }
+          : { label: item.label }),
+        href: tabItem.href,
+        icon: item.icon,
+        permission: tabItem.permission,
+      })),
+    ),
   ),
 }));

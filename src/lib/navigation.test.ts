@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   canOpenRoute,
   navigation,
+  pagesOf,
   routeFor,
   visibleSections,
   type SectionId,
@@ -155,7 +156,11 @@ describe("command palette", () => {
         .filter((item) => canOpenRoute(user, item.href))
         .map((item) => item.href);
       const menus = visibleSections(user).flatMap((section) =>
-        section.pages.flatMap((navPage) => navPage.tabs.map((tab) => tab.href)),
+        section.pages.flatMap((navPage) =>
+          pagesOf(navPage).flatMap((item) =>
+            item.tabs.map((tabItem) => tabItem.href),
+          ),
+        ),
       );
       expect(palette.sort()).toEqual(menus.sort());
     },

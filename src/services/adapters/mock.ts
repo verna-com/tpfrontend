@@ -2,6 +2,7 @@ import * as accounts from "@/services/accounts-services";
 import * as attendance from "@/services/attendance-services";
 import { auditLogService } from "@/services/administration-services";
 import { employeeMasterService } from "@/services/employee-master-store";
+import { organisationMasterService } from "@/services/organisation-master-store";
 import { hrService } from "@/services/hr-services";
 import { demoGrants, resolveDemoIdentity } from "@/services/demo-session";
 import { useAppStore } from "@/store/use-app-store";
@@ -519,6 +520,23 @@ export const mockServices: Services = {
       list: (kind) => employeeMasterService.listMasters(kind),
       save: (kind, input) => employeeMasterService.saveMaster(kind, input),
       remove: (kind, id) => employeeMasterService.removeMaster(kind, id),
+    },
+  },
+  organisationMaster: {
+    companies: {
+      list: () => organisationMasterService.listCompanies(),
+      save: (input) => organisationMasterService.saveCompany(input),
+      remove: (id) => organisationMasterService.removeCompany(id),
+    },
+    branches: {
+      list: () => organisationMasterService.listBranches(),
+      save: (input) => organisationMasterService.saveBranch(input),
+      remove: (id) => organisationMasterService.removeBranch(id),
+    },
+    departments: {
+      list: () => organisationMasterService.listDepartments(),
+      save: (input) => organisationMasterService.saveDepartment(input),
+      remove: (id) => organisationMasterService.removeDepartment(id),
     },
   },
   reporting: {

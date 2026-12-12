@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -18,7 +18,12 @@ import { BrandMark } from "@/components/shared/brand-mark";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 import { icons, type IconName } from "@/lib/icons";
 import { messages } from "@/lib/messages";
-import { locate, visibleSections, type NavSection } from "@/lib/navigation";
+import {
+  locate,
+  visibleSections,
+  type NavPage,
+  type NavSection,
+} from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { signOutApp } from "@/services/auth-client";
 import { useAppStore } from "@/store/use-app-store";
@@ -111,6 +116,82 @@ function PageLink({
   );
 }
 
+/** One sub-page, e.g. Organisation master, with its tabs listed below it. */
+function SubPage({
+  page,
+  pathname,
+  active,
+  onNavigate,
+}: {
+  page: NavPage;
+  pathname: string;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  const Icon = icons[page.icon];
+  // The parent keys this row by its active state, so reaching the page from
+  // another menu item opens the row without an effect.
+  const [open, setOpen] = useState(active);
+
+  return (
+    <li>
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CollapsibleTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              "flex h-8 w-full items-center gap-2 rounded-full px-2.5 text-sm transition-colors focus-visible:outline-2",
+              active
+                ? "text-foreground font-medium"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Icon
+              className="size-3.5 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <span className="min-w-0 flex-1 truncate text-left">
+              {page.label}
+            </span>
+            <icons.ChevronDown
+              className={cn(
+                "size-3.5 shrink-0 transition-transform duration-200",
+                open && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <ul className="border-border/70 mt-0.5 ml-2 space-y-0.5 border-l pt-0.5 pb-1 pl-2">
+            {page.tabs.map((item) => {
+              const current = pathname === item.href;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      "flex h-8 items-center rounded-full px-2.5 text-sm transition-colors focus-visible:outline-2",
+                      current
+                        ? "bg-primary text-primary-foreground font-medium"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </CollapsibleContent>
+      </Collapsible>
+    </li>
+  );
+}
+
 /** The section header and its pages, or a single link for one-page sections. */
 function SectionEntry({
   section,
@@ -131,6 +212,7 @@ function SectionEntry({
   onOpen: () => void;
   onNavigate?: () => void;
 }) {
+  const pathname = usePathname();
   const SectionIcon = icons[section.icon];
   const single = section.pages.length === 1;
   const firstPage = section.pages[0]!;
@@ -233,13 +315,29 @@ function SectionEntry({
         </CollapsibleTrigger>
         <CollapsibleContent>
           <ul className="border-border/70 mt-1 ml-[1.375rem] space-y-0.5 border-l pt-0.5 pb-1 pl-2">
-            {section.pages.map((page) => (
-              <PageLink
-                key={page.id}
-                page={page}
-                active={page.id === activePageId}
-                onNavigate={onNavigate}
-              />
+            {section.pages.map((navPage) => (
+              <Fragment key={navPage.id}>
+                <PageLink
+                  page={navPage}
+                  active={navPage.id === activePageId}
+                  onNavigate={onNavigate}
+                />
+                {navPage.children?.length ? (
+                  <li>
+                    <ul className="mt-0.5 space-y-0.5">
+                      {navPage.children.map((child) => (
+                        <SubPage
+                          key={`${child.id}-${child.id === activePageId}`}
+                          page={child}
+                          pathname={pathname}
+                          active={child.id === activePageId}
+                          onNavigate={onNavigate}
+                        />
+                      ))}
+                    </ul>
+                  </li>
+                ) : null}
+              </Fragment>
             ))}
           </ul>
         </CollapsibleContent>

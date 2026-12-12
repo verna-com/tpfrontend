@@ -491,6 +491,24 @@ export const httpServices: Services = {
       remove: async () => notOnApi("Employee management"),
     },
   },
+  // Organisation master runs on the demo store; the API has no endpoints yet.
+  organisationMaster: {
+    companies: {
+      list: async () => notOnApi("Organisation master"),
+      save: async () => notOnApi("Organisation master"),
+      remove: async () => notOnApi("Organisation master"),
+    },
+    branches: {
+      list: async () => notOnApi("Organisation master"),
+      save: async () => notOnApi("Organisation master"),
+      remove: async () => notOnApi("Organisation master"),
+    },
+    departments: {
+      list: async () => notOnApi("Organisation master"),
+      save: async () => notOnApi("Organisation master"),
+      remove: async () => notOnApi("Organisation master"),
+    },
+  },
   reporting: {
     run: (id, params) =>
       action("reporting.run", undefined, { params: { id }, body: params }),
