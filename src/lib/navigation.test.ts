@@ -70,7 +70,6 @@ const expectedSections: Record<string, SectionId[]> = {
     "reports",
     "attendance",
     "employees",
-    "admin",
   ],
   "hr-manager": ["home", "reports", "attendance", "employees"],
   "payroll-admin": ["home", "reports", "attendance", "employees"],

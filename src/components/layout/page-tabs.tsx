@@ -16,7 +16,9 @@ export function PageTabs() {
     .find((section) => section.id === sectionId)
     ?.pages.flatMap(pagesOf)
     .find((item) => item.id === pageId);
-  if (!navPage || navPage.tabs.length < 2) return null;
+  // Sub-pages already list these links in the sidebar, so no second copy here.
+  if (!navPage || navPage.tabs.length < 2 || navPage.children?.length)
+    return null;
   const activeHref = routeFor(pathname)?.prefix;
   return (
     <nav

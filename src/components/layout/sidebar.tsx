@@ -133,6 +133,35 @@ function SubPage({
   // another menu item opens the row without an effect.
   const [open, setOpen] = useState(active);
 
+  // A sub-page with one tab named after itself is just a link.
+  const only = page.tabs.length === 1 ? page.tabs[0] : undefined;
+  if (only?.label === page.label) {
+    const current = pathname === only.href;
+    return (
+      <li>
+        <Link
+          href={only.href}
+          onClick={onNavigate}
+          aria-current={current ? "page" : undefined}
+          title={page.label}
+          className={cn(
+            "flex h-8 items-center gap-2 rounded-full px-2.5 text-sm transition-colors focus-visible:outline-2",
+            current
+              ? "bg-primary text-primary-foreground font-medium"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          )}
+        >
+          <Icon
+            className="size-3.5 shrink-0"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className="truncate">{page.label}</span>
+        </Link>
+      </li>
+    );
+  }
+
   return (
     <li>
       <Collapsible open={open} onOpenChange={setOpen}>
@@ -330,7 +359,10 @@ function SectionEntry({
                           key={`${child.id}-${child.id === activePageId}`}
                           page={child}
                           pathname={pathname}
-                          active={child.id === activePageId}
+                          active={
+                            child.id === activePageId ||
+                            child.tabs[0]?.href === pathname
+                          }
                           onNavigate={onNavigate}
                         />
                       ))}

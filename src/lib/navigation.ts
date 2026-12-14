@@ -298,56 +298,105 @@ export const sections: NavSection[] = [
     icon: "Settings",
     pages: [
       page(
-        "masters",
-        p.masters,
-        "Tags",
+        "organisation",
+        p.organisationMaster,
+        "Building2",
         [
-          tab(p.categories, "/masters/categories", "masters:manage"),
-          tab(p.brands, "/masters/brands", "masters:manage"),
-          tab(p.units, "/masters/units", "masters:manage"),
-          tab(p.attributes, "/masters/attributes", "masters:manage"),
-          tab(p.taxHsn, "/masters/taxes", "taxes:manage"),
-          tab(p.priceLists, "/masters/price-lists", "masters:manage"),
-          tab(p.divisions, "/masters/divisions", "masters:manage"),
-          tab(p.branches, "/masters/branches", "masters:manage"),
-          tab(p.locations, "/masters/locations", "masters:manage"),
+          tab(
+            p.companyMaster,
+            "/masters/organisation/company",
+            "masters:manage",
+          ),
+          tab(p.branchMaster, "/masters/organisation/branch", "masters:manage"),
+          tab(
+            p.departmentMaster,
+            "/masters/organisation/department",
+            "masters:manage",
+          ),
         ],
         undefined,
         [
-          page("organisation", p.organisationMaster, "Building2", [
-            tab(
-              p.companyMaster,
-              "/masters/organisation/company",
-              "masters:manage",
-            ),
-            tab(
-              p.branchMaster,
-              "/masters/organisation/branch",
-              "masters:manage",
-            ),
-            tab(
-              p.departmentMaster,
-              "/masters/organisation/department",
-              "masters:manage",
-            ),
-          ]),
+          single(
+            "organisation-company",
+            p.companyMaster,
+            "Building2",
+            "/masters/organisation/company",
+            "masters:manage",
+          ),
+          single(
+            "organisation-branch",
+            p.branchMaster,
+            "Building2",
+            "/masters/organisation/branch",
+            "masters:manage",
+          ),
+          single(
+            "organisation-department",
+            p.departmentMaster,
+            "Building2",
+            "/masters/organisation/department",
+            "masters:manage",
+          ),
         ],
       ),
-      page("tax-masters", p.productTaxMaster, "Receipt", [
-        tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
-        tab(
-          p.productCategoryMaster,
-          "/masters/product-categories",
-          "masters:manage",
-        ),
-        tab(
-          p.productSubcategoryMaster,
-          "/masters/product-subcategories",
-          "masters:manage",
-        ),
-        tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
-        tab(p.discountMaster, "/masters/discounts", "masters:manage"),
-      ]),
+      page(
+        "tax-masters",
+        p.productTaxMaster,
+        "Receipt",
+        [
+          tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
+          tab(
+            p.productCategoryMaster,
+            "/masters/product-categories",
+            "masters:manage",
+          ),
+          tab(
+            p.productSubcategoryMaster,
+            "/masters/product-subcategories",
+            "masters:manage",
+          ),
+          tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
+          tab(p.discountMaster, "/masters/discounts", "masters:manage"),
+        ],
+        undefined,
+        [
+          single(
+            "tax-gst-rates",
+            p.gstRateMaster,
+            "Receipt",
+            "/masters/gst-rates",
+            "masters:manage",
+          ),
+          single(
+            "tax-categories",
+            p.productCategoryMaster,
+            "Tags",
+            "/masters/product-categories",
+            "masters:manage",
+          ),
+          single(
+            "tax-subcategories",
+            p.productSubcategoryMaster,
+            "Tags",
+            "/masters/product-subcategories",
+            "masters:manage",
+          ),
+          single(
+            "tax-hsn",
+            p.hsnMaster,
+            "ClipboardList",
+            "/masters/hsn",
+            "masters:manage",
+          ),
+          single(
+            "tax-discounts",
+            p.discountMaster,
+            "CircleDollarSign",
+            "/masters/discounts",
+            "masters:manage",
+          ),
+        ],
+      ),
       page(
         "settings",
         p.settings,
@@ -367,6 +416,16 @@ export const sections: NavSection[] = [
 const globalRoutes: { prefix: string; permission: Permission | null }[] = [
   { prefix: "/profile", permission: null },
   { prefix: "/403", permission: null },
+  // The old Masters pages are no longer in the menu, so keep them guarded.
+  { prefix: "/masters/categories", permission: "masters:manage" },
+  { prefix: "/masters/brands", permission: "masters:manage" },
+  { prefix: "/masters/units", permission: "masters:manage" },
+  { prefix: "/masters/attributes", permission: "masters:manage" },
+  { prefix: "/masters/taxes", permission: "taxes:manage" },
+  { prefix: "/masters/price-lists", permission: "masters:manage" },
+  { prefix: "/masters/divisions", permission: "masters:manage" },
+  { prefix: "/masters/branches", permission: "masters:manage" },
+  { prefix: "/masters/locations", permission: "masters:manage" },
 ];
 
 interface RouteRule {
