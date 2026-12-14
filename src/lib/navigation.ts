@@ -22,8 +22,6 @@ export interface NavPage {
   tabs: NavTab[];
   /** Deeper routes owned by this page (detail and edit screens). */
   matches?: { prefix: string; permission: Permission }[];
-  /** Sub-pages listed under this page in the sidebar, e.g. Organisation master. */
-  children?: NavPage[];
 }
 
 export type SectionId =
@@ -57,14 +55,12 @@ const page = (
   icon: IconName,
   tabs: NavTab[],
   matches?: NavPage["matches"],
-  children?: NavPage[],
 ): NavPage => ({
   id,
   label,
   icon,
   tabs,
   ...(matches ? { matches } : {}),
-  ...(children ? { children } : {}),
 });
 const single = (
   id: string,
@@ -297,130 +293,33 @@ export const sections: NavSection[] = [
     label: messages.sections.admin,
     icon: "Settings",
     pages: [
-      page(
-        "organisation",
-        p.organisationMaster,
-        "Building2",
-        [
-          tab(
-            p.companyMaster,
-            "/masters/organisation/company",
-            "masters:manage",
-          ),
-          tab(p.branchMaster, "/masters/organisation/branch", "masters:manage"),
-          tab(
-            p.departmentMaster,
-            "/masters/organisation/department",
-            "masters:manage",
-          ),
-        ],
-        undefined,
-        [
-          single(
-            "organisation-company",
-            p.companyMaster,
-            "Building2",
-            "/masters/organisation/company",
-            "masters:manage",
-          ),
-          single(
-            "organisation-branch",
-            p.branchMaster,
-            "Building2",
-            "/masters/organisation/branch",
-            "masters:manage",
-          ),
-          single(
-            "organisation-department",
-            p.departmentMaster,
-            "Building2",
-            "/masters/organisation/department",
-            "masters:manage",
-          ),
-        ],
-      ),
-      page(
-        "tax-masters",
-        p.productTaxMaster,
-        "Receipt",
-        [
-          tab(
-            p.productSubcategoryMaster,
-            "/masters/product-subcategories",
-            "masters:manage",
-          ),
-          tab(
-            p.productCategoryMaster,
-            "/masters/product-categories",
-            "masters:manage",
-          ),
-          tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
-          tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
-          tab(p.tileSpecMaster, "/masters/tile-specs", "masters:manage"),
-          tab(p.uomMaster, "/masters/uoms", "masters:manage"),
-          tab(p.productMaster, "/masters/product-master", "masters:manage"),
-          tab(p.discountMaster, "/masters/discounts", "masters:manage"),
-        ],
-        undefined,
-        [
-          single(
-            "tax-subcategories",
-            p.productSubcategoryMaster,
-            "Tags",
-            "/masters/product-subcategories",
-            "masters:manage",
-          ),
-          single(
-            "tax-categories",
-            p.productCategoryMaster,
-            "Tags",
-            "/masters/product-categories",
-            "masters:manage",
-          ),
-          single(
-            "tax-gst-rates",
-            p.gstRateMaster,
-            "Receipt",
-            "/masters/gst-rates",
-            "masters:manage",
-          ),
-          single(
-            "tax-hsn",
-            p.hsnMaster,
-            "ClipboardList",
-            "/masters/hsn",
-            "masters:manage",
-          ),
-          single(
-            "tax-tile-specs",
-            p.tileSpecMaster,
-            "Ruler",
-            "/masters/tile-specs",
-            "masters:manage",
-          ),
-          single(
-            "tax-uoms",
-            p.uomMaster,
-            "Scale",
-            "/masters/uoms",
-            "masters:manage",
-          ),
-          single(
-            "tax-product-master",
-            p.productMaster,
-            "Package",
-            "/masters/product-master",
-            "masters:manage",
-          ),
-          single(
-            "tax-discounts",
-            p.discountMaster,
-            "CircleDollarSign",
-            "/masters/discounts",
-            "masters:manage",
-          ),
-        ],
-      ),
+      page("organisation", p.organisationMaster, "Building2", [
+        tab(p.companyMaster, "/masters/organisation/company", "masters:manage"),
+        tab(p.branchMaster, "/masters/organisation/branch", "masters:manage"),
+        tab(
+          p.departmentMaster,
+          "/masters/organisation/department",
+          "masters:manage",
+        ),
+      ]),
+      page("tax-masters", p.productTaxMaster, "Receipt", [
+        tab(
+          "Product subcategory",
+          "/masters/product-subcategories",
+          "masters:manage",
+        ),
+        tab(
+          "Product category",
+          "/masters/product-categories",
+          "masters:manage",
+        ),
+        tab("GST rate", "/masters/gst-rates", "masters:manage"),
+        tab("HSN", "/masters/hsn", "masters:manage"),
+        tab("Tile specification", "/masters/tile-specs", "masters:manage"),
+        tab("UOM", "/masters/uoms", "masters:manage"),
+        tab("Product master", "/masters/product-master", "masters:manage"),
+        tab("Discount master", "/masters/discounts", "masters:manage"),
+      ]),
       page(
         "settings",
         p.settings,
@@ -461,12 +360,9 @@ interface RouteRule {
   page: NavPage | null;
 }
 
-/** A page and every sub-page below it, in menu order. */
+/** The pages of a section, in menu order. */
 export function pagesOf(navPage: NavPage): NavPage[] {
-  return [
-    navPage,
-    ...(navPage.children ?? []).flatMap((child) => pagesOf(child)),
-  ];
+  return [navPage];
 }
 
 const routeRules: RouteRule[] = [
@@ -523,11 +419,8 @@ export function visibleSections(user: User | null): NavSection[] {
     const tabs = navPage.tabs.filter((item) =>
       hasPermission(user, item.permission),
     );
-    const children = (navPage.children ?? [])
-      .map(visiblePage)
-      .filter((child): child is NavPage => child !== null);
-    if (tabs.length === 0 && children.length === 0) return null;
-    return { ...navPage, tabs, children };
+    if (tabs.length === 0) return null;
+    return { ...navPage, tabs };
   };
   return sections
     .map((section) => ({
