@@ -174,7 +174,11 @@ export function ProductForm({
           <PricingTab priceLists={options.priceLists} />
         </TabsContent>
         <TabsContent value="tile">
-          <TilePackagingTab control={control} />
+          <TilePackagingTab
+            control={control}
+            tileSpecs={options.tileSpecs}
+            uoms={options.uoms}
+          />
         </TabsContent>
         <TabsContent value="tax">
           <TaxTab

@@ -523,6 +523,16 @@ export const httpServices: Services = {
       save: async () => notOnApi("Product and tax masters"),
       remove: async () => notOnApi("Product and tax masters"),
     },
+    tileSpecs: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
+    uoms: {
+      list: async () => notOnApi("Product and tax masters"),
+      save: async () => notOnApi("Product and tax masters"),
+      remove: async () => notOnApi("Product and tax masters"),
+    },
   },
   // Organisation master runs on the demo store; the API has no endpoints yet.
   organisationMaster: {

@@ -8,6 +8,8 @@ import type {
   HsnCodeInput,
   ProductCategoryInput,
   ProductSubcategoryInput,
+  TileSpecInput,
+  UomInput,
 } from "@/types/product-tax-master";
 
 const { productTaxMaster } = services;
@@ -84,6 +86,28 @@ export function useSaveHsnCode() {
   );
 }
 
+export function useTileSpecs() {
+  return useMasterQuery("tile-specs", () => productTaxMaster.tileSpecs.list());
+}
+
+export function useSaveTileSpec() {
+  return useMasterSave<TileSpecInput, unknown>(
+    "tile-specs",
+    (input) => productTaxMaster.tileSpecs.save(input),
+    ["products"],
+  );
+}
+
+export function useUoms() {
+  return useMasterQuery("uoms", () => productTaxMaster.uoms.list());
+}
+
+export function useSaveUom() {
+  return useMasterSave<UomInput, unknown>("uoms", (input) =>
+    productTaxMaster.uoms.save(input),
+  );
+}
+
 export function useDiscountRecords() {
   return useMasterQuery("discounts", () => productTaxMaster.discounts.list());
 }
@@ -102,11 +126,15 @@ export function useMasterOptions() {
   const subcategories = useProductSubcategories();
   const hsn = useHsnCodes();
   const rates = useGstRates();
+  const specs = useTileSpecs();
+  const units = useUoms();
   return {
     categories: categories.data ?? [],
     subcategories: subcategories.data ?? [],
     hsnCodes: hsn.data ?? [],
     rates: rates.data ?? [],
+    tileSpecs: specs.data ?? [],
+    uoms: units.data ?? [],
     categoryMap: new Map((categories.data ?? []).map((row) => [row.id, row])),
     subcategoryMap: new Map(
       (subcategories.data ?? []).map((row) => [row.id, row]),

@@ -93,6 +93,62 @@ export interface ProductRecord {
   createdAt: string;
 }
 
+/** The tile fields the Product master fills from the specification master. */
+export type TileSpecKind =
+  | "material"
+  | "size"
+  | "length"
+  | "width"
+  | "thickness"
+  | "surfaceFinish"
+  | "design"
+  | "colour"
+  | "shape"
+  | "grade"
+  | "usage"
+  | "edgeType";
+
+export const tileSpecKinds: { kind: TileSpecKind; label: string }[] = [
+  { kind: "material", label: "Tile material" },
+  { kind: "size", label: "Tile size" },
+  { kind: "length", label: "Tile length" },
+  { kind: "width", label: "Tile width" },
+  { kind: "thickness", label: "Tile thickness" },
+  { kind: "surfaceFinish", label: "Surface finish" },
+  { kind: "design", label: "Tile design" },
+  { kind: "colour", label: "Colour" },
+  { kind: "shape", label: "Shape" },
+  { kind: "grade", label: "Grade" },
+  { kind: "usage", label: "Usage" },
+  { kind: "edgeType", label: "Edge type" },
+];
+
+export interface TileSpec {
+  id: string;
+  /** The product field this value fills, e.g. surfaceFinish. */
+  kind: TileSpecKind;
+  /** The value the product picks, e.g. Glossy. */
+  value: string;
+  status: MasterStatus;
+  createdAt: string;
+}
+
+/** Units of measurement and the packaging types the product form selects. */
+export type UomKind = "unit" | "packaging";
+
+export interface UomRecord {
+  id: string;
+  kind: UomKind;
+  /** Short code, e.g. PCS. */
+  code: string;
+  /** Readable name, e.g. Pieces. */
+  name: string;
+  /** What the unit or pack is used for. */
+  meaning: string;
+  status: MasterStatus;
+  createdAt: string;
+}
+
 export interface DiscountRecord {
   id: string;
   code: string;
@@ -121,3 +177,7 @@ export type ProductRecordInput = Omit<ProductRecord, "id" | "createdAt"> & {
 export type DiscountRecordInput = Omit<DiscountRecord, "id" | "createdAt"> & {
   id?: string;
 };
+export type TileSpecInput = Omit<TileSpec, "id" | "createdAt"> & {
+  id?: string;
+};
+export type UomInput = Omit<UomRecord, "id" | "createdAt"> & { id?: string };

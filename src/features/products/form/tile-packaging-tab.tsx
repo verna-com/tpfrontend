@@ -3,6 +3,11 @@
 import { Controller, type Control } from "react-hook-form";
 import { ChoiceSelect } from "@/features/products/form/choice-select";
 import type { ProductValues } from "@/types/product-master.schemas";
+import type {
+  TileSpec,
+  TileSpecKind,
+  UomRecord,
+} from "@/types/product-tax-master";
 import {
   Card,
   CardContent,
@@ -14,16 +19,6 @@ import {
 
 const options = (values: string[]) =>
   values.map((value) => ({ value, label: value }));
-
-const tileMaterials = ["Ceramic", "Vitrified", "Porcelain"];
-const surfaceFinishes = ["Glossy", "Matte", "Satin", "Textured"];
-const designs = ["Marble", "Wooden", "Stone"];
-const colours = ["White", "Grey", "Brown", "Beige"];
-const shapes = ["Square", "Rectangle"];
-const grades = ["Grade A", "Grade B"];
-const usages = ["Floor", "Wall", "Outdoor"];
-const edgeTypes = ["Rectified", "Non-Rectified"];
-const packagingTypes = ["Carton Box", "Pallet", "Bag", "Loose"];
 
 /** A labelled number field that keeps 0 as a real value. */
 function NumberField({
@@ -65,38 +60,6 @@ function NumberField({
   );
 }
 
-function TextField({
-  control,
-  name,
-  label,
-}: {
-  control: Control<ProductValues>;
-  name: keyof ProductValues;
-  label: string;
-}) {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field, fieldState }) => (
-        <label className="space-y-2 text-sm font-medium">
-          <span>{label}</span>
-          <Input
-            value={String(field.value ?? "")}
-            onChange={(event) => field.onChange(event.target.value)}
-            aria-invalid={fieldState.invalid}
-          />
-          {fieldState.error ? (
-            <p className="text-destructive text-xs font-medium" role="alert">
-              {fieldState.error.message}
-            </p>
-          ) : null}
-        </label>
-      )}
-    />
-  );
-}
-
 function SelectField({
   control,
   name,
@@ -125,12 +88,25 @@ function SelectField({
   );
 }
 
-/** Tile specifications and packing details, as the product master requirement lists them. */
+/**
+ * Tile specifications and packing details, as the product master requirement
+ * lists them. The values come from the tile specification and UOM masters.
+ */
 export function TilePackagingTab({
   control,
+  tileSpecs,
+  uoms,
 }: {
   control: Control<ProductValues>;
+  tileSpecs: TileSpec[];
+  uoms: UomRecord[];
 }) {
+  const values = (kind: TileSpecKind) =>
+    tileSpecs.filter((spec) => spec.kind === kind).map((spec) => spec.value);
+  const packagingTypes = uoms
+    .filter((uom) => uom.kind === "packaging")
+    .map((uom) => uom.name);
+
   return (
     <div className="space-y-5">
       <Card>
@@ -145,65 +121,73 @@ export function TilePackagingTab({
             control={control}
             name="tileMaterial"
             label="Tile material"
-            values={tileMaterials}
+            values={values("material")}
           />
-          <TextField control={control} name="tileSize" label="Tile size" />
-          <TextField
+          <SelectField
+            control={control}
+            name="tileSize"
+            label="Tile size"
+            values={values("size")}
+          />
+          <SelectField
             control={control}
             name="tileLength"
             label="Tile length (mm)"
+            values={values("length")}
           />
-          <TextField
+          <SelectField
             control={control}
             name="tileWidth"
             label="Tile width (mm)"
+            values={values("width")}
           />
-          <TextField
+          <SelectField
             control={control}
             name="tileThickness"
             label="Tile thickness (mm)"
+            values={values("thickness")}
           />
           <SelectField
             control={control}
             name="surfaceFinish"
             label="Surface finish"
-            values={surfaceFinishes}
+            values={values("surfaceFinish")}
           />
           <SelectField
             control={control}
             name="design"
             label="Design"
-            values={designs}
+            values={values("design")}
           />
           <SelectField
             control={control}
             name="colour"
             label="Colour"
-            values={colours}
+            values={values("colour")}
           />
           <SelectField
             control={control}
             name="shape"
             label="Shape"
-            values={shapes}
+            values={values("shape")}
           />
           <SelectField
             control={control}
             name="grade"
             label="Grade"
-            values={grades}
+            values={values("grade")}
           />
           <SelectField
             control={control}
             name="usage"
             label="Usage"
-            values={usages}
+            values={values("usage")}
           />
           <SelectField
             control={control}
             name="edgeType"
             label="Edge type"
-            values={edgeTypes}
+            values={values("edgeType")}
           />
         </CardContent>
       </Card>

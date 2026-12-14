@@ -32,14 +32,23 @@ import {
   useSaveHsnCode,
   useSaveProductCategory,
   useSaveProductSubcategory,
+  useSaveTileSpec,
+  useSaveUom,
+  useTileSpecs,
+  useUoms,
 } from "@/hooks/use-product-tax-master";
-import type {
-  DiscountRecord,
-  GstRate,
-  HsnCode,
-  MasterStatus,
-  ProductCategory,
-  ProductSubcategory,
+import {
+  tileSpecKinds,
+  type DiscountRecord,
+  type GstRate,
+  type HsnCode,
+  type MasterStatus,
+  type ProductCategory,
+  type ProductSubcategory,
+  type TileSpec,
+  type TileSpecKind,
+  type UomKind,
+  type UomRecord,
 } from "@/types/product-tax-master";
 
 const statusOptions: MasterStatus[] = ["active", "inactive"];
@@ -1096,6 +1105,330 @@ function DiscountFormDialog({
         <WorkflowFormActions
           pending={save.isPending}
           submitLabel={isEdit ? "Save discount" : "Create discount"}
+          onCancel={() => onOpenChange(false)}
+        />
+      </form>
+    </WorkflowDialog>
+  );
+}
+
+const specKindLabel = (kind: TileSpecKind) =>
+  tileSpecKinds.find((item) => item.kind === kind)?.label ?? kind;
+
+/** Product tile specification master: the tile values the product selects. */
+export function TileSpecMasterPage() {
+  const query = useTileSpecs();
+  const canManage = usePermission("masters:manage");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<TileSpec | null>(null);
+  const specs = query.data ?? [];
+
+  return (
+    <ModuleScreen
+      title="Product tile specification master"
+      description="Tile material, size, finish, design and the other tile values. The product form selects from these lists."
+      query={query}
+      action={
+        canManage
+          ? {
+              label: "New tile value",
+              permission: "masters:manage",
+              onClick: () => setCreateOpen(true),
+            }
+          : undefined
+      }
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle>Tile values ({specs.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResourceTable
+            rows={specs.map((spec) => ({
+              kind: specKindLabel(spec.kind),
+              value: spec.value,
+              status: spec.status,
+              _raw: spec,
+            }))}
+            columns={[
+              { key: "kind", label: "Tile field" },
+              { key: "value", label: "Value" },
+              {
+                key: "status",
+                label: "Status",
+                render: (value) => (
+                  <StatusBadge status={value as MasterStatus} />
+                ),
+              },
+              ...editColumn(canManage, (row) =>
+                setEditing(row._raw as TileSpec),
+              ),
+            ]}
+          />
+        </CardContent>
+      </Card>
+
+      {createOpen ? (
+        <TileSpecFormDialog open={createOpen} onOpenChange={setCreateOpen} />
+      ) : null}
+      {editing ? (
+        <TileSpecFormDialog
+          key={editing.id}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          spec={editing}
+        />
+      ) : null}
+    </ModuleScreen>
+  );
+}
+
+function TileSpecFormDialog({
+  open,
+  onOpenChange,
+  spec,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  spec?: TileSpec | null;
+}) {
+  const isEdit = Boolean(spec);
+  const [kind, setKind] = useState<TileSpecKind>(
+    spec?.kind ?? tileSpecKinds[0]!.kind,
+  );
+  const [value, setValue] = useState(spec?.value ?? "");
+  const [status, setStatus] = useState<MasterStatus>(spec?.status ?? "active");
+  const save = useSaveTileSpec();
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    save.mutate(
+      {
+        ...(spec ? { id: spec.id } : {}),
+        kind,
+        value: value.trim(),
+        status,
+      },
+      {
+        onSuccess: () => {
+          toast.success(isEdit ? "Tile value updated" : "Tile value created");
+          onOpenChange(false);
+        },
+      },
+    );
+  }
+
+  return (
+    <WorkflowDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEdit ? "Edit tile value" : "New tile value"}
+      description="Each value belongs to one tile field, so the product form lists it there."
+      className="max-w-lg"
+    >
+      <form className="space-y-4" onSubmit={submit}>
+        <WorkflowField label="Tile field" htmlFor="spec-kind">
+          <select
+            id="spec-kind"
+            className={workflowSelectClass}
+            value={kind}
+            required
+            onChange={(event) => setKind(event.target.value as TileSpecKind)}
+          >
+            {tileSpecKinds.map((item) => (
+              <option key={item.kind} value={item.kind}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </WorkflowField>
+        <WorkflowField label="Value" htmlFor="spec-value">
+          <input
+            id="spec-value"
+            className={workflowInputClass}
+            value={value}
+            required
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </WorkflowField>
+        <StatusField id="spec-status" value={status} onChange={setStatus} />
+        <WorkflowError error={save.error} />
+        <WorkflowFormActions
+          pending={save.isPending}
+          submitLabel={isEdit ? "Save tile value" : "Create tile value"}
+          onCancel={() => onOpenChange(false)}
+        />
+      </form>
+    </WorkflowDialog>
+  );
+}
+
+const uomKindLabel = (kind: UomKind) =>
+  kind === "packaging" ? "Packaging type" : "Unit of measurement";
+
+/** UOM master: the units and packaging types the product form selects. */
+export function UomMasterPage() {
+  const query = useUoms();
+  const canManage = usePermission("masters:manage");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<UomRecord | null>(null);
+  const uoms = query.data ?? [];
+
+  return (
+    <ModuleScreen
+      title="UOM master"
+      description="Base, purchase and sales units, plus the packaging types. The product form selects these records."
+      query={query}
+      action={
+        canManage
+          ? {
+              label: "New UOM",
+              permission: "masters:manage",
+              onClick: () => setCreateOpen(true),
+            }
+          : undefined
+      }
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle>Units and packaging ({uoms.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResourceTable
+            rows={uoms.map((uom) => ({
+              kind: uomKindLabel(uom.kind),
+              code: uom.code,
+              name: uom.name,
+              meaning: uom.meaning,
+              status: uom.status,
+              _raw: uom,
+            }))}
+            columns={[
+              { key: "kind", label: "Kind" },
+              { key: "code", label: "Code" },
+              { key: "name", label: "Name" },
+              { key: "meaning", label: "Meaning / typical use" },
+              {
+                key: "status",
+                label: "Status",
+                render: (value) => (
+                  <StatusBadge status={value as MasterStatus} />
+                ),
+              },
+              ...editColumn(canManage, (row) =>
+                setEditing(row._raw as UomRecord),
+              ),
+            ]}
+          />
+        </CardContent>
+      </Card>
+
+      {createOpen ? (
+        <UomFormDialog open={createOpen} onOpenChange={setCreateOpen} />
+      ) : null}
+      {editing ? (
+        <UomFormDialog
+          key={editing.id}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          uom={editing}
+        />
+      ) : null}
+    </ModuleScreen>
+  );
+}
+
+function UomFormDialog({
+  open,
+  onOpenChange,
+  uom,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  uom?: UomRecord | null;
+}) {
+  const isEdit = Boolean(uom);
+  const [kind, setKind] = useState<UomKind>(uom?.kind ?? "unit");
+  const [code, setCode] = useState(uom?.code ?? "");
+  const [name, setName] = useState(uom?.name ?? "");
+  const [meaning, setMeaning] = useState(uom?.meaning ?? "");
+  const [status, setStatus] = useState<MasterStatus>(uom?.status ?? "active");
+  const save = useSaveUom();
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    save.mutate(
+      {
+        ...(uom ? { id: uom.id } : {}),
+        kind,
+        code: code.trim().toUpperCase(),
+        name: name.trim(),
+        meaning: meaning.trim(),
+        status,
+      },
+      {
+        onSuccess: () => {
+          toast.success(isEdit ? "UOM updated" : "UOM created");
+          onOpenChange(false);
+        },
+      },
+    );
+  }
+
+  return (
+    <WorkflowDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEdit ? `Edit ${uom?.code}` : "New UOM"}
+      description="A unit measures quantity. A packaging type describes the pack."
+      className="max-w-lg"
+    >
+      <form className="space-y-4" onSubmit={submit}>
+        <WorkflowField label="Kind" htmlFor="uom-kind">
+          <select
+            id="uom-kind"
+            className={workflowSelectClass}
+            value={kind}
+            required
+            onChange={(event) => setKind(event.target.value as UomKind)}
+          >
+            <option value="unit">Unit of measurement</option>
+            <option value="packaging">Packaging type</option>
+          </select>
+        </WorkflowField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <WorkflowField label="Code" htmlFor="uom-code">
+            <input
+              id="uom-code"
+              className={workflowInputClass}
+              value={code}
+              required
+              onChange={(event) => setCode(event.target.value)}
+            />
+          </WorkflowField>
+          <WorkflowField label="Name" htmlFor="uom-name">
+            <input
+              id="uom-name"
+              className={workflowInputClass}
+              value={name}
+              required
+              onChange={(event) => setName(event.target.value)}
+            />
+          </WorkflowField>
+        </div>
+        <WorkflowField label="Meaning / typical use" htmlFor="uom-meaning">
+          <input
+            id="uom-meaning"
+            className={workflowInputClass}
+            value={meaning}
+            onChange={(event) => setMeaning(event.target.value)}
+          />
+        </WorkflowField>
+        <StatusField id="uom-status" value={status} onChange={setStatus} />
+        <WorkflowError error={save.error} />
+        <WorkflowFormActions
+          pending={save.isPending}
+          submitLabel={isEdit ? "Save UOM" : "Create UOM"}
           onCancel={() => onOpenChange(false)}
         />
       </form>

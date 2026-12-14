@@ -47,6 +47,10 @@ import type {
   ProductRecordInput,
   ProductSubcategory,
   ProductSubcategoryInput,
+  TileSpec,
+  TileSpecInput,
+  UomInput,
+  UomRecord,
 } from "@/types/product-tax-master";
 import type {
   EmployeeInput,
@@ -564,6 +568,16 @@ export interface ProductTaxMasterPort {
   discounts: {
     list(): Promise<DiscountRecord[]>;
     save(input: DiscountRecordInput): Promise<DiscountRecord>;
+    remove(id: string): Promise<void>;
+  };
+  tileSpecs: {
+    list(): Promise<TileSpec[]>;
+    save(input: TileSpecInput): Promise<TileSpec>;
+    remove(id: string): Promise<void>;
+  };
+  uoms: {
+    list(): Promise<UomRecord[]>;
+    save(input: UomInput): Promise<UomRecord>;
     remove(id: string): Promise<void>;
   };
 }

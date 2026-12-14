@@ -16,6 +16,11 @@ import type {
   ProductRecordInput,
   ProductSubcategory,
   ProductSubcategoryInput,
+  TileSpec,
+  TileSpecInput,
+  TileSpecKind,
+  UomInput,
+  UomRecord,
 } from "@/types/product-tax-master";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 60));
@@ -193,12 +198,89 @@ const seedDiscounts: DiscountRecord[] = [
   },
 ];
 
+/** Tile specification values, one list per product field (requirement 5.2). */
+const tileSpecSeed: [TileSpecKind, string[]][] = [
+  ["material", ["Ceramic", "Vitrified", "Porcelain"]],
+  ["size", ["600 × 600 mm", "300 × 600 mm", "800 × 800 mm"]],
+  ["length", ["300 mm", "600 mm", "800 mm"]],
+  ["width", ["300 mm", "600 mm", "800 mm"]],
+  ["thickness", ["8 mm", "9 mm", "10 mm"]],
+  ["surfaceFinish", ["Glossy", "Matte", "Satin", "Textured"]],
+  ["design", ["Marble", "Wooden", "Stone"]],
+  ["colour", ["White", "Grey", "Brown", "Beige"]],
+  ["shape", ["Square", "Rectangle"]],
+  ["grade", ["Grade A", "Grade B"]],
+  ["usage", ["Floor", "Wall", "Outdoor"]],
+  ["edgeType", ["Rectified", "Non-Rectified"]],
+];
+
+const slug = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const seedTileSpecs: TileSpec[] = tileSpecSeed.flatMap(([kind, values]) =>
+  values.map((value) => ({
+    id: `spec-${kind}-${slug(value)}`,
+    kind,
+    value,
+    status: "active" as const,
+    createdAt: "2026-04-01T09:50:00.000Z",
+  })),
+);
+
+/** Units of measurement and packaging types (requirement 5.3). */
+const seedUoms: UomRecord[] = [
+  ["unit", "PCS", "Pieces", "Individual tile count"],
+  ["unit", "BOX", "Box", "Purchase, packing or sales unit"],
+  ["unit", "SQFT", "Square feet", "Tile coverage / sales quantity"],
+  ["unit", "SQM", "Square metres", "Tile coverage / sales quantity"],
+  ["unit", "PALLET", "Pallet", "Warehouse and transport packaging"],
+  ["unit", "KG", "Kilogram", "Weight"],
+  [
+    "packaging",
+    "PKG-CARTON",
+    "Carton Box",
+    "Corrugated carton used to pack tiles",
+  ],
+  ["packaging", "PKG-PALLET", "Pallet pack", "Tiles shipped on a pallet"],
+  ["packaging", "PKG-BAG", "Bag", "Bagged grout or adhesive"],
+  ["packaging", "PKG-LOOSE", "Loose", "Loose tiles with no pack"],
+].map(([kind, uomCode, name, meaning]) => ({
+  id: `uom-${uomCode}`,
+  kind: kind as UomRecord["kind"],
+  code: uomCode as string,
+  name: name as string,
+  meaning: meaning as string,
+  status: "active" as const,
+  createdAt: "2026-04-01T09:55:00.000Z",
+}));
+
+/** The product field that each tile specification value fills. */
+const tileSpecField: Record<TileSpecKind, keyof ProductRecord> = {
+  material: "tileMaterial",
+  size: "tileSize",
+  length: "tileLength",
+  width: "tileWidth",
+  thickness: "tileThickness",
+  surfaceFinish: "surfaceFinish",
+  design: "design",
+  colour: "colour",
+  shape: "shape",
+  grade: "grade",
+  usage: "usage",
+  edgeType: "edgeType",
+};
+
 let rates = seedRates;
 let categories = seedCategories;
 let subcategories = seedSubcategories;
 let hsnCodes = seedHsn;
 let products = seedProducts;
 let discounts = seedDiscounts;
+let tileSpecs = seedTileSpecs;
+let uoms = seedUoms;
 let nextId = 1;
 
 const stamp = (prefix: string) => `${prefix}-${Date.now()}-${nextId++}`;
@@ -472,6 +554,97 @@ export const productTaxMasterService = {
   removeProduct: async (id: string): Promise<void> => {
     await wait();
     products = products.filter((row) => row.id !== id);
+  },
+
+  listTileSpecs: async (): Promise<TileSpec[]> => {
+    await wait();
+    return clone(tileSpecs);
+  },
+
+  saveTileSpec: async (input: TileSpecInput): Promise<TileSpec> => {
+    await wait();
+    if (!tileSpecField[input.kind]) fail("Select the tile field");
+    const value = input.value.trim();
+    if (!value) fail("Specification value is required");
+    if (
+      tileSpecs.some(
+        (row) =>
+          row.id !== input.id &&
+          row.kind === input.kind &&
+          sameText(row.value, value),
+      )
+    )
+      fail(`Value ${value} already exists for this tile field`);
+
+    const { id, ...fields } = input;
+    const record: TileSpec = {
+      ...fields,
+      value,
+      id: id ?? stamp("spec"),
+      createdAt: now(),
+    };
+    tileSpecs = upsert(tileSpecs, record, id);
+    return clone(tileSpecs.find((row) => row.id === record.id)!);
+  },
+
+  removeTileSpec: async (id: string): Promise<void> => {
+    await wait();
+    const spec = tileSpecs.find((row) => row.id === id);
+    if (!spec) fail("Record not found");
+    const field = tileSpecField[spec.kind];
+    if (products.some((row) => sameText(String(row[field] ?? ""), spec.value)))
+      fail("This value is used by a product");
+    tileSpecs = tileSpecs.filter((row) => row.id !== id);
+  },
+
+  listUoms: async (): Promise<UomRecord[]> => {
+    await wait();
+    return clone(uoms);
+  },
+
+  saveUom: async (input: UomInput): Promise<UomRecord> => {
+    await wait();
+    const uomCode = code(input.code);
+    if (!uomCode) fail("Unit code is required");
+    if (!input.name.trim()) fail("Unit name is required");
+    if (input.kind !== "unit" && input.kind !== "packaging")
+      fail("Select the kind of record");
+    if (uoms.some((row) => row.id !== input.id && sameText(row.code, uomCode)))
+      fail(`Code ${uomCode} already exists`);
+    if (
+      uoms.some(
+        (row) =>
+          row.id !== input.id &&
+          row.kind === input.kind &&
+          sameText(row.name, input.name),
+      )
+    )
+      fail(`Name ${input.name.trim()} already exists`);
+
+    const { id, ...fields } = input;
+    const record: UomRecord = {
+      ...fields,
+      code: uomCode,
+      id: id ?? stamp("uom"),
+      createdAt: now(),
+    };
+    uoms = upsert(uoms, record, id);
+    return clone(uoms.find((row) => row.id === record.id)!);
+  },
+
+  removeUom: async (id: string): Promise<void> => {
+    await wait();
+    const uom = uoms.find((row) => row.id === id);
+    if (!uom) fail("Record not found");
+    const used = products.some((row) =>
+      uom.kind === "unit"
+        ? [row.baseUnit, row.purchaseUnit, row.salesUnit].some((unit) =>
+            sameText(unit, uom.code),
+          )
+        : sameText(row.packagingType, uom.name),
+    );
+    if (used) fail("This record is used by a product");
+    uoms = uoms.filter((row) => row.id !== id);
   },
 
   listDiscounts: async (): Promise<DiscountRecord[]> => {

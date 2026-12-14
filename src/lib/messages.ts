@@ -172,6 +172,8 @@ export const messages = {
     productCategoryMaster: "Product category master",
     productSubcategoryMaster: "Product subcategory master",
     hsnMaster: "HSN master",
+    tileSpecMaster: "Product tile specification master",
+    uomMaster: "UOM master",
     productMaster: "Product master",
     discountMaster: "Discount master",
     categories: "Categories",

@@ -344,27 +344,29 @@ export const sections: NavSection[] = [
         p.productTaxMaster,
         "Receipt",
         [
-          tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
-          tab(
-            p.productCategoryMaster,
-            "/masters/product-categories",
-            "masters:manage",
-          ),
           tab(
             p.productSubcategoryMaster,
             "/masters/product-subcategories",
             "masters:manage",
           ),
+          tab(
+            p.productCategoryMaster,
+            "/masters/product-categories",
+            "masters:manage",
+          ),
+          tab(p.gstRateMaster, "/masters/gst-rates", "masters:manage"),
           tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
+          tab(p.tileSpecMaster, "/masters/tile-specs", "masters:manage"),
+          tab(p.uomMaster, "/masters/uoms", "masters:manage"),
           tab(p.discountMaster, "/masters/discounts", "masters:manage"),
         ],
         undefined,
         [
           single(
-            "tax-gst-rates",
-            p.gstRateMaster,
-            "Receipt",
-            "/masters/gst-rates",
+            "tax-subcategories",
+            p.productSubcategoryMaster,
+            "Tags",
+            "/masters/product-subcategories",
             "masters:manage",
           ),
           single(
@@ -375,10 +377,10 @@ export const sections: NavSection[] = [
             "masters:manage",
           ),
           single(
-            "tax-subcategories",
-            p.productSubcategoryMaster,
-            "Tags",
-            "/masters/product-subcategories",
+            "tax-gst-rates",
+            p.gstRateMaster,
+            "Receipt",
+            "/masters/gst-rates",
             "masters:manage",
           ),
           single(
@@ -386,6 +388,20 @@ export const sections: NavSection[] = [
             p.hsnMaster,
             "ClipboardList",
             "/masters/hsn",
+            "masters:manage",
+          ),
+          single(
+            "tax-tile-specs",
+            p.tileSpecMaster,
+            "Ruler",
+            "/masters/tile-specs",
+            "masters:manage",
+          ),
+          single(
+            "tax-uoms",
+            p.uomMaster,
+            "Scale",
+            "/masters/uoms",
             "masters:manage",
           ),
           single(

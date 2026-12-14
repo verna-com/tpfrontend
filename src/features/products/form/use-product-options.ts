@@ -12,6 +12,8 @@ import {
   useHsnCodes,
   useProductCategories,
   useProductSubcategories,
+  useTileSpecs,
+  useUoms,
 } from "@/hooks/use-product-tax-master";
 
 /**
@@ -27,6 +29,8 @@ export function useProductOptions(
   const subcategoriesQuery = useProductSubcategories();
   const hsnQuery = useHsnCodes();
   const ratesQuery = useGstRates();
+  const tileSpecsQuery = useTileSpecs();
+  const uomsQuery = useUoms();
   const brandsQuery = useBrands({ pageSize: 200 });
   const unitsQuery = useUnits({ pageSize: 200 });
   const attributesQuery = useAttributes({ pageSize: 200 });
@@ -54,6 +58,10 @@ export function useProductOptions(
     taxRates: (ratesQuery.data ?? []).filter(
       (rate) => rate.status === "active",
     ),
+    tileSpecs: (tileSpecsQuery.data ?? []).filter(
+      (spec) => spec.status === "active",
+    ),
+    uoms: (uomsQuery.data ?? []).filter((uom) => uom.status === "active"),
     priceLists: priceListsQuery.data?.rows ?? [],
   };
 }

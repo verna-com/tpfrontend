@@ -571,6 +571,16 @@ export const mockServices: Services = {
       save: (input) => productTaxMasterService.saveDiscount(input),
       remove: (id) => productTaxMasterService.removeDiscount(id),
     },
+    tileSpecs: {
+      list: () => productTaxMasterService.listTileSpecs(),
+      save: (input) => productTaxMasterService.saveTileSpec(input),
+      remove: (id) => productTaxMasterService.removeTileSpec(id),
+    },
+    uoms: {
+      list: () => productTaxMasterService.listUoms(),
+      save: (input) => productTaxMasterService.saveUom(input),
+      remove: (id) => productTaxMasterService.removeUom(id),
+    },
   },
   reporting: {
     run: async (id, params) => runReport(id, params),
