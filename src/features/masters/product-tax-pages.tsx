@@ -29,8 +29,10 @@ import {
   useProductSubcategories,
   useSaveDiscountRecord,
   useSaveGstRate,
+  useProductRecords,
   useSaveHsnCode,
   useSaveProductCategory,
+  useSaveProductRecord,
   useSaveProductSubcategory,
   useSaveTileSpec,
   useSaveUom,
@@ -44,6 +46,7 @@ import {
   type HsnCode,
   type MasterStatus,
   type ProductCategory,
+  type ProductRecord,
   type ProductSubcategory,
   type TileSpec,
   type TileSpecKind,
@@ -1429,6 +1432,335 @@ function UomFormDialog({
         <WorkflowFormActions
           pending={save.isPending}
           submitLabel={isEdit ? "Save UOM" : "Create UOM"}
+          onCancel={() => onOpenChange(false)}
+        />
+      </form>
+    </WorkflowDialog>
+  );
+}
+
+/** Product master: the product details from requirement 5.1. */
+export function ProductMasterPage() {
+  const query = useProductRecords();
+  const canManage = usePermission("masters:manage");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<ProductRecord | null>(null);
+  const products = query.data ?? [];
+  const { categories, subcategories, hsnCodes, rateMap } = useMasterOptions();
+  const nameOf = (
+    rows: { id: string; name?: string; code?: string }[],
+    id: string,
+  ) => {
+    const row = rows.find((item) => item.id === id);
+    return row ? (row.name ?? row.code ?? id) : "—";
+  };
+
+  return (
+    <ModuleScreen
+      title="Product master"
+      description="Each sellable product with its code, category, subcategory and HSN code. Tile and packing values come from the masters."
+      query={query}
+      action={
+        canManage
+          ? {
+              label: "New product",
+              permission: "masters:manage",
+              onClick: () => setCreateOpen(true),
+            }
+          : undefined
+      }
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle>Products ({products.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResourceTable
+            rows={products.map((product) => ({
+              code: product.code,
+              name: product.name,
+              category: nameOf(categories, product.categoryId),
+              subcategory: nameOf(subcategories, product.subcategoryId),
+              hsn: nameOf(hsnCodes, product.hsnId),
+              gst: `${
+                rateMap.get(
+                  hsnCodes.find((row) => row.id === product.hsnId)?.gstRateId ??
+                    "",
+                )?.percent ?? "—"
+              }%`,
+              brand: product.brand || "—",
+              type: product.productType || "—",
+              status: product.status,
+              _raw: product,
+            }))}
+            columns={[
+              { key: "code", label: "Product code / SKU" },
+              { key: "name", label: "Product name" },
+              { key: "category", label: "Product category" },
+              { key: "subcategory", label: "Product subcategory" },
+              { key: "hsn", label: "HSN code" },
+              { key: "gst", label: "GST rate" },
+              { key: "brand", label: "Brand" },
+              { key: "type", label: "Product type" },
+              {
+                key: "status",
+                label: "Status",
+                render: (value) => (
+                  <StatusBadge status={value as MasterStatus} />
+                ),
+              },
+              ...editColumn(canManage, (row) =>
+                setEditing(row._raw as ProductRecord),
+              ),
+            ]}
+          />
+        </CardContent>
+      </Card>
+
+      {createOpen ? (
+        <ProductRecordFormDialog
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        />
+      ) : null}
+      {editing ? (
+        <ProductRecordFormDialog
+          key={editing.id}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          product={editing}
+        />
+      ) : null}
+    </ModuleScreen>
+  );
+}
+
+function ProductRecordFormDialog({
+  open,
+  onOpenChange,
+  product,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  product?: ProductRecord | null;
+}) {
+  const isEdit = Boolean(product);
+  const { categories, subcategories, hsnCodes, rateMap } = useMasterOptions();
+  const [code, setCode] = useState(product?.code ?? "");
+  const [name, setName] = useState(product?.name ?? "");
+  const [categoryId, setCategoryId] = useState(
+    product?.categoryId ?? categories[0]?.id ?? "",
+  );
+  const [subcategoryId, setSubcategoryId] = useState(
+    product?.subcategoryId ?? "",
+  );
+  const [hsnId, setHsnId] = useState(product?.hsnId ?? "");
+  const [brand, setBrand] = useState(product?.brand ?? "TP Tiles");
+  const [productType, setProductType] = useState(
+    product?.productType ?? "Finished Goods",
+  );
+  const [description, setDescription] = useState(product?.description ?? "");
+  const [barcode, setBarcode] = useState(product?.barcode ?? "");
+  const [status, setStatus] = useState<MasterStatus>(
+    product?.status ?? "active",
+  );
+  const save = useSaveProductRecord();
+
+  const subcategoryOptions = subcategories.filter(
+    (row) => row.categoryId === categoryId,
+  );
+  const hsn = hsnCodes.find((row) => row.id === hsnId);
+  const gst = hsn ? rateMap.get(hsn.gstRateId) : undefined;
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    save.mutate(
+      {
+        ...(product ? { id: product.id } : {}),
+        code: code.trim().toUpperCase(),
+        name: name.trim(),
+        categoryId,
+        subcategoryId,
+        hsnId,
+        brand: brand.trim(),
+        productType: productType.trim(),
+        description: description.trim(),
+        barcode: barcode.trim(),
+        status,
+        tileMaterial: product?.tileMaterial ?? "",
+        tileSize: product?.tileSize ?? "",
+        tileLength: product?.tileLength ?? "",
+        tileWidth: product?.tileWidth ?? "",
+        tileThickness: product?.tileThickness ?? "",
+        surfaceFinish: product?.surfaceFinish ?? "",
+        design: product?.design ?? "",
+        colour: product?.colour ?? "",
+        shape: product?.shape ?? "",
+        grade: product?.grade ?? "",
+        usage: product?.usage ?? "",
+        edgeType: product?.edgeType ?? "",
+        baseUnit: product?.baseUnit ?? "PCS",
+        purchaseUnit: product?.purchaseUnit ?? "BOX",
+        salesUnit: product?.salesUnit ?? "BOX",
+        conversionFactor: product?.conversionFactor ?? 0,
+        piecesPerBox: product?.piecesPerBox ?? 0,
+        sqftPerBox: product?.sqftPerBox ?? 0,
+        sqmPerBox: product?.sqmPerBox ?? 0,
+        boxesPerPallet: product?.boxesPerPallet ?? 0,
+        grossWeight: product?.grossWeight ?? 0,
+        netWeight: product?.netWeight ?? 0,
+        packagingType: product?.packagingType ?? "",
+      },
+      {
+        onSuccess: () => {
+          toast.success(isEdit ? "Product updated" : "Product created");
+          onOpenChange(false);
+        },
+      },
+    );
+  }
+
+  return (
+    <WorkflowDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEdit ? `Edit ${product?.code}` : "New product"}
+      description="Records from requirement 5.1. The product form on the Products list sets the tile and packing values."
+      className="max-w-2xl"
+    >
+      <form className="space-y-4" onSubmit={submit}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <WorkflowField label="Product code / SKU" htmlFor="prod-code">
+            <input
+              id="prod-code"
+              className={workflowInputClass}
+              value={code}
+              required
+              onChange={(event) => setCode(event.target.value)}
+            />
+          </WorkflowField>
+          <WorkflowField label="Product name" htmlFor="prod-name">
+            <input
+              id="prod-name"
+              className={workflowInputClass}
+              value={name}
+              required
+              onChange={(event) => setName(event.target.value)}
+            />
+          </WorkflowField>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <OptionSelect
+            id="prod-category"
+            label="Product category"
+            value={categoryId}
+            options={categories
+              .filter((row) => row.status === "active" || row.id === categoryId)
+              .map((row) => ({ id: row.id, label: row.name }))}
+            emptyLabel={
+              categories.length === 0
+                ? "Create a product category first"
+                : "Select a category"
+            }
+            required
+            onChange={(value) => {
+              setCategoryId(value);
+              setSubcategoryId("");
+            }}
+          />
+          <OptionSelect
+            id="prod-subcategory"
+            label="Product subcategory"
+            value={subcategoryId}
+            options={subcategoryOptions
+              .filter(
+                (row) => row.status === "active" || row.id === subcategoryId,
+              )
+              .map((row) => ({ id: row.id, label: row.name }))}
+            emptyLabel={
+              subcategoryOptions.length === 0
+                ? "Create a subcategory for this category first"
+                : "Select a subcategory"
+            }
+            required
+            onChange={setSubcategoryId}
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <OptionSelect
+            id="prod-hsn"
+            label="HSN code"
+            value={hsnId}
+            options={hsnCodes
+              .filter((row) => row.status === "active" || row.id === hsnId)
+              .map((row) => ({
+                id: row.id,
+                label: `${row.code} — ${row.description}`,
+              }))}
+            emptyLabel={
+              hsnCodes.length === 0
+                ? "Create an HSN code first"
+                : "Select an HSN code"
+            }
+            required
+            onChange={setHsnId}
+          />
+          <WorkflowField
+            label="GST rate"
+            htmlFor="prod-gst"
+            hint="Comes from the HSN code."
+          >
+            <input
+              id="prod-gst"
+              className={workflowInputClass}
+              value={
+                gst ? `${gst.percent}% (${gst.code})` : "Select an HSN code"
+              }
+              readOnly
+            />
+          </WorkflowField>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <WorkflowField label="Brand" htmlFor="prod-brand">
+            <input
+              id="prod-brand"
+              className={workflowInputClass}
+              value={brand}
+              onChange={(event) => setBrand(event.target.value)}
+            />
+          </WorkflowField>
+          <WorkflowField label="Product type" htmlFor="prod-type">
+            <input
+              id="prod-type"
+              className={workflowInputClass}
+              value={productType}
+              onChange={(event) => setProductType(event.target.value)}
+            />
+          </WorkflowField>
+        </div>
+        <WorkflowField label="Description" htmlFor="prod-description">
+          <input
+            id="prod-description"
+            className={workflowInputClass}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </WorkflowField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <WorkflowField label="Barcode" htmlFor="prod-barcode">
+            <input
+              id="prod-barcode"
+              className={workflowInputClass}
+              value={barcode}
+              onChange={(event) => setBarcode(event.target.value)}
+            />
+          </WorkflowField>
+          <StatusField id="prod-status" value={status} onChange={setStatus} />
+        </div>
+        <WorkflowError error={save.error} />
+        <WorkflowFormActions
+          pending={save.isPending}
+          submitLabel={isEdit ? "Save product" : "Create product"}
           onCancel={() => onOpenChange(false)}
         />
       </form>

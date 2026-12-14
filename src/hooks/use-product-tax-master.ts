@@ -7,6 +7,7 @@ import type {
   GstRateInput,
   HsnCodeInput,
   ProductCategoryInput,
+  ProductRecordInput,
   ProductSubcategoryInput,
   TileSpecInput,
   UomInput,
@@ -105,6 +106,16 @@ export function useUoms() {
 export function useSaveUom() {
   return useMasterSave<UomInput, unknown>("uoms", (input) =>
     productTaxMaster.uoms.save(input),
+  );
+}
+
+export function useProductRecords() {
+  return useMasterQuery("products", () => productTaxMaster.products.list());
+}
+
+export function useSaveProductRecord() {
+  return useMasterSave<ProductRecordInput, unknown>("products", (input) =>
+    productTaxMaster.products.save(input),
   );
 }
 

@@ -358,6 +358,7 @@ export const sections: NavSection[] = [
           tab(p.hsnMaster, "/masters/hsn", "masters:manage"),
           tab(p.tileSpecMaster, "/masters/tile-specs", "masters:manage"),
           tab(p.uomMaster, "/masters/uoms", "masters:manage"),
+          tab(p.productMaster, "/masters/product-master", "masters:manage"),
           tab(p.discountMaster, "/masters/discounts", "masters:manage"),
         ],
         undefined,
@@ -402,6 +403,13 @@ export const sections: NavSection[] = [
             p.uomMaster,
             "Scale",
             "/masters/uoms",
+            "masters:manage",
+          ),
+          single(
+            "tax-product-master",
+            p.productMaster,
+            "Package",
+            "/masters/product-master",
             "masters:manage",
           ),
           single(
