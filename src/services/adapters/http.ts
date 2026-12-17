@@ -551,6 +551,11 @@ export const httpServices: Services = {
       save: async () => notOnApi("Organisation master"),
       remove: async () => notOnApi("Organisation master"),
     },
+    locations: {
+      list: async () => notOnApi("Organisation master"),
+      save: async () => notOnApi("Organisation master"),
+      remove: async () => notOnApi("Organisation master"),
+    },
   },
   reporting: {
     run: (id, params) =>

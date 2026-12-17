@@ -442,14 +442,14 @@ export function DataTable<TData, TValue>({
           className="w-full min-w-[720px] border-collapse text-left text-sm"
           aria-rowcount={virtual ? rows.length + 1 : undefined}
         >
-          <thead className="bg-muted/80 text-muted-foreground sticky top-0 z-10 text-xs">
+          <thead className="bg-muted text-muted-foreground sticky top-0 z-10 text-xs">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header, index) => (
                   <th
                     key={header.id}
                     scope="col"
-                    className={`${activeDensity === "compact" ? "h-9" : "h-11"} px-4 font-medium whitespace-nowrap ${index === 1 ? "bg-muted/90 sticky left-0 z-20" : ""}`}
+                    className={`${activeDensity === "compact" ? "h-9" : "h-11"} px-4 font-medium whitespace-nowrap ${index === 1 ? "bg-muted sticky left-0 z-20" : ""}`}
                   >
                     {header.isPlaceholder ? null : header.column.getCanSort() ? (
                       <button

@@ -104,24 +104,6 @@ export const sections: NavSection[] = [
     icon: "Boxes",
     pages: [
       single("stock", p.stock, "LayoutDashboard", "/stock", "stock:view"),
-      single("products", p.products, "Package", "/products", "products:view", [
-        { prefix: "/products/new", permission: "products:create" },
-        { prefix: "/products/", permission: "products:view" },
-      ]),
-      single(
-        "stock-ledger",
-        p.stockLedger,
-        "ArrowLeftRight",
-        "/stock/ledger",
-        "stock:view",
-      ),
-      single(
-        "alerts",
-        p.alerts,
-        "AlertTriangle",
-        "/stock/alerts",
-        "stock:view",
-      ),
     ],
   },
   {
@@ -301,6 +283,11 @@ export const sections: NavSection[] = [
           "/masters/organisation/department",
           "masters:manage",
         ),
+        tab(
+          p.locationMaster,
+          "/masters/organisation/location",
+          "masters:manage",
+        ),
       ]),
       page("tax-masters", p.productTaxMaster, "Receipt", [
         tab(
@@ -338,6 +325,12 @@ export const sections: NavSection[] = [
 /** Routes outside the sections. `null` means any signed-in user. */
 const globalRoutes: { prefix: string; permission: Permission | null }[] = [
   { prefix: "/profile", permission: null },
+  // Products and the old stock screens left the Inventory menu, so keep them
+  // guarded for their direct links.
+  { prefix: "/products/new", permission: "products:create" },
+  { prefix: "/products", permission: "products:view" },
+  { prefix: "/stock/ledger", permission: "stock:view" },
+  { prefix: "/stock/alerts", permission: "stock:view" },
   { prefix: "/403", permission: null },
   // The old Masters pages are no longer in the menu, so keep them guarded.
   { prefix: "/masters/categories", permission: "masters:manage" },

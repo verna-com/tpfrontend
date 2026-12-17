@@ -82,6 +82,9 @@ function useSimplifiedBalances() {
   });
   const locations = useLocations({ pageSize: 500 });
   const sellable = sellableLocationIds(locations.data?.rows ?? []);
+  const locationName = new Map(
+    (locations.data?.rows ?? []).map((item) => [item.id, item.name]),
+  );
   const rows: InventoryRow[] = (balances.data?.rows ?? [])
     .filter(
       (balance) => Boolean(locations.data) && sellable.has(balance.locationId),
@@ -90,7 +93,7 @@ function useSimplifiedBalances() {
       ...balance,
       sku: balance.sku ?? balance.variantId,
       name: balance.productName ?? "Unknown variant",
-      location: balance.locationId,
+      location: locationName.get(balance.locationId) ?? balance.locationId,
       status: stockStatus(balance.onHand, balance.purchaseThreshold),
     }));
   return { balances, rows };

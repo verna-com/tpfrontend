@@ -24,8 +24,11 @@ export interface EmployeeRecord {
   fullName: string;
   designation: string;
   department: string;
+  companyId: string;
   companyName: string;
+  locationId: string;
   location: string;
+  branchId: string;
   branchCode: string;
   biometricId: string;
   /** Office or site where the employee punches attendance. */

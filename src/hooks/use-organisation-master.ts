@@ -2,10 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { services } from "@/services/registry";
+import type { Location } from "@/types/inventory";
 import type {
   BranchInput,
   CompanyInput,
   DepartmentInput,
+  LocationInput,
   OrganisationBranch,
   OrganisationCompany,
 } from "@/types/organisation-master";
@@ -65,6 +67,27 @@ export function useSaveOrganisationDepartment() {
       organisationMaster.departments.save(input),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: [...root, "departments"] });
+    },
+  });
+}
+
+export function useOrganisationLocations() {
+  return useQuery({
+    queryKey: [...root, "locations"],
+    queryFn: () => organisationMaster.locations.list(),
+  });
+}
+
+export function useSaveOrganisationLocation(onSaved?: (row: Location) => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: LocationInput) =>
+      organisationMaster.locations.save(input),
+    onSuccess: (row) => {
+      void client.invalidateQueries({ queryKey: [...root, "locations"] });
+      // The stock, sales and purchase screens read the same location records.
+      void client.invalidateQueries({ queryKey: ["inventory"] });
+      onSaved?.(row);
     },
   });
 }

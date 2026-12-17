@@ -24,11 +24,15 @@ import {
   useOrganisationBranches,
   useOrganisationCompanies,
   useOrganisationDepartments,
+  useOrganisationLocations,
   useOrganisationMaps,
   useSaveOrganisationBranch,
   useSaveOrganisationCompany,
   useSaveOrganisationDepartment,
+  useSaveOrganisationLocation,
 } from "@/hooks/use-organisation-master";
+import { useAdminUsers } from "@/hooks/use-admin";
+import type { Location } from "@/types/inventory";
 import type {
   OrganisationBranch,
   OrganisationCompany,
@@ -822,6 +826,310 @@ function DepartmentFormDialog({
         <WorkflowFormActions
           pending={save.isPending}
           submitLabel={isEdit ? "Save department" : "Create department"}
+          onCancel={() => onOpenChange(false)}
+        />
+      </form>
+    </WorkflowDialog>
+  );
+}
+
+const locationTypes: { value: Location["type"]; label: string }[] = [
+  { value: "warehouse", label: "Godown / Warehouse" },
+  { value: "showroom", label: "Shop floor" },
+  { value: "yard", label: "Yard" },
+  { value: "damaged-bay", label: "Damaged bay" },
+  { value: "transit", label: "Transit" },
+];
+
+const locationTypeLabel = (type: Location["type"]) =>
+  locationTypes.find((item) => item.value === type)?.label ?? type;
+
+/** Location / warehouse master: every stock location belongs to one branch. */
+export function LocationMasterPage() {
+  const query = useOrganisationLocations();
+  const { companyMap, branchMap } = useOrganisationMaps();
+  const usersQuery = useAdminUsers();
+  const canManage = usePermission("masters:manage");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editing, setEditing] = useState<Location | null>(null);
+  const locations = query.data ?? [];
+  const users = usersQuery.data ?? [];
+
+  return (
+    <ModuleScreen
+      title="Location / warehouse master"
+      description="Shop floors, godowns, yards, damaged bays and transit locations, each linked to its branch."
+      query={query}
+      action={
+        canManage
+          ? {
+              label: "New location",
+              permission: "masters:manage",
+              onClick: () => setCreateOpen(true),
+            }
+          : undefined
+      }
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle>Locations ({locations.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ResourceTable
+            rows={locations.map((location) => {
+              const branch = branchMap.get(location.branchId);
+              return {
+                code: location.code,
+                name: location.name,
+                company:
+                  companyMap.get(location.companyId)?.name ??
+                  location.companyId,
+                branch: branch?.name ?? location.branchId,
+                type: locationTypeLabel(location.type),
+                negativeStock: location.allowNegativeStock ? "Yes" : "No",
+                inCharge:
+                  users.find((user) => user.id === location.inChargeUserId)
+                    ?.name ?? "—",
+                status: location.status,
+                _raw: location,
+              };
+            })}
+            columns={[
+              { key: "code", label: "Location code" },
+              { key: "name", label: "Location name" },
+              { key: "company", label: "Company name" },
+              { key: "branch", label: "Branch name" },
+              { key: "type", label: "Type" },
+              { key: "negativeStock", label: "Allow negative stock" },
+              { key: "inCharge", label: "In-charge" },
+              {
+                key: "status",
+                label: "Status",
+                render: (value) => (
+                  <StatusBadge status={value as OrganisationStatus} />
+                ),
+              },
+              ...(canManage
+                ? [
+                    {
+                      key: "_actions",
+                      label: "Actions",
+                      render: (_: unknown, row: Record<string, unknown>) => (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setEditing(row._raw as Location)}
+                        >
+                          Edit
+                        </Button>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        </CardContent>
+      </Card>
+
+      {createOpen ? (
+        <LocationFormDialog
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          users={users}
+        />
+      ) : null}
+      {editing ? (
+        <LocationFormDialog
+          key={editing.id}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          location={editing}
+          users={users}
+        />
+      ) : null}
+    </ModuleScreen>
+  );
+}
+
+function LocationFormDialog({
+  open,
+  onOpenChange,
+  location,
+  users,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  location?: Location | null;
+  users: { id: string; name: string }[];
+}) {
+  const isEdit = Boolean(location);
+  const { companies, branches, companyMap } = useOrganisationMaps();
+  const [branchId, setBranchId] = useState(location?.branchId ?? "");
+  const [code, setCode] = useState(location?.code ?? "");
+  const [name, setName] = useState(location?.name ?? "");
+  const [type, setType] = useState<Location["type"]>(
+    location?.type ?? "warehouse",
+  );
+  const [isSellable, setIsSellable] = useState(location?.isSellable ?? true);
+  const [allowNegativeStock, setAllowNegativeStock] = useState(
+    location?.allowNegativeStock ?? false,
+  );
+  const [inChargeUserId, setInChargeUserId] = useState(
+    location?.inChargeUserId ?? "",
+  );
+  const [status, setStatus] = useState<OrganisationStatus>(
+    location?.status ?? "active",
+  );
+
+  const save = useSaveOrganisationLocation();
+  // Only active branches, plus the branch of the record being edited.
+  const branchOptions = branches.filter(
+    (branch) => branch.status === "active" || branch.id === branchId,
+  );
+  const selectedBranch = branchOptions.some((branch) => branch.id === branchId)
+    ? branchId
+    : (branchOptions[0]?.id ?? "");
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const branch = branches.find((row) => row.id === selectedBranch);
+    save.mutate(
+      {
+        ...(location ? { id: location.id } : {}),
+        companyId: branch?.companyId ?? companies[0]?.id ?? "",
+        branchId: selectedBranch,
+        code: code.trim().toUpperCase(),
+        name: name.trim(),
+        type,
+        isSellable,
+        allowNegativeStock,
+        ...(inChargeUserId ? { inChargeUserId } : {}),
+        status,
+      },
+      {
+        onSuccess: () => {
+          toast.success(isEdit ? "Location updated" : "Location created");
+          onOpenChange(false);
+        },
+      },
+    );
+  }
+
+  return (
+    <WorkflowDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEdit ? `Edit ${location?.name}` : "New location"}
+      description="Select the branch first. The location uses the company of that branch."
+      className="max-w-lg"
+    >
+      <form className="space-y-4" onSubmit={submit}>
+        <WorkflowField label="Branch name" htmlFor="org-loc-branch">
+          <select
+            id="org-loc-branch"
+            className={workflowSelectClass}
+            value={selectedBranch}
+            required
+            onChange={(event) => setBranchId(event.target.value)}
+          >
+            {branchOptions.length === 0 ? (
+              <option value="">Create a branch first</option>
+            ) : null}
+            {branchOptions.map((branch) => (
+              <option key={branch.id} value={branch.id}>
+                {companyMap.get(branch.companyId)?.code ?? ""} · {branch.code} ·{" "}
+                {branch.name}
+              </option>
+            ))}
+          </select>
+        </WorkflowField>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <WorkflowField label="Location code" htmlFor="org-loc-code">
+            <input
+              id="org-loc-code"
+              className={workflowInputClass}
+              value={code}
+              required
+              onChange={(event) => setCode(event.target.value)}
+            />
+          </WorkflowField>
+          <WorkflowField label="Location name" htmlFor="org-loc-name">
+            <input
+              id="org-loc-name"
+              className={workflowInputClass}
+              value={name}
+              required
+              onChange={(event) => setName(event.target.value)}
+            />
+          </WorkflowField>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <WorkflowField label="Type" htmlFor="org-loc-type">
+            <select
+              id="org-loc-type"
+              className={workflowSelectClass}
+              value={type}
+              required
+              onChange={(event) =>
+                setType(event.target.value as Location["type"])
+              }
+            >
+              {locationTypes.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </WorkflowField>
+          <WorkflowField label="Status" htmlFor="org-loc-status">
+            <select
+              id="org-loc-status"
+              className={workflowSelectClass}
+              value={status}
+              onChange={(event) =>
+                setStatus(event.target.value as OrganisationStatus)
+              }
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </WorkflowField>
+        </div>
+        <WorkflowField label="In-charge (optional)" htmlFor="org-loc-incharge">
+          <select
+            id="org-loc-incharge"
+            className={workflowSelectClass}
+            value={inChargeUserId}
+            onChange={(event) => setInChargeUserId(event.target.value)}
+          >
+            <option value="">— None —</option>
+            {users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
+          </select>
+        </WorkflowField>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={isSellable}
+            onChange={(event) => setIsSellable(event.target.checked)}
+          />
+          <span>Sellable stock location</span>
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={allowNegativeStock}
+            onChange={(event) => setAllowNegativeStock(event.target.checked)}
+          />
+          <span>Allow negative stock</span>
+        </label>
+        <WorkflowError error={save.error} />
+        <WorkflowFormActions
+          pending={save.isPending}
+          submitLabel={isEdit ? "Save location" : "Create location"}
           onCancel={() => onOpenChange(false)}
         />
       </form>

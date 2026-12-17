@@ -43,7 +43,14 @@ const employee = (
   fullName: string,
   designation: string,
   department: string,
-  branch: { location: string; code: string; attendance: string },
+  branch: {
+    id: string;
+    companyId: string;
+    locationId: string;
+    location: string;
+    code: string;
+    attendance: string;
+  },
   rest: Partial<EmployeeRecord> = {},
 ): EmployeeRecord => ({
   id,
@@ -51,8 +58,11 @@ const employee = (
   fullName,
   designation,
   department,
-  companyName: "TP Group Builders",
+  companyId: branch.companyId,
+  companyName: "TP Group Building Materials Private Limited",
+  locationId: branch.locationId,
   location: branch.location,
+  branchId: branch.id,
   branchCode: branch.code,
   attendanceLocation: branch.attendance,
   biometricId: `BIO${employeeCode.replace("EMP", "")}`,
@@ -67,17 +77,26 @@ const employee = (
 });
 
 const klp = {
-  location: "Kalpetta",
+  id: "branch-klp",
+  companyId: "company-tp",
+  locationId: "branch-klp-main",
+  location: "Kalpetta Showroom Main Store",
   code: "KLP",
   attendance: "Kalpetta – Head office",
 };
 const sby = {
-  location: "Sulthan Bathery",
+  id: "branch-sby",
+  companyId: "company-tp",
+  locationId: "branch-sby-main",
+  location: "Sulthan Bathery Main Store",
   code: "SBY",
   attendance: "Sulthan Bathery – Branch office",
 };
 const clt = {
-  location: "Calicut",
+  id: "branch-clt",
+  companyId: "company-tp",
+  locationId: "branch-clt-main",
+  location: "Calicut Main Store",
   code: "CLT",
   attendance: "Calicut – Branch office",
 };

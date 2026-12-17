@@ -4,6 +4,11 @@ import { useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import { usePermission } from "@/components/shared/can";
+import {
+  useOrganisationBranches,
+  useOrganisationCompanies,
+  useOrganisationLocations,
+} from "@/hooks/use-organisation-master";
 import { DataTable } from "@/components/shared/data-table";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
@@ -55,8 +60,11 @@ const emptyEmployee: EmployeeInput = {
   fullName: "",
   designation: "",
   department: "",
-  companyName: "TP Group Builders",
+  companyId: "",
+  companyName: "",
+  locationId: "",
   location: "",
+  branchId: "",
   branchCode: "",
   biometricId: "",
   attendanceLocation: "Kalpetta – Head office",
@@ -440,6 +448,51 @@ function EmployeeFormDialog({
   const patch = (changes: Partial<EmployeeInput>) =>
     setForm((current) => ({ ...current, ...changes }));
 
+  const companies = useOrganisationCompanies().data ?? [];
+  const branches = useOrganisationBranches().data ?? [];
+  const locations = useOrganisationLocations().data ?? [];
+  // A selected inactive record stays visible while editing so it can be kept.
+  const companyOptions = companies.filter(
+    (company) => company.status === "active" || company.id === form.companyId,
+  );
+  const branchOptions = branches.filter(
+    (branch) =>
+      branch.companyId === form.companyId &&
+      (branch.status === "active" || branch.id === form.branchId),
+  );
+  const locationOptions = locations.filter(
+    (location) =>
+      location.branchId === form.branchId &&
+      (location.status === "active" || location.id === form.locationId),
+  );
+
+  const selectCompany = (companyId: string) => {
+    const company = companies.find((item) => item.id === companyId);
+    patch({
+      companyId,
+      companyName: company?.name ?? "",
+      branchId: "",
+      branchCode: "",
+      locationId: "",
+      location: "",
+    });
+  };
+
+  const selectBranch = (branchId: string) => {
+    const branch = branches.find((item) => item.id === branchId);
+    patch({
+      branchId,
+      branchCode: branch?.code ?? "",
+      locationId: "",
+      location: "",
+    });
+  };
+
+  const selectLocation = (locationId: string) => {
+    const location = locations.find((item) => item.id === locationId);
+    patch({ locationId, location: location?.name ?? "" });
+  };
+
   const setDocument = (id: string, changes: Partial<EmployeeDocument>) =>
     patch({
       documents: form.documents.map((document) =>
@@ -550,25 +603,70 @@ function EmployeeFormDialog({
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Entry company">
-              <Input
-                value={form.companyName}
-                onChange={(event) => patch({ companyName: event.target.value })}
-              />
-            </Field>
-            <Field label="Location">
-              <Input
-                value={form.location}
-                onChange={(event) => patch({ location: event.target.value })}
-              />
+              <Select
+                value={form.companyId}
+                onValueChange={selectCompany}
+                disabled={companyOptions.length === 0}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select company" />
+                </SelectTrigger>
+                <SelectContent>
+                  {companyOptions.map((company) => (
+                    <SelectItem key={company.id} value={company.id}>
+                      {company.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
             <Field label="Branch">
-              <Input
-                value={form.branchCode}
-                placeholder="KLP"
-                onChange={(event) =>
-                  patch({ branchCode: event.target.value.toUpperCase() })
-                }
-              />
+              <Select
+                value={form.branchId}
+                onValueChange={selectBranch}
+                disabled={!form.companyId}
+              >
+                <SelectTrigger>
+                  <SelectValue
+                    placeholder={
+                      form.companyId
+                        ? "Select branch"
+                        : "Select a company first"
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {branchOptions.map((branch) => (
+                    <SelectItem key={branch.id} value={branch.id}>
+                      {branch.code} · {branch.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="Location">
+              <Select
+                value={form.locationId}
+                onValueChange={selectLocation}
+                disabled={!form.branchId}
+              >
+                <SelectTrigger>
+                  <SelectValue
+                    placeholder={
+                      form.branchId
+                        ? "Select location"
+                        : "Select a branch first"
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {locationOptions.map((location) => (
+                    <SelectItem key={location.id} value={location.id}>
+                      {location.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
             <Field label="Biometric ID">
               <Input

@@ -30,6 +30,7 @@ import type {
   BranchInput,
   CompanyInput,
   DepartmentInput,
+  LocationInput,
   OrganisationBranch,
   OrganisationCompany,
   OrganisationDepartment,
@@ -519,7 +520,7 @@ export interface EmployeeMasterPort {
   };
 }
 
-/** Organisation master: company, branch and department records. */
+/** Organisation master: company, branch, department and location records. */
 export interface OrganisationMasterPort {
   companies: {
     list(): Promise<OrganisationCompany[]>;
@@ -534,6 +535,11 @@ export interface OrganisationMasterPort {
   departments: {
     list(): Promise<OrganisationDepartment[]>;
     save(input: DepartmentInput): Promise<OrganisationDepartment>;
+    remove(id: string): Promise<void>;
+  };
+  locations: {
+    list(): Promise<Location[]>;
+    save(input: LocationInput): Promise<Location>;
     remove(id: string): Promise<void>;
   };
 }

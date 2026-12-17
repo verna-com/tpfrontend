@@ -1,5 +1,5 @@
-import { LocationsPage } from "@/features/admin/admin-pages";
+import { LocationMasterPage } from "@/features/masters/organisation-pages";
 
 export default function Page() {
-  return <LocationsPage />;
+  return <LocationMasterPage />;
 }

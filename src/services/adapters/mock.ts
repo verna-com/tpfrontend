@@ -539,6 +539,11 @@ export const mockServices: Services = {
       save: (input) => organisationMasterService.saveDepartment(input),
       remove: (id) => organisationMasterService.removeDepartment(id),
     },
+    locations: {
+      list: () => organisationMasterService.listLocations(),
+      save: (input) => organisationMasterService.saveLocation(input),
+      remove: (id) => organisationMasterService.removeLocation(id),
+    },
   },
   productTaxMaster: {
     gstRates: {

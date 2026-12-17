@@ -2,10 +2,13 @@
  * In-memory Organisation Master store for the demo. It lives in the browser
  * tab, so the demo data resets on reload like the other seeds.
  */
+import { inventorySeed } from "@/services/inventory-services";
+import type { Location } from "@/types/inventory";
 import type {
   BranchInput,
   CompanyInput,
   DepartmentInput,
+  LocationInput,
   OrganisationBranch,
   OrganisationCompany,
   OrganisationDepartment,
@@ -16,7 +19,7 @@ const clone = <T>(value: T): T => structuredClone(value);
 
 const seedCompanies: OrganisationCompany[] = [
   {
-    id: "org-company-tpg",
+    id: "company-tp",
     code: "TPG",
     name: "TP Group Building Materials Private Limited",
     address: "Main Road, Kalpetta, Wayanad, Kerala 673121",
@@ -41,9 +44,9 @@ const seedCompanies: OrganisationCompany[] = [
 
 const seedBranches: OrganisationBranch[] = [
   {
-    id: "org-branch-klp",
+    id: "branch-klp",
     code: "KLP",
-    companyId: "org-company-tpg",
+    companyId: "company-tp",
     name: "Kalpetta Showroom",
     contactPerson: "Sreejith K",
     mobile: "+91 98470 11002",
@@ -56,9 +59,9 @@ const seedBranches: OrganisationBranch[] = [
     createdAt: "2023-04-02T09:30:00.000Z",
   },
   {
-    id: "org-branch-sby",
+    id: "branch-sby",
     code: "SBY",
-    companyId: "org-company-tpg",
+    companyId: "company-tp",
     name: "Sulthan Bathery Showroom",
     contactPerson: "Rajesh K",
     mobile: "+91 98470 11009",
@@ -71,9 +74,9 @@ const seedBranches: OrganisationBranch[] = [
     createdAt: "2023-04-02T09:35:00.000Z",
   },
   {
-    id: "org-branch-clt",
+    id: "branch-clt",
     code: "CLT",
-    companyId: "org-company-tpg",
+    companyId: "company-tp",
     name: "Calicut Warehouse",
     contactPerson: "Manoj Kumar",
     mobile: "+91 98470 11007",
@@ -88,7 +91,7 @@ const seedBranches: OrganisationBranch[] = [
   {
     id: "org-branch-knn",
     code: "KNN",
-    companyId: "org-company-tpg",
+    companyId: "company-tp",
     name: "Kannur Factory",
     contactPerson: "Vineeth T",
     mobile: "+91 98470 11003",
@@ -105,8 +108,8 @@ const seedBranches: OrganisationBranch[] = [
 const seedDepartments: OrganisationDepartment[] = [
   {
     id: "org-dept-klp-sales",
-    companyId: "org-company-tpg",
-    branchId: "org-branch-klp",
+    companyId: "company-tp",
+    branchId: "branch-klp",
     code: "SALES",
     name: "Sales",
     status: "active",
@@ -114,8 +117,8 @@ const seedDepartments: OrganisationDepartment[] = [
   },
   {
     id: "org-dept-klp-accounts",
-    companyId: "org-company-tpg",
-    branchId: "org-branch-klp",
+    companyId: "company-tp",
+    branchId: "branch-klp",
     code: "ACC",
     name: "Accounts",
     status: "active",
@@ -123,8 +126,8 @@ const seedDepartments: OrganisationDepartment[] = [
   },
   {
     id: "org-dept-sby-sales",
-    companyId: "org-company-tpg",
-    branchId: "org-branch-sby",
+    companyId: "company-tp",
+    branchId: "branch-sby",
     code: "SALES",
     name: "Sales",
     status: "active",
@@ -132,8 +135,8 @@ const seedDepartments: OrganisationDepartment[] = [
   },
   {
     id: "org-dept-clt-dispatch",
-    companyId: "org-company-tpg",
-    branchId: "org-branch-clt",
+    companyId: "company-tp",
+    branchId: "branch-clt",
     code: "DISP",
     name: "Dispatch",
     status: "active",
@@ -141,7 +144,7 @@ const seedDepartments: OrganisationDepartment[] = [
   },
   {
     id: "org-dept-knn-production",
-    companyId: "org-company-tpg",
+    companyId: "company-tp",
     branchId: "org-branch-knn",
     code: "PROD",
     name: "Production",
@@ -157,6 +160,43 @@ let nextId = 1;
 
 const sameCode = (value: string, other: string) =>
   value.trim().toLowerCase() === other.trim().toLowerCase();
+
+/** A new branch can hold stock and sell on day one: it gets default locations. */
+function locationsForBranch(branch: OrganisationBranch): Location[] {
+  const code = branch.code.toUpperCase();
+  const base = {
+    companyId: branch.companyId,
+    branchId: branch.id,
+    allowNegativeStock: false,
+    status: "active" as const,
+  };
+  return [
+    {
+      ...base,
+      id: `${branch.id}-main`,
+      code: `${code}-MAIN`,
+      name: `${branch.name} Main Store`,
+      type: "warehouse",
+      isSellable: true,
+    },
+    {
+      ...base,
+      id: `${branch.id}-damaged`,
+      code: `${code}-DMG`,
+      name: `${branch.name} Damaged Bay`,
+      type: "damaged-bay",
+      isSellable: false,
+    },
+    {
+      ...base,
+      id: `${branch.id}-transit`,
+      code: `${code}-TRANSIT`,
+      name: `${branch.name} In Transit`,
+      type: "transit",
+      isSellable: false,
+    },
+  ];
+}
 
 function fail(message: string): never {
   throw new Error(message);
@@ -241,6 +281,7 @@ export const organisationMasterService = {
       createdAt: new Date().toISOString(),
     };
     branches = [...branches, created];
+    inventorySeed.locations.push(...locationsForBranch(created));
     return clone(created);
   },
 
@@ -306,5 +347,58 @@ export const organisationMasterService = {
   removeDepartment: async (id: string): Promise<void> => {
     await wait();
     departments = departments.filter((row) => row.id !== id);
+  },
+
+  /** Locations live in the inventory seed, so stock, sales and purchase see them. */
+  listLocations: async (): Promise<Location[]> => {
+    await wait();
+    return clone(inventorySeed.locations);
+  },
+
+  saveLocation: async (input: LocationInput): Promise<Location> => {
+    await wait();
+    const locationCode = input.code.trim().toUpperCase();
+    if (!locationCode) fail("Location code is required");
+    if (!input.name.trim()) fail("Location name is required");
+    const branch = branches.find((row) => row.id === input.branchId);
+    if (!branch) fail("Select the branch of this location");
+    if (!input.id && branch.status !== "active")
+      fail("Select an active branch");
+    if (
+      inventorySeed.locations.some(
+        (row) => row.id !== input.id && sameCode(row.code, locationCode),
+      )
+    )
+      fail(`Location code ${locationCode} already exists`);
+
+    const { id, ...fields } = input;
+    const record: Location = {
+      ...fields,
+      companyId: branch.companyId,
+      code: locationCode,
+      name: input.name.trim(),
+      id: id ?? `loc-${Date.now()}-${inventorySeed.locations.length + 1}`,
+    };
+    if (id) {
+      const index = inventorySeed.locations.findIndex((row) => row.id === id);
+      if (index === -1) fail("Location not found");
+      inventorySeed.locations[index] = record;
+      return clone(record);
+    }
+    inventorySeed.locations.push(record);
+    return clone(record);
+  },
+
+  removeLocation: async (id: string): Promise<void> => {
+    await wait();
+    const index = inventorySeed.locations.findIndex((row) => row.id === id);
+    if (index === -1) fail("Location not found");
+    if (
+      inventorySeed.movements.some(
+        (row) => row.fromLocationId === id || row.toLocationId === id,
+      )
+    )
+      fail("This location has stock movements. Mark it inactive instead.");
+    inventorySeed.locations.splice(index, 1);
   },
 };

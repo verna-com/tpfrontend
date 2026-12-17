@@ -1,8 +1,11 @@
 /**
- * Organisation Master records: the company, the branches of each company and
- * the departments of each branch. Create them in that order, because every
- * branch needs a company and every department needs a company and a branch.
+ * Organisation Master records: the company, the branches of each company, the
+ * departments of each branch and the stock locations of each branch. Create
+ * them in that order, because every branch needs a company and every
+ * department and location needs a branch.
  */
+import type { Location } from "@/types/inventory";
+
 export type OrganisationStatus = "active" | "inactive";
 
 export interface OrganisationCompany {
@@ -60,4 +63,10 @@ export type DepartmentInput = Omit<
   "id" | "createdAt"
 > & {
   id?: string;
+};
+
+/** A location saved from the Organisation master; the branch decides its company. */
+export type LocationInput = Omit<Location, "id" | "companyId"> & {
+  id?: string;
+  companyId?: string;
 };
