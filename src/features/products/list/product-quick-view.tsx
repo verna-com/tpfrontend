@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { DetailItem } from "@/components/shared/detail-item";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/primitives";
 import {
@@ -10,15 +10,6 @@ import {
 } from "@/features/products/list/product-rows";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
-
-function Detail({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div>
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="mt-1 text-sm font-medium">{value}</p>
-    </div>
-  );
-}
 
 export function ProductQuickView({
   row,
@@ -76,19 +67,19 @@ export function ProductQuickView({
               </span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Detail
+              <DetailItem
                 label={messages.productMaster.columns.category}
                 value={row.categoryName}
               />
-              <Detail
+              <DetailItem
                 label={messages.productMaster.columns.variants}
                 value={row.variantCount}
               />
-              <Detail
+              <DetailItem
                 label={messages.productMaster.columns.hsn}
                 value={row.hsnCode || messages.common.unavailable}
               />
-              <Detail
+              <DetailItem
                 label={messages.productMaster.priceRange}
                 value={priceRangeLabel(row)}
               />

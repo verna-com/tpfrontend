@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { PermissionGate } from "@/components/shared/permission-gate";
+import { DetailItem } from "@/components/shared/detail-item";
 import { StatusBadge } from "@/components/shared/status-badge";
 import {
   Button,
@@ -551,12 +552,7 @@ export function ProductDetail({ productId }: { productId: string }) {
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="mt-1 text-sm font-medium">
-        {value || messages.common.unavailable}
-      </p>
-    </div>
+    <DetailItem label={label} value={value || messages.common.unavailable} />
   );
 }
 

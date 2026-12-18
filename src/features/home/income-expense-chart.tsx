@@ -10,8 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useLocaleSettings } from "@/hooks/use-locale-settings";
-import { formatINR } from "@/lib/formatters";
+import { useMoney } from "@/hooks/use-locale-settings";
 import { messages } from "@/lib/messages";
 import type { DashboardSnapshot } from "@/types/domain";
 
@@ -21,9 +20,7 @@ export function IncomeExpenseChart({
 }: {
   data: DashboardSnapshot["chart"];
 }) {
-  const localeSettings = useLocaleSettings();
-  const money = (value: number, compact = false) =>
-    formatINR(value, compact, localeSettings);
+  const money = useMoney();
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart

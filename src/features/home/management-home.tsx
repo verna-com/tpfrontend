@@ -23,9 +23,8 @@ import { useDashboardSnapshot } from "@/hooks/use-erp-queries";
 import { usePurchaseOrders, useSupplierBills } from "@/hooks/use-purchasing";
 import { useInvoices } from "@/hooks/use-sales";
 import { icons } from "@/lib/icons";
-import { formatINR } from "@/lib/formatters";
 import { messages } from "@/lib/messages";
-import { useLocaleSettings } from "@/hooks/use-locale-settings";
+import { useLocaleSettings, useMoney } from "@/hooks/use-locale-settings";
 import type { Permission } from "@/types/domain";
 
 // Recharts is the largest library in the app: load it with the chart.
@@ -65,8 +64,7 @@ const filterClass =
 /** Admin, company manager and branch manager: business health for the selected scope. */
 export function ManagementHome() {
   const localeSettings = useLocaleSettings();
-  const money = (value: number, compact = false) =>
-    formatINR(value, compact, localeSettings);
+  const money = useMoney();
   const { company, isGroupView } = useCompany();
   const { branch, accessibleBranches } = useBranch();
   const { division } = useDivision();
