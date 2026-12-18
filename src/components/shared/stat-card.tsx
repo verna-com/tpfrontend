@@ -102,6 +102,31 @@ export function StatCard({
   );
 }
 
+/** A small headline figure tile for compact screens (label and value only). */
+export function StatTile({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+}) {
+  return (
+    <Card>
+      <CardContent className="p-4">
+        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          {label}
+        </p>
+        <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+        {hint ? (
+          <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 /** Stat cards: two a row on phones, four on wide screens. */
 export function StatGrid({
   children,

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
@@ -25,15 +24,10 @@ import { messages } from "@/lib/messages";
 import { signOutApp } from "@/services/auth-client";
 import { useEffectiveDemoUser } from "@/hooks/use-org-context";
 
-// The dialog's form pulls in zod and react-hook-form: load it on first open.
-const LocaleSettingsDialog = dynamic(() =>
-  import("@/components/shared/locale-settings-dialog").then(
-    (m) => m.LocaleSettingsDialog,
-  ),
-);
-const ProfileDialog = dynamic(() =>
-  import("@/features/profile/profile-dialog").then((m) => m.ProfileDialog),
-);
+import {
+  LazyLocaleSettingsDialog as LocaleSettingsDialog,
+  LazyProfileDialog as ProfileDialog,
+} from "@/components/shared/lazy-dialogs";
 
 export function UserMenu() {
   // null until first opened; then it stays mounted so closing can animate.

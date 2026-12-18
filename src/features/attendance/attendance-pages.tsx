@@ -21,6 +21,7 @@ import {
   ModuleScreen,
   useServerTable,
 } from "@/components/shared/module-screen";
+import { StatGrid, StatTile } from "@/components/shared/stat-card";
 import { StatusPill } from "@/components/shared/status-pill";
 import { usePermission } from "@/components/shared/can";
 import {
@@ -90,19 +91,6 @@ function usePunchesByEmployee(date: string) {
       list.sort((a, b) => a.punchedAt.localeCompare(b.punchedAt));
     return map;
   }, [punches.data, date]);
-}
-
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <Card>
-      <CardContent className="p-4">
-        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-          {label}
-        </p>
-        <p className="mt-1 text-2xl font-semibold">{value}</p>
-      </CardContent>
-    </Card>
-  );
 }
 
 /** PDF §2: today's biometric feed with running totals while working. */
@@ -247,12 +235,12 @@ export function LiveTrackPage() {
           />
         }
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Working" value={count("working")} />
-          <StatCard label="Punched out" value={count("punched-out")} />
-          <StatCard label="Absent" value={count("absent")} />
-          <StatCard label="On leave" value={count("leave")} />
-        </div>
+        <StatGrid>
+          <StatTile label="Working" value={count("working")} />
+          <StatTile label="Punched out" value={count("punched-out")} />
+          <StatTile label="Absent" value={count("absent")} />
+          <StatTile label="On leave" value={count("leave")} />
+        </StatGrid>
         <DataTable
           columns={dayColumns}
           data={rows}

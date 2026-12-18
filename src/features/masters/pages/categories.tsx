@@ -21,10 +21,7 @@ import {
 import type { Draft, FormValues } from "@/features/masters/master-schemas";
 import type { SchemaValues } from "@/features/masters/master-validation";
 
-// The editor's form brings zod and react-hook-form: load it on first edit.
-const EditorCard = dynamic(() =>
-  import("@/features/masters/master-form").then((m) => m.EditorCard),
-);
+import { LazyEditorCard as EditorCard } from "@/features/masters/lazy-master-form";
 
 // @dnd-kit is only needed here: load it with the tree.
 const CategoryTree = dynamic(

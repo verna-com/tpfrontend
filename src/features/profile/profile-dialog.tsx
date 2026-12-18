@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import {
   Badge,
@@ -27,12 +26,7 @@ import { messages } from "@/lib/messages";
 import { roles } from "@/lib/permissions";
 import { useAppStore } from "@/store/use-app-store";
 
-// The dialog's form pulls in zod and react-hook-form: load it on first open.
-const LocaleSettingsDialog = dynamic(() =>
-  import("@/components/shared/locale-settings-dialog").then(
-    (m) => m.LocaleSettingsDialog,
-  ),
-);
+import { LazyLocaleSettingsDialog as LocaleSettingsDialog } from "@/components/shared/lazy-dialogs";
 
 /** The signed-in user's profile, opened from the account menu as a card. */
 export function ProfileDialog({

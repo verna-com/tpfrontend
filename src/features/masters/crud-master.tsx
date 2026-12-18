@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { messages } from "@/lib/messages";
@@ -14,10 +13,7 @@ import type {
   FormValues,
 } from "@/features/masters/master-schemas";
 
-// The editor's form brings zod and react-hook-form: load it on first edit.
-const EditorCard = dynamic(() =>
-  import("@/features/masters/master-form").then((m) => m.EditorCard),
-);
+import { LazyEditorCard as EditorCard } from "@/features/masters/lazy-master-form";
 
 /** A master table with edit and delete per row; editing swaps in the form. */
 export function CrudMaster<T extends { id?: string; code?: string }>({

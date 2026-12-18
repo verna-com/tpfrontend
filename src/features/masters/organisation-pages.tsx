@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/primitives";
+import { StatusPill } from "@/components/shared/status-pill";
 import { ModuleScreen, ResourceTable } from "@/components/shared/module-screen";
 import {
   WorkflowDialog,
@@ -56,14 +56,6 @@ const businessTypes = [
   "Trading",
   "Services",
 ];
-
-function StatusBadge({ status }: { status: OrganisationStatus }) {
-  return (
-    <Badge variant={status === "active" ? "default" : "outline"}>
-      {status === "active" ? "Active" : "Inactive"}
-    </Badge>
-  );
-}
 
 const optionsWith = (options: string[], current: string) =>
   current && !options.includes(current) ? [current, ...options] : options;
@@ -115,9 +107,7 @@ export function CompanyMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as OrganisationStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...(canManage
                 ? [
@@ -368,9 +358,7 @@ export function BranchMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as OrganisationStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...(canManage
                 ? [
@@ -651,9 +639,7 @@ export function DepartmentMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as OrganisationStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...(canManage
                 ? [
@@ -905,9 +891,7 @@ export function LocationMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as OrganisationStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...(canManage
                 ? [

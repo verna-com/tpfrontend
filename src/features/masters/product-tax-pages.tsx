@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/primitives";
+import { StatusPill } from "@/components/shared/status-pill";
 import { ModuleScreen, ResourceTable } from "@/components/shared/module-screen";
 import {
   WorkflowDialog,
@@ -61,14 +61,6 @@ function showDate(value: string) {
   if (!value) return "—";
   const [year, month, day] = value.split("-");
   return year && month && day ? `${day}-${month}-${year}` : value;
-}
-
-function StatusBadge({ status }: { status: MasterStatus }) {
-  return (
-    <Badge variant={status === "active" ? "default" : "outline"}>
-      {status === "active" ? "Active" : "Inactive"}
-    </Badge>
-  );
 }
 
 function StatusField({
@@ -201,9 +193,7 @@ export function GstRateMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as GstRate),
@@ -389,9 +379,7 @@ export function ProductCategoryMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as ProductCategory),
@@ -538,9 +526,7 @@ export function ProductSubcategoryMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as ProductSubcategory),
@@ -721,9 +707,7 @@ export function HsnMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as HsnCode),
@@ -948,9 +932,7 @@ export function DiscountMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as DiscountRecord),
@@ -1159,9 +1141,7 @@ export function TileSpecMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as TileSpec),
@@ -1314,9 +1294,7 @@ export function UomMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as UomRecord),
@@ -1505,9 +1483,7 @@ export function ProductMasterPage() {
               {
                 key: "status",
                 label: "Status",
-                render: (value) => (
-                  <StatusBadge status={value as MasterStatus} />
-                ),
+                render: (value) => <StatusPill value={String(value)} />,
               },
               ...editColumn(canManage, (row) =>
                 setEditing(row._raw as ProductRecord),
