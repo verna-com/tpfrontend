@@ -21,6 +21,7 @@ import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
 import { demoUserForEmail } from "@/services/demo-session";
 import { loginWithPassword } from "@/services/auth-client";
+import { services } from "@/services/registry";
 import { BrandMark } from "@/components/shared/brand-mark";
 import type { User } from "@/types/domain";
 
@@ -73,7 +74,19 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const user = await loginWithPassword(values.email, values.password);
-      useAppStore.getState().startSession(user);
+      const store = useAppStore.getState();
+      store.startSession(user);
+      // The organization is needed to resolve the company scope for API calls.
+      const org = await services.identity
+        .get({ companyId: null })
+        .catch(() => null);
+      if (org)
+        store.setOrganization({
+          group: org.group,
+          companies: org.companies,
+          branches: org.branches,
+          divisions: org.divisions,
+        });
       if (user.companyAccess.length === 1)
         setCompanyId(user.companyAccess[0] ?? null);
       if (user.branchAccess.length === 1)
