@@ -6,8 +6,7 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // UI and hooks reach data only through the registry's ports, so a data
-    // mode switch never touches screens. See src/services/registry.ts.
+    // UI and hooks reach data only through the registry's ports.
     files: [
       "src/app/**/*.{ts,tsx}",
       "src/components/**/*.{ts,tsx}",
@@ -21,22 +20,15 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ["@/mocks", "@/mocks/*"],
-              message:
-                "Use a hook backed by services from @/services/registry.",
-            },
-            {
               group: [
                 "@/services/*",
                 "!@/services/registry",
                 "!@/services/ports",
-                "!@/services/demo-session",
-                // Login/session against the real backend, like demo-session.
+                "!@/services/session",
+                // Login/session against the real backend.
                 "!@/services/auth-client",
                 // Pure calculation engines, used for client-side previews.
                 "!@/services/*-engine",
-                // People & HR demo module; its service is not part of the HTTP contract.
-                "!@/services/hr-services",
                 "!@/services/sales-tax",
               ],
               allowTypeImports: true,
@@ -53,7 +45,6 @@ export default defineConfig([
     "node_modules/**",
     "coverage/**",
     "next-env.d.ts",
-    "public/mockServiceWorker.js",
     // Separate NestJS project with its own tsconfig/tooling.
     "backend/**",
   ]),

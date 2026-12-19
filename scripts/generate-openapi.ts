@@ -18,7 +18,7 @@ import {
 type Schema = Record<string, unknown>;
 const outputPath = "api-contract/openapi.yaml";
 const typeFiles =
-  "src/types/{accounts,administration,attendance,domain,employee-management,inventory,money,product-master,purchasing,reporting,sales}.ts";
+  "src/types/{accounts,administration,attendance,domain,employee-management,employee-master,inventory,money,organisation-master,product-master,product-tax-master,purchasing,reporting,sales}.ts";
 
 const resourceList = Object.entries(resources).flatMap(([module, members]) =>
   Object.entries(members).map(
@@ -313,7 +313,7 @@ const document = {
     description: [
       "Generated from src/services/api/resources.ts and src/types by scripts/generate-openapi.ts. Do not edit by hand.",
       "",
-      "Every operation listed here is used by the frontend and served in `msw` mode by src/mocks/handlers.ts.",
+      "Every operation listed here is used by the frontend and served by the backend API.",
       "The server derives permitted companies and branches from the session; the client only sends the selected scope headers.",
       "Errors use RFC 9457 problem+json. Planned endpoints not yet used by the UI are in planned.openapi.yaml.",
     ].join("\n"),

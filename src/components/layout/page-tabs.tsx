@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
 import { locate, pagesOf, routeFor, visibleSections } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 /** Pill tabs for pages that group several views, e.g. Orders · Challans. */
 export function PageTabs() {
   const pathname = usePathname();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const { sectionId, pageId } = locate(pathname);
   const sectionPages = visibleSections(user)
     .find((section) => section.id === sectionId)

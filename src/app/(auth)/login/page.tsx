@@ -15,62 +15,26 @@ import {
 } from "@/components/ui/primitives";
 import { FormField } from "@/components/shared/form-field";
 import { loginSchema, type LoginValues } from "@/types/schemas";
-import { isDemoMode } from "@/lib/env";
 import { useAppStore } from "@/store/use-app-store";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
-import { demoUserForEmail } from "@/services/demo-session";
 import { loginWithPassword } from "@/services/auth-client";
 import { services } from "@/services/registry";
 import { BrandMark } from "@/components/shared/brand-mark";
-import type { User } from "@/types/domain";
-
-/** Demo-only shortcut for the single top-admin account. */
-const superAdminEmail = "admin@tpgroup.in";
 
 export default function LoginPage() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
-  const signIn = useAppStore((state) => state.signIn);
   const setCompanyId = useAppStore((state) => state.setCompanyId);
   const setBranchId = useAppStore((state) => state.setBranchId);
-  // Demo mode pre-fills the admin account; live mode starts empty.
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: isDemoMode
-      ? { email: superAdminEmail, password: "demo123" }
-      : { email: "", password: "" },
+    defaultValues: { email: "", password: "" },
   });
-  // One-click demo entry: only the seeded top-admin account is advertised.
-  const superAdmin = isDemoMode ? demoUserForEmail(superAdminEmail) : null;
-
-  /** Shared by the form and the one-click demo login. */
-  const completeDemoSignIn = (user: User) => {
-    signIn(user.id);
-    if (user.companyAccess.length === 1)
-      setCompanyId(user.companyAccess[0] ?? null);
-    if (user.branchAccess.length === 1)
-      setBranchId(user.branchAccess[0] ?? null);
-    useAppStore.setState({ lastDemoRole: user.roleId });
-    toast.success(`${messages.auth.signedInAs} ${user.name}`, {
-      description: user.email,
-    });
-    router.replace("/dashboard");
-  };
 
   const submit = form.handleSubmit(async (values) => {
-    if (isDemoMode) {
-      // Demo sign-in mirrors the backend: the typed email picks the account.
-      const user = demoUserForEmail(values.email);
-      if (!user) {
-        toast.error(messages.auth.userNotConfigured);
-        return;
-      }
-      completeDemoSignIn(user);
-      return;
-    }
-    // Real backend: username/password against the /v1 auth API; the JWT comes
-    // back as an httpOnly cookie. Problem details (403/404/422) surface here.
+    // Username/password against the /v1 auth API; the JWT comes back as an
+    // httpOnly cookie. Problem details (403/404/422) surface here.
     setSubmitting(true);
     try {
       const user = await loginWithPassword(values.email, values.password);
@@ -132,7 +96,9 @@ export default function LoginPage() {
             {messages.auth.sideDescription}
           </p>
         </div>
-        <p className="relative text-xs text-white/60">{messages.auth.demo}</p>
+        <p className="relative text-xs text-white/60">
+          {messages.auth.internalWorkspace}
+        </p>
       </section>
       <section className="flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="w-full max-w-md">
@@ -170,28 +136,9 @@ export default function LoginPage() {
                 />
                 <Button type="submit" className="w-full" disabled={submitting}>
                   <icons.LogIn className="size-4" aria-hidden="true" />
-                  {isDemoMode
-                    ? messages.auth.signInButton
-                    : messages.auth.signInAction}
+                  {messages.auth.signInAction}
                 </Button>
               </form>
-              {superAdmin ? (
-                <div className="mt-6">
-                  <p className="text-muted-foreground text-center text-[11px] font-semibold tracking-[0.14em] uppercase">
-                    {messages.auth.quickSignIn}
-                  </p>
-                  <div className="mt-3 flex justify-center">
-                    <button
-                      type="button"
-                      title={`${superAdmin.name} · ${superAdmin.email}`}
-                      onClick={() => completeDemoSignIn(superAdmin)}
-                      className="border-border hover:bg-muted rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors"
-                    >
-                      {messages.roles.admin}
-                    </button>
-                  </div>
-                </div>
-              ) : null}
             </CardContent>
           </Card>
           <p className="text-muted-foreground mt-5 text-center text-[11px]">

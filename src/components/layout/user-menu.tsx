@@ -22,7 +22,7 @@ import { useAppStore } from "@/store/use-app-store";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
 import { signOutApp } from "@/services/auth-client";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 
 import {
   LazyLocaleSettingsDialog as LocaleSettingsDialog,
@@ -36,7 +36,7 @@ export function UserMenu() {
   );
   const [profileOpen, setProfileOpen] = useState(false);
   const router = useRouter();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const profileImage = useProfileImage(user);
   const role = roles.find((candidate) => candidate.id === user?.roleId);
   const method = loginMethods.find(

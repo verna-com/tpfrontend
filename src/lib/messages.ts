@@ -261,7 +261,6 @@ export const messages = {
     sideSubtitle: "One clear view behind the counter.",
     sideDescription:
       "A calmer way to coordinate branches, divisions and the people serving customers every day.",
-    demo: "DEMO ENVIRONMENT · ALL DATA IS SIMULATED",
     internalWorkspace: "Internal operations workspace",
     title: "Sign in to your workspace",
     description:
@@ -276,12 +275,10 @@ export const messages = {
     methodManagerDescription: "Company operations & approvals",
     methodEmployee: "Employee",
     methodEmployeeDescription: "Sales, billing, stock, accounts",
-    signInButton: "Sign in to demo workspace",
     signInAction: "Sign in",
     signInFailed:
       "Sign-in failed. Please check your credentials and try again.",
     help: "Need access? Contact your TP Group workspace administrator.",
-    userNotConfigured: "No demo user is configured for that email.",
     identityUnavailable:
       "Sign-in isn't available yet. The TP Group identity service hasn't been connected.",
     signedInAs: "Signed in as",

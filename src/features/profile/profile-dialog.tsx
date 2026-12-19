@@ -16,7 +16,7 @@ import { ProfilePhotoActions } from "@/features/profile/profile-photo";
 import {
   useCompany,
   useDivision,
-  useEffectiveDemoUser,
+  useEffectiveUser,
   useOrganization,
 } from "@/hooks/use-org-context";
 import { useProfileImage } from "@/hooks/use-profile-image";
@@ -36,7 +36,7 @@ export function ProfileDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const { accessibleCompanies } = useCompany();
   const { accessibleDivisions } = useDivision();
   const { branches } = useOrganization();

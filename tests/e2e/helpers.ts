@@ -1,16 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
-/** The data mode of this run; playwright.config.ts sets it for every worker. */
-export function dataMode(): string {
-  return process.env.NEXT_PUBLIC_DATA_MODE ?? "mock";
-}
-
 /**
- * Seeded users for sign-in (password "demo", see backend/prisma/seed.ts and
- * src/mocks/seed.ts). Keys are role labels, so specs keep passing the same
- * role name in every mode; the email decides the account in both.
+ * Seeded users for sign-in (see the backend seed command). Keys are role
+ * labels, so specs keep passing the same role name.
  */
-const demoCredentials: Record<string, string> = {
+const credentials: Record<string, string> = {
   "Super admin": "admin@tpgroup.in",
   Manager: "manager@tpgroup.in",
   Salesperson: "sales@tpgroup.in",
@@ -22,21 +16,19 @@ const demoCredentials: Record<string, string> = {
   "IT Administrator": "it@tpgroup.in",
 };
 
-/** Signs in through the login page with email + password in every mode. */
+/** Signs in through the login page with email + password. */
 export async function signIn(page: Page, role?: string) {
   await page.goto("/login");
   await expect(
     page.getByRole("heading", { name: "Sign in to your workspace" }),
   ).toBeVisible();
-  const email = demoCredentials[role ?? "Super admin"];
+  const email = credentials[role ?? "Super admin"];
   if (!email) throw new Error(`No seeded user for role "${role}"`);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("demo");
+  await page.getByLabel("Work email").fill(email);
   await page
-    .getByRole("button", {
-      name: dataMode() === "http" ? "Sign in" : "Sign in to demo workspace",
-    })
-    .click();
+    .getByLabel("Password")
+    .fill(process.env.TP_DEMO_PASSWORD ?? "tpgroup123");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   // The first sign-in also compiles the dashboard on the dev server.
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 }

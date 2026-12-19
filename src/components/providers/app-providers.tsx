@@ -8,11 +8,11 @@ import {
 } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { Toaster, toast } from "sonner";
-import { Button, Skeleton, TooltipProvider } from "@/components/ui/primitives";
-import { ApiError, apiConfig } from "@/lib/api/client";
+import { TooltipProvider } from "@/components/ui/primitives";
+import { ApiError } from "@/lib/api/client";
 import { messages } from "@/lib/messages";
 import { fetchSession } from "@/services/auth-client";
-import { prepareDataLayer, services } from "@/services/registry";
+import { services } from "@/services/registry";
 import { useAppStore } from "@/store/use-app-store";
 
 function StoreHydrator() {
@@ -28,10 +28,9 @@ function StoreHydrator() {
   return null;
 }
 
-/** Http mode: restore the session from the cookie so a refresh keeps the user signed in. */
+/** Restore the session from the cookie so a refresh keeps the user signed in. */
 function SessionBootstrap() {
   useEffect(() => {
-    if (apiConfig.mode !== "http") return;
     let cancelled = false;
     useAppStore.getState().setSessionResolved(false);
     void fetchSession()
@@ -42,8 +41,8 @@ function SessionBootstrap() {
           store.signOut();
           return;
         }
-        // Organization structure comes from the backend, not seed data; a
-        // failure here leaves the switchers empty rather than demo companies.
+        // Organization structure comes from the backend; a failure here leaves
+        // the switchers empty rather than showing stale companies.
         const org = await services.identity
           .get({ companyId: null })
           .catch(() => null);
@@ -74,35 +73,7 @@ function SessionBootstrap() {
   return null;
 }
 
-const dataLayerTimeoutMs = 15_000;
-
-/** In msw mode, requests fail until the service worker is active. */
-function useDataLayerState() {
-  const [state, setState] = useState<"starting" | "ready" | "failed">(
-    apiConfig.mode === "msw" ? "starting" : "ready",
-  );
-  useEffect(() => {
-    // Mock mode: start fetching the mock data chunk without holding the page.
-    if (apiConfig.mode === "mock") void prepareDataLayer();
-  }, []);
-  useEffect(() => {
-    if (state !== "starting") return;
-    const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("timeout")), dataLayerTimeoutMs),
-    );
-    void Promise.race([prepareDataLayer(), timeout]).then(
-      () => setState("ready"),
-      (error: unknown) => {
-        console.error("Mock API did not start", error);
-        setState("failed");
-      },
-    );
-  }, [state]);
-  return state;
-}
-
 export function AppProviders({ children }: { children: ReactNode }) {
-  const dataLayer = useDataLayerState();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -138,28 +109,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <TooltipProvider>
           <StoreHydrator />
           <SessionBootstrap />
-          {dataLayer === "ready" ? (
-            children
-          ) : dataLayer === "failed" ? (
-            <main className="grid min-h-screen place-items-center p-6 text-center">
-              <div className="max-w-sm space-y-3" role="alert">
-                <p className="font-semibold">{messages.errors.title}</p>
-                <p className="text-muted-foreground text-sm">
-                  {messages.errors.mockApiUnavailable}
-                </p>
-                <Button onClick={() => window.location.reload()}>
-                  {messages.errors.retry}
-                </Button>
-              </div>
-            </main>
-          ) : (
-            <main
-              className="grid min-h-screen place-items-center"
-              aria-label={messages.common.loading}
-            >
-              <Skeleton className="h-6 w-44" />
-            </main>
-          )}
+          {children}
           <Toaster position="top-right" closeButton />
         </TooltipProvider>
       </ThemeProvider>

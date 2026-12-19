@@ -138,9 +138,7 @@ test("restricted product cost data is absent for a storekeeper", async ({
   await expect(page.getByText("Margin", { exact: true })).toHaveCount(0);
 });
 
-test("product rows load through the active data layer", async ({
-  page,
-}, testInfo) => {
+test("product rows load through the active data layer", async ({ page }) => {
   const apiStatuses: number[] = [];
   page.on("response", (response) => {
     if (new URL(response.url()).pathname.startsWith("/api/v1/"))
@@ -151,12 +149,8 @@ test("product rows load through the active data layer", async ({
   const firstRow = page.getByRole("table").getByRole("row").nth(1);
   await expect(firstRow.getByRole("link").first()).toBeVisible();
 
-  if (["msw", "http"].includes(testInfo.config.metadata.dataMode)) {
-    expect(apiStatuses.length).toBeGreaterThan(0);
-    expect(apiStatuses.every((status) => status < 400)).toBe(true);
-  } else {
-    expect(apiStatuses).toEqual([]);
-  }
+  expect(apiStatuses.length).toBeGreaterThan(0);
+  expect(apiStatuses.every((status) => status < 400)).toBe(true);
 });
 
 test("list pages page and search through the active data layer", async ({

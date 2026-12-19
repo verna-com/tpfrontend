@@ -17,7 +17,7 @@ import { ProfilePhotoActions } from "@/features/profile/profile-photo";
 import {
   useCompany,
   useDivision,
-  useEffectiveDemoUser,
+  useEffectiveUser,
   useOrganization,
 } from "@/hooks/use-org-context";
 import { useProfileImage } from "@/hooks/use-profile-image";
@@ -31,7 +31,7 @@ import { LazyLocaleSettingsDialog as LocaleSettingsDialog } from "@/components/s
 
 /** The signed-in user: who they are, what they can reach, how they like it. */
 export function ProfilePage() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const { accessibleCompanies } = useCompany();
   const { accessibleDivisions } = useDivision();
   const { branches } = useOrganization();

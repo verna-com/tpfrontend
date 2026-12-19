@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AccessDenied } from "@/components/shared/access-denied";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { canOpenRoute } from "@/lib/navigation";
 
 /**
@@ -13,7 +13,7 @@ import { canOpenRoute } from "@/lib/navigation";
  */
 export function RouteGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   if (!canOpenRoute(user, pathname)) return <AccessDenied />;
   return children;
 }

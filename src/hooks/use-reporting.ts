@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { useQueryScope } from "@/hooks/use-query-scope";
 import { canOpenRoute } from "@/lib/navigation";
 import { hasPermission } from "@/lib/permissions";
@@ -23,7 +23,7 @@ export function canRunReport(user: User | null, definition: ReportDefinition) {
 
 /** Report definitions are frontend configuration: the ones this role may run. */
 export function useReportDefinitions() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   return reportDefinitions.filter((definition) =>
     canRunReport(user, definition),
   );

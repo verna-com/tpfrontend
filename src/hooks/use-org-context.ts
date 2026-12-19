@@ -1,12 +1,10 @@
 "use client";
 
-import { apiConfig } from "@/lib/api/client";
 import { useAppStore } from "@/store/use-app-store";
 import {
   accessibleBranchesFor,
-  orgFallback,
-  resolveDemoIdentity,
-} from "@/services/demo-session";
+  resolveSessionIdentity,
+} from "@/services/session";
 import type { Organization } from "@/types/domain";
 
 const emptyOrganization: Organization = {
@@ -17,30 +15,27 @@ const emptyOrganization: Organization = {
 };
 
 /**
- * Companies, branches and divisions for the signed-in user. In http mode these
- * come from GET /v1/me, fetched before the session is marked resolved; demo
- * modes fall back to the seeded organization.
+ * Companies, branches and divisions for the signed-in user, from GET /v1/me,
+ * fetched before the session is marked resolved.
  */
 export function useOrganization(): Organization {
   const organization = useAppStore((state) => state.organization);
-  if (organization) return organization;
-  return apiConfig.mode === "http" ? emptyOrganization : orgFallback();
+  return organization ?? emptyOrganization;
 }
 
-export function useEffectiveDemoUser() {
-  const userId = useAppStore((state) => state.userId);
+export function useEffectiveUser() {
   const sessionUser = useAppStore((state) => state.sessionUser);
   // Grants saved in Administration -> User permission re-render every menu,
   // so a role's checkboxes change what it can open straight away.
   useAppStore((state) => state.permissionsVersion);
-  return resolveDemoIdentity({ userId, sessionUser });
+  return resolveSessionIdentity({ sessionUser });
 }
 
 export function useCompany() {
   const storedCompanyId = useAppStore((state) => state.companyId);
   const setCompanyId = useAppStore((state) => state.setCompanyId);
   const { group, companies } = useOrganization();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   // The group scope was cut with the Group module; scope is always a company.
   const groupAllowed = false;
   const accessibleCompanies = companies.filter((item) =>
@@ -67,7 +62,7 @@ export function useCompany() {
 export function useBranch() {
   const storedBranchId = useAppStore((state) => state.branchId);
   const setBranchId = useAppStore((state) => state.setBranchId);
-  const identity = useEffectiveDemoUser();
+  const identity = useEffectiveUser();
   const { companyId } = useCompany();
   const { branches } = useOrganization();
   const accessibleBranches = accessibleBranchesFor(

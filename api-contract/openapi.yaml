@@ -6,7 +6,7 @@ info:
   description: |-
     Generated from src/services/api/resources.ts and src/types by scripts/generate-openapi.ts. Do not edit by hand.
 
-    Every operation listed here is used by the frontend and served in `msw` mode by src/mocks/handlers.ts.
+    Every operation listed here is used by the frontend and served by the backend API.
     The server derives permitted companies and branches from the session; the client only sends the selected scope headers.
     Errors use RFC 9457 problem+json. Planned endpoints not yet used by the UI are in planned.openapi.yaml.
 servers:
@@ -2439,10 +2439,498 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/employee-master/documents:
+    get:
+      operationId: employeeMaster.documents.list
+      tags: &a44
+        - EmployeeMaster
+      summary: List documents
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecordPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: employeeMaster.documents.create
+      tags: *a44
+      summary: Create in documents
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasterRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/employee-master/documents/{id}:
+    get:
+      operationId: employeeMaster.documents.get
+      tags: *a44
+      summary: Get one item from documents
+      parameters:
+        - &a45
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: employeeMaster.documents.update
+      tags: *a44
+      summary: Update one item in documents
+      parameters:
+        - *a45
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasterRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: employeeMaster.documents.delete
+      tags: *a44
+      summary: Delete one item from documents
+      parameters:
+        - *a45
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/employee-master/employees:
+    get:
+      operationId: employeeMaster.employees.list
+      tags: &a46
+        - EmployeeMaster
+      summary: List employees
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeRecordPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: employeeMaster.employees.create
+      tags: *a46
+      summary: Create in employees
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/employee-master/employees/{id}:
+    get:
+      operationId: employeeMaster.employees.get
+      tags: *a46
+      summary: Get one item from employees
+      parameters:
+        - &a47
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: employeeMaster.employees.update
+      tags: *a46
+      summary: Update one item in employees
+      parameters:
+        - *a47
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: employeeMaster.employees.delete
+      tags: *a46
+      summary: Delete one item from employees
+      parameters:
+        - *a47
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/employee-master/statuses:
+    get:
+      operationId: employeeMaster.statuses.list
+      tags: &a48
+        - EmployeeMaster
+      summary: List statuses
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecordPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: employeeMaster.statuses.create
+      tags: *a48
+      summary: Create in statuses
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasterRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/employee-master/statuses/{id}:
+    get:
+      operationId: employeeMaster.statuses.get
+      tags: *a48
+      summary: Get one item from statuses
+      parameters:
+        - &a49
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: employeeMaster.statuses.update
+      tags: *a48
+      summary: Update one item in statuses
+      parameters:
+        - *a49
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasterRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: employeeMaster.statuses.delete
+      tags: *a48
+      summary: Delete one item from statuses
+      parameters:
+        - *a49
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/employee-master/types:
+    get:
+      operationId: employeeMaster.types.list
+      tags: &a50
+        - EmployeeMaster
+      summary: List types
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecordPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: employeeMaster.types.create
+      tags: *a50
+      summary: Create in types
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasterRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/employee-master/types/{id}:
+    get:
+      operationId: employeeMaster.types.get
+      tags: *a50
+      summary: Get one item from types
+      parameters:
+        - &a51
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: employeeMaster.types.update
+      tags: *a50
+      summary: Update one item in types
+      parameters:
+        - *a51
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasterRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: employeeMaster.types.delete
+      tags: *a50
+      summary: Delete one item from types
+      parameters:
+        - *a51
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/hr/employees:
     get:
       operationId: hr.employees.list
-      tags: &a44
+      tags: &a52
         - Hr
       summary: List employees
       parameters:
@@ -2467,7 +2955,7 @@ paths:
         "422": *a12
     post:
       operationId: hr.employees.create
-      tags: *a44
+      tags: *a52
       summary: Create in employees
       parameters:
         - *a1
@@ -2494,10 +2982,10 @@ paths:
   /v1/hr/employees/{id}:
     get:
       operationId: hr.employees.get
-      tags: *a44
+      tags: *a52
       summary: Get one item from employees
       parameters:
-        - &a45
+        - &a53
           name: id
           in: path
           required: true
@@ -2519,10 +3007,10 @@ paths:
         "422": *a12
     patch:
       operationId: hr.employees.update
-      tags: *a44
+      tags: *a52
       summary: Update one item in employees
       parameters:
-        - *a45
+        - *a53
         - *a1
         - *a2
         - *a3
@@ -2721,10 +3209,1352 @@ paths:
         "403": *a10
         "404": *a11
         "422": *a12
+  /v1/organisation-master/branches:
+    get:
+      operationId: organisationMaster.branches.list
+      tags: &a54
+        - OrganisationMaster
+      summary: List branches
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationBranchPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: organisationMaster.branches.create
+      tags: *a54
+      summary: Create in branches
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganisationBranchCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationBranch"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/organisation-master/branches/{id}:
+    get:
+      operationId: organisationMaster.branches.get
+      tags: *a54
+      summary: Get one item from branches
+      parameters:
+        - &a55
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationBranch"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: organisationMaster.branches.update
+      tags: *a54
+      summary: Update one item in branches
+      parameters:
+        - *a55
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganisationBranchPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationBranch"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: organisationMaster.branches.delete
+      tags: *a54
+      summary: Delete one item from branches
+      parameters:
+        - *a55
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/organisation-master/companies:
+    get:
+      operationId: organisationMaster.companies.list
+      tags: &a56
+        - OrganisationMaster
+      summary: List companies
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationCompanyPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: organisationMaster.companies.create
+      tags: *a56
+      summary: Create in companies
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganisationCompanyCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationCompany"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/organisation-master/companies/{id}:
+    get:
+      operationId: organisationMaster.companies.get
+      tags: *a56
+      summary: Get one item from companies
+      parameters:
+        - &a57
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationCompany"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: organisationMaster.companies.update
+      tags: *a56
+      summary: Update one item in companies
+      parameters:
+        - *a57
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganisationCompanyPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationCompany"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: organisationMaster.companies.delete
+      tags: *a56
+      summary: Delete one item from companies
+      parameters:
+        - *a57
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/organisation-master/departments:
+    get:
+      operationId: organisationMaster.departments.list
+      tags: &a58
+        - OrganisationMaster
+      summary: List departments
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationDepartmentPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: organisationMaster.departments.create
+      tags: *a58
+      summary: Create in departments
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganisationDepartmentCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationDepartment"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/organisation-master/departments/{id}:
+    get:
+      operationId: organisationMaster.departments.get
+      tags: *a58
+      summary: Get one item from departments
+      parameters:
+        - &a59
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationDepartment"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: organisationMaster.departments.update
+      tags: *a58
+      summary: Update one item in departments
+      parameters:
+        - *a59
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganisationDepartmentPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganisationDepartment"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: organisationMaster.departments.delete
+      tags: *a58
+      summary: Delete one item from departments
+      parameters:
+        - *a59
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/categories:
+    get:
+      operationId: productTaxMaster.categories.list
+      tags: &a60
+        - ProductTaxMaster
+      summary: List categories
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCategoryPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.categories.create
+      tags: *a60
+      summary: Create in categories
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductCategoryCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCategory"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/categories/{id}:
+    get:
+      operationId: productTaxMaster.categories.get
+      tags: *a60
+      summary: Get one item from categories
+      parameters:
+        - &a61
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCategory"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.categories.update
+      tags: *a60
+      summary: Update one item in categories
+      parameters:
+        - *a61
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductCategoryPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCategory"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.categories.delete
+      tags: *a60
+      summary: Delete one item from categories
+      parameters:
+        - *a61
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/discounts:
+    get:
+      operationId: productTaxMaster.discounts.list
+      tags: &a62
+        - ProductTaxMaster
+      summary: List discounts
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscountRecordPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.discounts.create
+      tags: *a62
+      summary: Create in discounts
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscountRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscountRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/discounts/{id}:
+    get:
+      operationId: productTaxMaster.discounts.get
+      tags: *a62
+      summary: Get one item from discounts
+      parameters:
+        - &a63
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscountRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.discounts.update
+      tags: *a62
+      summary: Update one item in discounts
+      parameters:
+        - *a63
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscountRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscountRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.discounts.delete
+      tags: *a62
+      summary: Delete one item from discounts
+      parameters:
+        - *a63
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/gst-rates:
+    get:
+      operationId: productTaxMaster.gstRates.list
+      tags: &a64
+        - ProductTaxMaster
+      summary: List gstRates
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstRatePage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.gstRates.create
+      tags: *a64
+      summary: Create in gstRates
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GstRateCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstRate"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/gst-rates/{id}:
+    get:
+      operationId: productTaxMaster.gstRates.get
+      tags: *a64
+      summary: Get one item from gstRates
+      parameters:
+        - &a65
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstRate"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.gstRates.update
+      tags: *a64
+      summary: Update one item in gstRates
+      parameters:
+        - *a65
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GstRatePatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstRate"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.gstRates.delete
+      tags: *a64
+      summary: Delete one item from gstRates
+      parameters:
+        - *a65
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/hsn-codes:
+    get:
+      operationId: productTaxMaster.hsnCodes.list
+      tags: &a66
+        - ProductTaxMaster
+      summary: List hsnCodes
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HsnCodePage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.hsnCodes.create
+      tags: *a66
+      summary: Create in hsnCodes
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HsnCodeCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HsnCode"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/hsn-codes/{id}:
+    get:
+      operationId: productTaxMaster.hsnCodes.get
+      tags: *a66
+      summary: Get one item from hsnCodes
+      parameters:
+        - &a67
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HsnCode"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.hsnCodes.update
+      tags: *a66
+      summary: Update one item in hsnCodes
+      parameters:
+        - *a67
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HsnCodePatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HsnCode"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.hsnCodes.delete
+      tags: *a66
+      summary: Delete one item from hsnCodes
+      parameters:
+        - *a67
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/products:
+    get:
+      operationId: productTaxMaster.products.list
+      tags: &a68
+        - ProductTaxMaster
+      summary: List products
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductRecordPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.products.create
+      tags: *a68
+      summary: Create in products
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/products/{id}:
+    get:
+      operationId: productTaxMaster.products.get
+      tags: *a68
+      summary: Get one item from products
+      parameters:
+        - &a69
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.products.update
+      tags: *a68
+      summary: Update one item in products
+      parameters:
+        - *a69
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.products.delete
+      tags: *a68
+      summary: Delete one item from products
+      parameters:
+        - *a69
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/subcategories:
+    get:
+      operationId: productTaxMaster.subcategories.list
+      tags: &a70
+        - ProductTaxMaster
+      summary: List subcategories
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductSubcategoryPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.subcategories.create
+      tags: *a70
+      summary: Create in subcategories
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductSubcategoryCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductSubcategory"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/subcategories/{id}:
+    get:
+      operationId: productTaxMaster.subcategories.get
+      tags: *a70
+      summary: Get one item from subcategories
+      parameters:
+        - &a71
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductSubcategory"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.subcategories.update
+      tags: *a70
+      summary: Update one item in subcategories
+      parameters:
+        - *a71
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductSubcategoryPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductSubcategory"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.subcategories.delete
+      tags: *a70
+      summary: Delete one item from subcategories
+      parameters:
+        - *a71
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/tile-specs:
+    get:
+      operationId: productTaxMaster.tileSpecs.list
+      tags: &a72
+        - ProductTaxMaster
+      summary: List tileSpecs
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TileSpecPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.tileSpecs.create
+      tags: *a72
+      summary: Create in tileSpecs
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TileSpecCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TileSpec"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/tile-specs/{id}:
+    get:
+      operationId: productTaxMaster.tileSpecs.get
+      tags: *a72
+      summary: Get one item from tileSpecs
+      parameters:
+        - &a73
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TileSpec"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.tileSpecs.update
+      tags: *a72
+      summary: Update one item in tileSpecs
+      parameters:
+        - *a73
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TileSpecPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TileSpec"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.tileSpecs.delete
+      tags: *a72
+      summary: Delete one item from tileSpecs
+      parameters:
+        - *a73
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/uoms:
+    get:
+      operationId: productTaxMaster.uoms.list
+      tags: &a74
+        - ProductTaxMaster
+      summary: List uoms
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a5
+        - *a6
+        - *a7
+        - *a8
+        - *a9
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UomRecordPage"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    post:
+      operationId: productTaxMaster.uoms.create
+      tags: *a74
+      summary: Create in uoms
+      parameters:
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UomRecordCreate"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UomRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+  /v1/product-tax-master/uoms/{id}:
+    get:
+      operationId: productTaxMaster.uoms.get
+      tags: *a74
+      summary: Get one item from uoms
+      parameters:
+        - &a75
+          name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UomRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    patch:
+      operationId: productTaxMaster.uoms.update
+      tags: *a74
+      summary: Update one item in uoms
+      parameters:
+        - *a75
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UomRecordPatch"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UomRecord"
+        "403": *a10
+        "404": *a11
+        "422": *a12
+    delete:
+      operationId: productTaxMaster.uoms.delete
+      tags: *a74
+      summary: Delete one item from uoms
+      parameters:
+        - *a75
+        - *a1
+        - *a2
+        - *a3
+        - *a4
+        - *a14
+      responses:
+        "204":
+          description: Deleted
+        "403": *a10
+        "404": *a11
+        "422": *a12
   /v1/purchasing/goods-receipts:
     get:
       operationId: purchasing.goodsReceipts.list
-      tags: &a46
+      tags: &a76
         - Purchasing
       summary: List goodsReceipts
       parameters:
@@ -2777,7 +4607,7 @@ paths:
   /v1/purchasing/goods-receipts/{id}:
     get:
       operationId: purchasing.goodsReceipts.get
-      tags: *a46
+      tags: *a76
       summary: Get one item from goodsReceipts
       parameters:
         - name: id
@@ -2835,7 +4665,7 @@ paths:
   /v1/purchasing/payments:
     get:
       operationId: purchasing.payments.list
-      tags: &a47
+      tags: &a77
         - Purchasing
       summary: List payments
       parameters:
@@ -2861,7 +4691,7 @@ paths:
   /v1/purchasing/payments/{id}:
     get:
       operationId: purchasing.payments.get
-      tags: *a47
+      tags: *a77
       summary: Get one item from payments
       parameters:
         - name: id
@@ -2886,7 +4716,7 @@ paths:
   /v1/purchasing/purchase-orders:
     get:
       operationId: purchasing.purchaseOrders.list
-      tags: &a48
+      tags: &a78
         - Purchasing
       summary: List purchaseOrders
       parameters:
@@ -2912,7 +4742,7 @@ paths:
   /v1/purchasing/purchase-orders/{id}:
     get:
       operationId: purchasing.purchaseOrders.get
-      tags: *a48
+      tags: *a78
       summary: Get one item from purchaseOrders
       parameters:
         - name: id
@@ -2937,7 +4767,7 @@ paths:
   /v1/purchasing/returns:
     get:
       operationId: purchasing.returns.list
-      tags: &a49
+      tags: &a79
         - Purchasing
       summary: List returns
       parameters:
@@ -2963,7 +4793,7 @@ paths:
   /v1/purchasing/returns/{id}:
     get:
       operationId: purchasing.returns.get
-      tags: *a49
+      tags: *a79
       summary: Get one item from returns
       parameters:
         - name: id
@@ -3009,7 +4839,7 @@ paths:
   /v1/purchasing/supplier-bills:
     get:
       operationId: purchasing.supplierBills.list
-      tags: &a50
+      tags: &a80
         - Purchasing
       summary: List supplierBills
       parameters:
@@ -3062,7 +4892,7 @@ paths:
   /v1/purchasing/supplier-bills/{id}:
     get:
       operationId: purchasing.supplierBills.get
-      tags: *a50
+      tags: *a80
       summary: Get one item from supplierBills
       parameters:
         - name: id
@@ -3120,7 +4950,7 @@ paths:
   /v1/purchasing/supplier-items:
     get:
       operationId: purchasing.supplierItems.list
-      tags: &a51
+      tags: &a81
         - Purchasing
       summary: List supplierItems
       parameters:
@@ -3146,7 +4976,7 @@ paths:
   /v1/purchasing/supplier-items/{id}:
     get:
       operationId: purchasing.supplierItems.get
-      tags: *a51
+      tags: *a81
       summary: Get one item from supplierItems
       parameters:
         - name: id
@@ -3171,7 +5001,7 @@ paths:
   /v1/purchasing/suppliers:
     get:
       operationId: purchasing.suppliers.list
-      tags: &a52
+      tags: &a82
         - Purchasing
       summary: List suppliers
       parameters:
@@ -3197,7 +5027,7 @@ paths:
   /v1/purchasing/suppliers/{id}:
     get:
       operationId: purchasing.suppliers.get
-      tags: *a52
+      tags: *a82
       summary: Get one item from suppliers
       parameters:
         - name: id
@@ -3255,7 +5085,7 @@ paths:
   /v1/sales/customers:
     get:
       operationId: sales.customers.list
-      tags: &a53
+      tags: &a83
         - Sales
       summary: List customers
       parameters:
@@ -3281,7 +5111,7 @@ paths:
   /v1/sales/customers/{id}:
     get:
       operationId: sales.customers.get
-      tags: *a53
+      tags: *a83
       summary: Get one item from customers
       parameters:
         - name: id
@@ -3306,7 +5136,7 @@ paths:
   /v1/sales/invoices:
     get:
       operationId: sales.invoices.list
-      tags: &a54
+      tags: &a84
         - Sales
       summary: List invoices
       parameters:
@@ -3359,7 +5189,7 @@ paths:
   /v1/sales/invoices/{id}:
     get:
       operationId: sales.invoices.get
-      tags: *a54
+      tags: *a84
       summary: Get one item from invoices
       parameters:
         - name: id
@@ -3934,24 +5764,24 @@ components:
           minimum: 0
     AttributeDefinition:
       type: object
-      properties: &a61
+      properties: &a91
         id:
           type: string
-        name: &a55
+        name: &a85
           type: string
-        type: &a56
+        type: &a86
           $ref: "#/components/schemas/AttributeType"
-        options: &a57
+        options: &a87
           type: array
           items:
             type: string
-        unit: &a58
+        unit: &a88
           type: string
-        divisionIds: &a59
+        divisionIds: &a89
           type: array
           items:
             type: string
-        isVariantAxis: &a60
+        isVariantAxis: &a90
           type: boolean
       required:
         - id
@@ -3963,12 +5793,12 @@ components:
     AttributeDefinitionCreate:
       type: object
       properties:
-        name: *a55
-        type: *a56
-        options: *a57
-        unit: *a58
-        divisionIds: *a59
-        isVariantAxis: *a60
+        name: *a85
+        type: *a86
+        options: *a87
+        unit: *a88
+        divisionIds: *a89
+        isVariantAxis: *a90
       required:
         - name
         - type
@@ -3998,7 +5828,7 @@ components:
           minimum: 0
     AttributeDefinitionPatch:
       type: object
-      properties: *a61
+      properties: *a91
       additionalProperties: false
       description: Partial AttributeDefinition; omitted fields are unchanged.
     AttributeType:
@@ -4208,22 +6038,22 @@ components:
         - office
     Brand:
       type: object
-      properties: &a68
+      properties: &a98
         id:
           type: string
-        name: &a62
+        name: &a92
           type: string
-        logo: &a63
+        logo: &a93
           type: string
-        divisionIds: &a64
+        divisionIds: &a94
           type: array
           items:
             type: string
-        isAuthorizedDealer: &a65
+        isAuthorizedDealer: &a95
           type: boolean
-        defaultWarrantyMonths: &a66
+        defaultWarrantyMonths: &a96
           type: number
-        status: &a67
+        status: &a97
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -4236,12 +6066,12 @@ components:
     BrandCreate:
       type: object
       properties:
-        name: *a62
-        logo: *a63
-        divisionIds: *a64
-        isAuthorizedDealer: *a65
-        defaultWarrantyMonths: *a66
-        status: *a67
+        name: *a92
+        logo: *a93
+        divisionIds: *a94
+        isAuthorizedDealer: *a95
+        defaultWarrantyMonths: *a96
+        status: *a97
       required:
         - name
         - divisionIds
@@ -4272,7 +6102,7 @@ components:
           minimum: 0
     BrandPatch:
       type: object
-      properties: *a68
+      properties: *a98
       additionalProperties: false
       description: Partial Brand; omitted fields are unchanged.
     BulkPriceAdjustmentPreview:
@@ -4352,22 +6182,22 @@ components:
         - inactive
     Category:
       type: object
-      properties: &a75
+      properties: &a105
         id:
           type: string
-        name: &a69
+        name: &a99
           type: string
-        slug: &a70
+        slug: &a100
           type: string
-        parentId: &a71
+        parentId: &a101
           type:
             - string
             - "null"
-        divisionId: &a72
+        divisionId: &a102
           type: string
-        sortOrder: &a73
+        sortOrder: &a103
           type: number
-        status: &a74
+        status: &a104
           $ref: "#/components/schemas/CatalogStatus"
       required:
         - id
@@ -4381,12 +6211,12 @@ components:
     CategoryCreate:
       type: object
       properties:
-        name: *a69
-        slug: *a70
-        parentId: *a71
-        divisionId: *a72
-        sortOrder: *a73
-        status: *a74
+        name: *a99
+        slug: *a100
+        parentId: *a101
+        divisionId: *a102
+        sortOrder: *a103
+        status: *a104
       required:
         - name
         - slug
@@ -4418,7 +6248,7 @@ components:
           minimum: 0
     CategoryPatch:
       type: object
-      properties: *a75
+      properties: *a105
       additionalProperties: false
       description: Partial Category; omitted fields are unchanged.
     Company:
@@ -5013,9 +6843,89 @@ components:
         total:
           type: integer
           minimum: 0
+    DiscountRecord:
+      type: object
+      properties: &a114
+        id:
+          type: string
+        code: &a106
+          type: string
+        name: &a107
+          type: string
+        categoryId: &a108
+          type: string
+        percent: &a109
+          type: number
+          description: Percentage, above 0 and up to 100.
+        fromDate: &a110
+          type: string
+        toDate: &a111
+          type: string
+        status: &a112
+          $ref: "#/components/schemas/MasterStatus"
+        createdAt: &a113
+          type: string
+      required:
+        - id
+        - code
+        - name
+        - categoryId
+        - percent
+        - fromDate
+        - toDate
+        - status
+        - createdAt
+      additionalProperties: false
+    DiscountRecordCreate:
+      type: object
+      properties:
+        code: *a106
+        name: *a107
+        categoryId: *a108
+        percent: *a109
+        fromDate: *a110
+        toDate: *a111
+        status: *a112
+        createdAt: *a113
+      required:
+        - code
+        - name
+        - categoryId
+        - percent
+        - fromDate
+        - toDate
+        - status
+        - createdAt
+      additionalProperties: false
+    DiscountRecordPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiscountRecord"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    DiscountRecordPatch:
+      type: object
+      properties: *a114
+      additionalProperties: false
+      description: Partial DiscountRecord; omitted fields are unchanged.
     Division:
       type: object
-      properties: &a76
+      properties: &a115
         id:
           type: string
         code:
@@ -5069,7 +6979,7 @@ components:
           minimum: 0
     DivisionPatch:
       type: object
-      properties: *a76
+      properties: *a115
       additionalProperties: false
       description: Partial Division; omitted fields are unchanged.
     DocumentStatus:
@@ -5081,146 +6991,146 @@ components:
         - bounced
     Employee:
       type: object
-      properties: &a136
+      properties: &a175
         id:
           type: string
-        employeeCode: &a77
+        employeeCode: &a116
           type: string
-        fullName: &a78
+        fullName: &a117
           type: string
-        preferredName: &a79
+        preferredName: &a118
           type: string
-        dateOfBirth: &a80
+        dateOfBirth: &a119
           type: string
-        age: &a81
+        age: &a120
           type: number
-        gender: &a82
+        gender: &a121
           type: string
           enum:
             - male
             - female
             - other
             - prefer-not-to-say
-        maritalStatus: &a83
+        maritalStatus: &a122
           type: string
           enum:
             - single
             - married
             - divorced
             - widowed
-        bloodGroup: &a84
+        bloodGroup: &a123
           type: string
-        profilePhotoUrl: &a85
+        profilePhotoUrl: &a124
           type: string
-        personalMobile: &a86
+        personalMobile: &a125
           type: string
-        personalEmail: &a87
+        personalEmail: &a126
           type: string
-        emergencyContactName: &a88
+        emergencyContactName: &a127
           type: string
-        emergencyContactNumber: &a89
+        emergencyContactNumber: &a128
           type: string
-        emergencyContactRelation: &a90
+        emergencyContactRelation: &a129
           type: string
-        currentAddress: &a91
+        currentAddress: &a130
           $ref: "#/components/schemas/Address"
-        permanentAddress: &a92
+        permanentAddress: &a131
           $ref: "#/components/schemas/Address"
-        sameAsCurrentAddress: &a93
+        sameAsCurrentAddress: &a132
           type: boolean
-        identityDocuments: &a94
+        identityDocuments: &a133
           type: array
           items:
             $ref: "#/components/schemas/IdentityDocument"
-        documentsVerified: &a95
+        documentsVerified: &a134
           type: boolean
-        documentsVerifiedDate: &a96
+        documentsVerifiedDate: &a135
           type: string
-        documentsVerifiedBy: &a97
+        documentsVerifiedBy: &a136
           type: string
-        designation: &a98
+        designation: &a137
           type: string
-        department: &a99
+        department: &a138
           type: string
-        reportingManagerId: &a100
+        reportingManagerId: &a139
           type: string
-        reportingManagerName: &a101
+        reportingManagerName: &a140
           type: string
-        employmentType: &a102
+        employmentType: &a141
           $ref: "#/components/schemas/EmploymentType"
-        employmentStatus: &a103
+        employmentStatus: &a142
           $ref: "#/components/schemas/EmploymentStatus"
-        dateOfJoining: &a104
+        dateOfJoining: &a143
           type: string
-        probationPeriodDays: &a105
+        probationPeriodDays: &a144
           type: number
-        probationEndDate: &a106
+        probationEndDate: &a145
           type: string
-        confirmationDate: &a107
+        confirmationDate: &a146
           type: string
-        confirmedBy: &a108
+        confirmedBy: &a147
           type: string
-        noticePeriodDays: &a109
+        noticePeriodDays: &a148
           type: number
-        companyId: &a110
+        companyId: &a149
           type: string
-        branchId: &a111
+        branchId: &a150
           type: string
-        divisionIds: &a112
+        divisionIds: &a151
           type: array
           items:
             type: string
-        costCenter: &a113
+        costCenter: &a152
           type: string
-        workingDays: &a114
+        workingDays: &a153
           type: array
           items:
             type: string
-        shiftType: &a115
+        shiftType: &a154
           $ref: "#/components/schemas/ShiftType"
-        shiftTiming: &a116
+        shiftTiming: &a155
           type: string
-        weeklyOffDays: &a117
+        weeklyOffDays: &a156
           type: array
           items:
             type: string
-        workLocation: &a118
+        workLocation: &a157
           $ref: "#/components/schemas/WorkLocation"
-        bankAccounts: &a119
+        bankAccounts: &a158
           type: array
           items:
             $ref: "#/components/schemas/BankAccount"
-        primaryBankAccountId: &a120
+        primaryBankAccountId: &a159
           type: string
-        pfNumber: &a121
+        pfNumber: &a160
           type: string
-        esiNumber: &a122
+        esiNumber: &a161
           type: string
-        uanNumber: &a123
+        uanNumber: &a162
           type: string
-        gratuityEligible: &a124
+        gratuityEligible: &a163
           type: boolean
-        biometricId: &a125
+        biometricId: &a164
           type: string
-        userId: &a126
+        userId: &a165
           type: string
-        rfidCardNumber: &a127
+        rfidCardNumber: &a166
           type: string
-        active: &a128
+        active: &a167
           type: boolean
-        deactivationReason: &a129
+        deactivationReason: &a168
           type: string
-        deactivatedAt: &a130
+        deactivatedAt: &a169
           type: string
-        deactivatedBy: &a131
+        deactivatedBy: &a170
           type: string
-        createdAt: &a132
+        createdAt: &a171
           type: string
-        createdBy: &a133
+        createdBy: &a172
           type: string
-        lastModifiedAt: &a134
+        lastModifiedAt: &a173
           type: string
-        lastModifiedBy: &a135
+        lastModifiedBy: &a174
           type: string
       required:
         - id
@@ -5266,65 +7176,65 @@ components:
     EmployeeCreate:
       type: object
       properties:
-        employeeCode: *a77
-        fullName: *a78
-        preferredName: *a79
-        dateOfBirth: *a80
-        age: *a81
-        gender: *a82
-        maritalStatus: *a83
-        bloodGroup: *a84
-        profilePhotoUrl: *a85
-        personalMobile: *a86
-        personalEmail: *a87
-        emergencyContactName: *a88
-        emergencyContactNumber: *a89
-        emergencyContactRelation: *a90
-        currentAddress: *a91
-        permanentAddress: *a92
-        sameAsCurrentAddress: *a93
-        identityDocuments: *a94
-        documentsVerified: *a95
-        documentsVerifiedDate: *a96
-        documentsVerifiedBy: *a97
-        designation: *a98
-        department: *a99
-        reportingManagerId: *a100
-        reportingManagerName: *a101
-        employmentType: *a102
-        employmentStatus: *a103
-        dateOfJoining: *a104
-        probationPeriodDays: *a105
-        probationEndDate: *a106
-        confirmationDate: *a107
-        confirmedBy: *a108
-        noticePeriodDays: *a109
-        companyId: *a110
-        branchId: *a111
-        divisionIds: *a112
-        costCenter: *a113
-        workingDays: *a114
-        shiftType: *a115
-        shiftTiming: *a116
-        weeklyOffDays: *a117
-        workLocation: *a118
-        bankAccounts: *a119
-        primaryBankAccountId: *a120
-        pfNumber: *a121
-        esiNumber: *a122
-        uanNumber: *a123
-        gratuityEligible: *a124
-        biometricId: *a125
-        userId: *a126
-        rfidCardNumber: *a127
-        active: *a128
-        deactivationReason: *a129
-        deactivatedAt: *a130
-        deactivatedBy: *a131
-        createdAt: *a132
-        createdBy: *a133
-        lastModifiedAt: *a134
-        lastModifiedBy: *a135
+        employeeCode: *a116
+        fullName: *a117
+        preferredName: *a118
+        dateOfBirth: *a119
+        age: *a120
+        gender: *a121
+        maritalStatus: *a122
+        bloodGroup: *a123
+        profilePhotoUrl: *a124
+        personalMobile: *a125
+        personalEmail: *a126
+        emergencyContactName: *a127
+        emergencyContactNumber: *a128
+        emergencyContactRelation: *a129
+        currentAddress: *a130
+        permanentAddress: *a131
+        sameAsCurrentAddress: *a132
+        identityDocuments: *a133
+        documentsVerified: *a134
+        documentsVerifiedDate: *a135
+        documentsVerifiedBy: *a136
+        designation: *a137
+        department: *a138
+        reportingManagerId: *a139
+        reportingManagerName: *a140
+        employmentType: *a141
+        employmentStatus: *a142
+        dateOfJoining: *a143
+        probationPeriodDays: *a144
+        probationEndDate: *a145
+        confirmationDate: *a146
+        confirmedBy: *a147
+        noticePeriodDays: *a148
+        companyId: *a149
+        branchId: *a150
+        divisionIds: *a151
+        costCenter: *a152
+        workingDays: *a153
+        shiftType: *a154
+        shiftTiming: *a155
+        weeklyOffDays: *a156
+        workLocation: *a157
+        bankAccounts: *a158
+        primaryBankAccountId: *a159
+        pfNumber: *a160
+        esiNumber: *a161
+        uanNumber: *a162
+        gratuityEligible: *a163
+        biometricId: *a164
+        userId: *a165
+        rfidCardNumber: *a166
+        active: *a167
+        deactivationReason: *a168
+        deactivatedAt: *a169
+        deactivatedBy: *a170
+        createdAt: *a171
+        createdBy: *a172
+        lastModifiedAt: *a173
+        lastModifiedBy: *a174
       required:
         - employeeCode
         - fullName
@@ -5365,6 +7275,21 @@ components:
         - lastModifiedAt
         - lastModifiedBy
       additionalProperties: false
+    EmployeeDocument:
+      type: object
+      properties:
+        id:
+          type: string
+        documentId:
+          type: string
+        number:
+          type: string
+      required:
+        - id
+        - documentId
+        - number
+      additionalProperties: false
+      description: One document held for an employee; the type comes from the document master.
     EmployeePage:
       type: object
       required:
@@ -5388,9 +7313,148 @@ components:
           minimum: 0
     EmployeePatch:
       type: object
-      properties: *a136
+      properties: *a175
       additionalProperties: false
       description: Partial Employee; omitted fields are unchanged.
+    EmployeeRecord:
+      type: object
+      properties: &a195
+        id:
+          type: string
+        employeeCode: &a176
+          type: string
+        fullName: &a177
+          type: string
+        designation: &a178
+          type: string
+        department: &a179
+          type: string
+        companyId: &a180
+          type: string
+        companyName: &a181
+          type: string
+        locationId: &a182
+          type: string
+        location: &a183
+          type: string
+        branchId: &a184
+          type: string
+        branchCode: &a185
+          type: string
+        biometricId: &a186
+          type: string
+        attendanceLocation: &a187
+          type: string
+          description: Office or site where the employee punches attendance.
+        email: &a188
+          type: string
+        phone: &a189
+          type: string
+        bloodGroup: &a190
+          type: string
+        statusId: &a191
+          type: string
+        typeId: &a192
+          type: string
+        documents: &a193
+          type: array
+          items:
+            $ref: "#/components/schemas/EmployeeDocument"
+        createdAt: &a194
+          type: string
+      required:
+        - id
+        - employeeCode
+        - fullName
+        - designation
+        - department
+        - companyId
+        - companyName
+        - locationId
+        - location
+        - branchId
+        - branchCode
+        - biometricId
+        - attendanceLocation
+        - email
+        - phone
+        - bloodGroup
+        - statusId
+        - typeId
+        - documents
+        - createdAt
+      additionalProperties: false
+      description: One row of the employee list.
+    EmployeeRecordCreate:
+      type: object
+      properties:
+        employeeCode: *a176
+        fullName: *a177
+        designation: *a178
+        department: *a179
+        companyId: *a180
+        companyName: *a181
+        locationId: *a182
+        location: *a183
+        branchId: *a184
+        branchCode: *a185
+        biometricId: *a186
+        attendanceLocation: *a187
+        email: *a188
+        phone: *a189
+        bloodGroup: *a190
+        statusId: *a191
+        typeId: *a192
+        documents: *a193
+        createdAt: *a194
+      required:
+        - employeeCode
+        - fullName
+        - designation
+        - department
+        - companyId
+        - companyName
+        - locationId
+        - location
+        - branchId
+        - branchCode
+        - biometricId
+        - attendanceLocation
+        - email
+        - phone
+        - bloodGroup
+        - statusId
+        - typeId
+        - documents
+        - createdAt
+      additionalProperties: false
+      description: One row of the employee list.
+    EmployeeRecordPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmployeeRecord"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    EmployeeRecordPatch:
+      type: object
+      properties: *a195
+      additionalProperties: false
+      description: Partial EmployeeRecord; omitted fields are unchanged.
     EmploymentStatus:
       type: string
       enum:
@@ -5735,24 +7799,101 @@ components:
         - name
         - companyIds
       additionalProperties: false
-    Holiday:
+    GstRate:
       type: object
-      properties: &a143
+      properties: &a203
         id:
           type: string
-        year: &a137
+        code: &a196
+          type: string
+          description: Unique code, e.g. GST-12.
+        percent: &a197
           type: number
-        date: &a138
+          description: Percentage value, 0 to 100.
+        description: &a198
+          type: string
+        effectiveFrom: &a199
+          type: string
+        effectiveTo: &a200
+          type: string
+          description: Empty while the rate is current.
+        status: &a201
+          $ref: "#/components/schemas/MasterStatus"
+        createdAt: &a202
+          type: string
+      required:
+        - id
+        - code
+        - percent
+        - description
+        - effectiveFrom
+        - effectiveTo
+        - status
+        - createdAt
+      additionalProperties: false
+    GstRateCreate:
+      type: object
+      properties:
+        code: *a196
+        percent: *a197
+        description: *a198
+        effectiveFrom: *a199
+        effectiveTo: *a200
+        status: *a201
+        createdAt: *a202
+      required:
+        - code
+        - percent
+        - description
+        - effectiveFrom
+        - effectiveTo
+        - status
+        - createdAt
+      additionalProperties: false
+    GstRatePage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/GstRate"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    GstRatePatch:
+      type: object
+      properties: *a203
+      additionalProperties: false
+      description: Partial GstRate; omitted fields are unchanged.
+    Holiday:
+      type: object
+      properties: &a210
+        id:
+          type: string
+        year: &a204
+          type: number
+        date: &a205
           type: string
           description: yyyy-mm-dd.
-        name: &a139
+        name: &a206
           type: string
-        type: &a140
+        type: &a207
           type: string
           const: public
-        companyId: &a141
+        companyId: &a208
           type: string
-        active: &a142
+        active: &a209
           type: boolean
       required:
         - id
@@ -5767,12 +7908,12 @@ components:
     HolidayCreate:
       type: object
       properties:
-        year: *a137
-        date: *a138
-        name: *a139
-        type: *a140
-        companyId: *a141
-        active: *a142
+        year: *a204
+        date: *a205
+        name: *a206
+        type: *a207
+        companyId: *a208
+        active: *a209
       required:
         - year
         - date
@@ -5805,33 +7946,109 @@ components:
           minimum: 0
     HolidayPatch:
       type: object
-      properties: *a143
+      properties: *a210
       additionalProperties: false
       description: Partial Holiday; omitted fields are unchanged.
+    HsnCode:
+      type: object
+      properties: &a222
+        id:
+          type: string
+        code: &a211
+          type: string
+          description: Kept as text so leading zeroes stay.
+        description: &a212
+          type: string
+        categoryId: &a213
+          type: string
+          description: Optional link to the Product Category master.
+        gstRateId: &a214
+          type: string
+        effectiveFrom: &a215
+          type: string
+        effectiveTo: &a216
+          type: string
+        status: &a217
+          $ref: "#/components/schemas/MasterStatus"
+        createdAt: &a218
+          type: string
+      required:
+        - id
+        - code
+        - description
+        - categoryId
+        - gstRateId
+        - effectiveFrom
+        - effectiveTo
+        - status
+        - createdAt
+      additionalProperties: false
     HSNCode:
       type: object
-      properties: &a147
-        code: &a144
+      properties: &a223
+        code: &a219
           type: string
-        description: &a145
+        description: &a220
           type: string
-        defaultTaxId: &a146
+        defaultTaxId: &a221
           type: string
       required:
         - code
         - description
         - defaultTaxId
       additionalProperties: false
+    HsnCodeCreate:
+      type: object
+      properties:
+        code: *a211
+        description: *a212
+        categoryId: *a213
+        gstRateId: *a214
+        effectiveFrom: *a215
+        effectiveTo: *a216
+        status: *a217
+        createdAt: *a218
+      required:
+        - code
+        - description
+        - categoryId
+        - gstRateId
+        - effectiveFrom
+        - effectiveTo
+        - status
+        - createdAt
+      additionalProperties: false
     HSNCodeCreate:
       type: object
       properties:
-        code: *a144
-        description: *a145
-        defaultTaxId: *a146
+        code: *a219
+        description: *a220
+        defaultTaxId: *a221
       required:
         - description
         - defaultTaxId
       additionalProperties: false
+    HsnCodePage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/HsnCode"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
     HSNCodePage:
       type: object
       required:
@@ -5853,9 +8070,14 @@ components:
         total:
           type: integer
           minimum: 0
+    HsnCodePatch:
+      type: object
+      properties: *a222
+      additionalProperties: false
+      description: Partial HsnCode; omitted fields are unchanged.
     HSNCodePatch:
       type: object
-      properties: *a147
+      properties: *a223
       additionalProperties: false
       description: Partial HSNCode; omitted fields are unchanged.
     IdentityDocument:
@@ -6167,6 +8389,63 @@ components:
         - yard
         - damaged-bay
         - transit
+    MasterRecord:
+      type: object
+      properties: &a226
+        id:
+          type: string
+        name: &a224
+          type: string
+        active: &a225
+          type: boolean
+      required:
+        - id
+        - name
+        - active
+      additionalProperties: false
+      description: A name-only master row, e.g. "Permanent" or "Aadhaar".
+    MasterRecordCreate:
+      type: object
+      properties:
+        name: *a224
+        active: *a225
+      required:
+        - name
+        - active
+      additionalProperties: false
+      description: A name-only master row, e.g. "Permanent" or "Aadhaar".
+    MasterRecordPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/MasterRecord"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    MasterRecordPatch:
+      type: object
+      properties: *a226
+      additionalProperties: false
+      description: Partial MasterRecord; omitted fields are unchanged.
+    MasterStatus:
+      type: string
+      enum:
+        - active
+        - inactive
+      description: "Tax, category, HSN, product and discount master records. Create them in this order: GST rates, categories, subcategories, HSN codes, products, discounts. Products and HSN codes select the other records, so the records must exist before they can be selected."
     MovementStatus:
       type: string
       enum:
@@ -6262,6 +8541,262 @@ components:
         total:
           type: integer
           minimum: 0
+    OrganisationBranch:
+      type: object
+      properties: &a239
+        id:
+          type: string
+        code: &a227
+          type: string
+          description: Unique short code, e.g. KLP.
+        companyId: &a228
+          type: string
+          description: The company that owns this branch.
+        name: &a229
+          type: string
+        contactPerson: &a230
+          type: string
+        mobile: &a231
+          type: string
+        email: &a232
+          type: string
+        address: &a233
+          type: string
+        state: &a234
+          type: string
+        district: &a235
+          type: string
+        pincode: &a236
+          type: string
+        status: &a237
+          $ref: "#/components/schemas/OrganisationStatus"
+        createdAt: &a238
+          type: string
+      required:
+        - id
+        - code
+        - companyId
+        - name
+        - contactPerson
+        - mobile
+        - email
+        - address
+        - state
+        - district
+        - pincode
+        - status
+        - createdAt
+      additionalProperties: false
+    OrganisationBranchCreate:
+      type: object
+      properties:
+        code: *a227
+        companyId: *a228
+        name: *a229
+        contactPerson: *a230
+        mobile: *a231
+        email: *a232
+        address: *a233
+        state: *a234
+        district: *a235
+        pincode: *a236
+        status: *a237
+        createdAt: *a238
+      required:
+        - code
+        - companyId
+        - name
+        - contactPerson
+        - mobile
+        - email
+        - address
+        - state
+        - district
+        - pincode
+        - status
+        - createdAt
+      additionalProperties: false
+    OrganisationBranchPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganisationBranch"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    OrganisationBranchPatch:
+      type: object
+      properties: *a239
+      additionalProperties: false
+      description: Partial OrganisationBranch; omitted fields are unchanged.
+    OrganisationCompany:
+      type: object
+      properties: &a248
+        id:
+          type: string
+        code: &a240
+          type: string
+          description: Unique short code, e.g. TPG.
+        name: &a241
+          type: string
+        address: &a242
+          type: string
+        companyType: &a243
+          type: string
+        registerNumber: &a244
+          type: string
+        businessType: &a245
+          type: string
+        status: &a246
+          $ref: "#/components/schemas/OrganisationStatus"
+        createdAt: &a247
+          type: string
+      required:
+        - id
+        - code
+        - name
+        - address
+        - companyType
+        - registerNumber
+        - businessType
+        - status
+        - createdAt
+      additionalProperties: false
+    OrganisationCompanyCreate:
+      type: object
+      properties:
+        code: *a240
+        name: *a241
+        address: *a242
+        companyType: *a243
+        registerNumber: *a244
+        businessType: *a245
+        status: *a246
+        createdAt: *a247
+      required:
+        - code
+        - name
+        - address
+        - companyType
+        - registerNumber
+        - businessType
+        - status
+        - createdAt
+      additionalProperties: false
+    OrganisationCompanyPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganisationCompany"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    OrganisationCompanyPatch:
+      type: object
+      properties: *a248
+      additionalProperties: false
+      description: Partial OrganisationCompany; omitted fields are unchanged.
+    OrganisationDepartment:
+      type: object
+      properties: &a255
+        id:
+          type: string
+        companyId: &a249
+          type: string
+        branchId: &a250
+          type: string
+        code: &a251
+          type: string
+          description: Unique inside its company and branch.
+        name: &a252
+          type: string
+        status: &a253
+          $ref: "#/components/schemas/OrganisationStatus"
+        createdAt: &a254
+          type: string
+      required:
+        - id
+        - companyId
+        - branchId
+        - code
+        - name
+        - status
+        - createdAt
+      additionalProperties: false
+    OrganisationDepartmentCreate:
+      type: object
+      properties:
+        companyId: *a249
+        branchId: *a250
+        code: *a251
+        name: *a252
+        status: *a253
+        createdAt: *a254
+      required:
+        - companyId
+        - branchId
+        - code
+        - name
+        - status
+        - createdAt
+      additionalProperties: false
+    OrganisationDepartmentPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganisationDepartment"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    OrganisationDepartmentPatch:
+      type: object
+      properties: *a255
+      additionalProperties: false
+      description: Partial OrganisationDepartment; omitted fields are unchanged.
+    OrganisationStatus:
+      type: string
+      enum:
+        - active
+        - inactive
     OrgContext:
       type: object
       properties:
@@ -6627,24 +9162,24 @@ components:
         - fixed
     PriceEntry:
       type: object
-      properties: &a156
-        variantId: &a148
+      properties: &a264
+        variantId: &a256
           type: string
-        priceListId: &a149
+        priceListId: &a257
           type: string
-        unit: &a150
+        unit: &a258
           type: string
-        price: &a151
+        price: &a259
           $ref: "#/components/schemas/Paise"
-        effectiveFrom: &a152
+        effectiveFrom: &a260
           type: string
-        effectiveTo: &a153
+        effectiveTo: &a261
           type:
             - string
             - "null"
-        changedBy: &a154
+        changedBy: &a262
           type: string
-        reason: &a155
+        reason: &a263
           type: string
       required:
         - variantId
@@ -6659,14 +9194,14 @@ components:
     PriceEntryCreate:
       type: object
       properties:
-        variantId: *a148
-        priceListId: *a149
-        unit: *a150
-        price: *a151
-        effectiveFrom: *a152
-        effectiveTo: *a153
-        changedBy: *a154
-        reason: *a155
+        variantId: *a256
+        priceListId: *a257
+        unit: *a258
+        price: *a259
+        effectiveFrom: *a260
+        effectiveTo: *a261
+        changedBy: *a262
+        reason: *a263
       required:
         - variantId
         - priceListId
@@ -6700,21 +9235,21 @@ components:
           minimum: 0
     PriceEntryPatch:
       type: object
-      properties: *a156
+      properties: *a264
       additionalProperties: false
       description: Partial PriceEntry; omitted fields are unchanged.
     PriceList:
       type: object
-      properties: &a161
+      properties: &a269
         id:
           type: string
-        name: &a157
+        name: &a265
           type: string
-        isDefault: &a158
+        isDefault: &a266
           type: boolean
-        status: &a159
+        status: &a267
           $ref: "#/components/schemas/CatalogStatus"
-        taxInclusive: &a160
+        taxInclusive: &a268
           type: boolean
       required:
         - id
@@ -6726,10 +9261,10 @@ components:
     PriceListCreate:
       type: object
       properties:
-        name: *a157
-        isDefault: *a158
-        status: *a159
-        taxInclusive: *a160
+        name: *a265
+        isDefault: *a266
+        status: *a267
+        taxInclusive: *a268
       required:
         - name
         - isDefault
@@ -6759,7 +9294,7 @@ components:
           minimum: 0
     PriceListPatch:
       type: object
-      properties: *a161
+      properties: *a269
       additionalProperties: false
       description: Partial PriceList; omitted fields are unchanged.
     PriceRoundingOptions:
@@ -6774,111 +9309,111 @@ components:
       additionalProperties: false
     Product:
       type: object
-      properties: &a207
+      properties: &a320
         id:
           type: string
-        name: &a162
+        name: &a275
           type: string
-        description: &a163
+        description: &a276
           type: string
-        divisionId: &a164
+        divisionId: &a277
           type: string
-        categoryId: &a165
+        categoryId: &a278
           type: string
-        brandId: &a166
+        brandId: &a279
           type: string
-        productType: &a167
+        productType: &a280
           $ref: "#/components/schemas/ProductType"
-        catalogScope: &a168
+        catalogScope: &a281
           $ref: "#/components/schemas/CatalogScope"
-        ownerCompanyId: &a169
+        ownerCompanyId: &a282
           type:
             - string
             - "null"
-        availableBranchIds: &a170
+        availableBranchIds: &a283
           type: array
           items:
             type: string
-        status: &a171
+        status: &a284
           $ref: "#/components/schemas/ProductStatus"
-        images: &a172
+        images: &a285
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        documents: &a173
+        documents: &a286
           type: array
           items:
             $ref: "#/components/schemas/ProductDocumentAsset"
-        tags: &a174
+        tags: &a287
           type: array
           items:
             type: string
-        hsnCode: &a175
+        hsnCode: &a288
           type: string
-        taxId: &a176
+        taxId: &a289
           type: string
-        trackBatch: &a177
+        trackBatch: &a290
           type: boolean
-        trackSerial: &a178
+        trackSerial: &a291
           type: boolean
-        warrantyMonths: &a179
+        warrantyMonths: &a292
           type: number
-        createdAt: &a180
+        createdAt: &a293
           type: string
-        updatedAt: &a181
+        updatedAt: &a294
           type: string
-        unitConversions: &a182
+        unitConversions: &a295
           type: array
           items:
             $ref: "#/components/schemas/UnitConversion"
-        saleUnit: &a183
+        saleUnit: &a296
           type: string
-        purchaseUnit: &a184
+        purchaseUnit: &a297
           type: string
-        stockUnit: &a185
+        stockUnit: &a298
           type: string
-        subcategoryId: &a186
+        subcategoryId: &a299
           type: string
           description: Subcategory from the product subcategory master.
-        tileMaterial: &a187
+        tileMaterial: &a300
           type: string
-        tileSize: &a188
+        tileSize: &a301
           type: string
-        tileLength: &a189
+        tileLength: &a302
           type: string
-        tileWidth: &a190
+        tileWidth: &a303
           type: string
-        tileThickness: &a191
+        tileThickness: &a304
           type: string
-        surfaceFinish: &a192
+        surfaceFinish: &a305
           type: string
-        design: &a193
+        design: &a306
           type: string
-        colour: &a194
+        colour: &a307
           type: string
-        shape: &a195
+        shape: &a308
           type: string
-        grade: &a196
+        grade: &a309
           type: string
-        usage: &a197
+        usage: &a310
           type: string
-        edgeType: &a198
+        edgeType: &a311
           type: string
-        conversionFactor: &a199
+        conversionFactor: &a312
           type: number
-        piecesPerBox: &a200
+        piecesPerBox: &a313
           type: number
-        sqftPerBox: &a201
+        sqftPerBox: &a314
           type: number
-        sqmPerBox: &a202
+        sqmPerBox: &a315
           type: number
-        boxesPerPallet: &a203
+        boxesPerPallet: &a316
           type: number
-        grossWeight: &a204
+        grossWeight: &a317
           type: number
-        netWeight: &a205
+        netWeight: &a318
           type: number
-        packagingType: &a206
+        packagingType: &a319
           type: string
       required:
         - id
@@ -6907,54 +9442,113 @@ components:
         - purchaseUnit
         - stockUnit
       additionalProperties: false
+    ProductCategory:
+      type: object
+      properties: &a274
+        id:
+          type: string
+        code: &a270
+          type: string
+        name: &a271
+          type: string
+        status: &a272
+          $ref: "#/components/schemas/MasterStatus"
+        createdAt: &a273
+          type: string
+      required:
+        - id
+        - code
+        - name
+        - status
+        - createdAt
+      additionalProperties: false
+    ProductCategoryCreate:
+      type: object
+      properties:
+        code: *a270
+        name: *a271
+        status: *a272
+        createdAt: *a273
+      required:
+        - code
+        - name
+        - status
+        - createdAt
+      additionalProperties: false
+    ProductCategoryPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductCategory"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    ProductCategoryPatch:
+      type: object
+      properties: *a274
+      additionalProperties: false
+      description: Partial ProductCategory; omitted fields are unchanged.
     ProductCreate:
       type: object
       properties:
-        name: *a162
-        description: *a163
-        divisionId: *a164
-        categoryId: *a165
-        brandId: *a166
-        productType: *a167
-        catalogScope: *a168
-        ownerCompanyId: *a169
-        availableBranchIds: *a170
-        status: *a171
-        images: *a172
-        documents: *a173
-        tags: *a174
-        hsnCode: *a175
-        taxId: *a176
-        trackBatch: *a177
-        trackSerial: *a178
-        warrantyMonths: *a179
-        createdAt: *a180
-        updatedAt: *a181
-        unitConversions: *a182
-        saleUnit: *a183
-        purchaseUnit: *a184
-        stockUnit: *a185
-        subcategoryId: *a186
-        tileMaterial: *a187
-        tileSize: *a188
-        tileLength: *a189
-        tileWidth: *a190
-        tileThickness: *a191
-        surfaceFinish: *a192
-        design: *a193
-        colour: *a194
-        shape: *a195
-        grade: *a196
-        usage: *a197
-        edgeType: *a198
-        conversionFactor: *a199
-        piecesPerBox: *a200
-        sqftPerBox: *a201
-        sqmPerBox: *a202
-        boxesPerPallet: *a203
-        grossWeight: *a204
-        netWeight: *a205
-        packagingType: *a206
+        name: *a275
+        description: *a276
+        divisionId: *a277
+        categoryId: *a278
+        brandId: *a279
+        productType: *a280
+        catalogScope: *a281
+        ownerCompanyId: *a282
+        availableBranchIds: *a283
+        status: *a284
+        images: *a285
+        documents: *a286
+        tags: *a287
+        hsnCode: *a288
+        taxId: *a289
+        trackBatch: *a290
+        trackSerial: *a291
+        warrantyMonths: *a292
+        createdAt: *a293
+        updatedAt: *a294
+        unitConversions: *a295
+        saleUnit: *a296
+        purchaseUnit: *a297
+        stockUnit: *a298
+        subcategoryId: *a299
+        tileMaterial: *a300
+        tileSize: *a301
+        tileLength: *a302
+        tileWidth: *a303
+        tileThickness: *a304
+        surfaceFinish: *a305
+        design: *a306
+        colour: *a307
+        shape: *a308
+        grade: *a309
+        usage: *a310
+        edgeType: *a311
+        conversionFactor: *a312
+        piecesPerBox: *a313
+        sqftPerBox: *a314
+        sqmPerBox: *a315
+        boxesPerPallet: *a316
+        grossWeight: *a317
+        netWeight: *a318
+        packagingType: *a319
       required:
         - name
         - description
@@ -7037,15 +9631,290 @@ components:
           minimum: 0
     ProductPatch:
       type: object
-      properties: *a207
+      properties: *a320
       additionalProperties: false
       description: Partial Product; omitted fields are unchanged.
+    ProductRecord:
+      type: object
+      properties: &a355
+        id:
+          type: string
+        code: &a321
+          type: string
+          description: Product code or SKU.
+        name: &a322
+          type: string
+        categoryId: &a323
+          type: string
+        subcategoryId: &a324
+          type: string
+        hsnId: &a325
+          type: string
+        brand: &a326
+          type: string
+        productType: &a327
+          type: string
+        description: &a328
+          type: string
+        barcode: &a329
+          type: string
+        status: &a330
+          $ref: "#/components/schemas/MasterStatus"
+        tileMaterial: &a331
+          type: string
+        tileSize: &a332
+          type: string
+        tileLength: &a333
+          type: string
+        tileWidth: &a334
+          type: string
+        tileThickness: &a335
+          type: string
+        surfaceFinish: &a336
+          type: string
+        design: &a337
+          type: string
+        colour: &a338
+          type: string
+        shape: &a339
+          type: string
+        grade: &a340
+          type: string
+        usage: &a341
+          type: string
+        edgeType: &a342
+          type: string
+        baseUnit: &a343
+          type: string
+        purchaseUnit: &a344
+          type: string
+        salesUnit: &a345
+          type: string
+        conversionFactor: &a346
+          type: number
+        piecesPerBox: &a347
+          type: number
+        sqftPerBox: &a348
+          type: number
+        sqmPerBox: &a349
+          type: number
+        boxesPerPallet: &a350
+          type: number
+        grossWeight: &a351
+          type: number
+        netWeight: &a352
+          type: number
+        packagingType: &a353
+          type: string
+        createdAt: &a354
+          type: string
+      required:
+        - id
+        - code
+        - name
+        - categoryId
+        - subcategoryId
+        - hsnId
+        - brand
+        - productType
+        - description
+        - barcode
+        - status
+        - tileMaterial
+        - tileSize
+        - tileLength
+        - tileWidth
+        - tileThickness
+        - surfaceFinish
+        - design
+        - colour
+        - shape
+        - grade
+        - usage
+        - edgeType
+        - baseUnit
+        - purchaseUnit
+        - salesUnit
+        - conversionFactor
+        - piecesPerBox
+        - sqftPerBox
+        - sqmPerBox
+        - boxesPerPallet
+        - grossWeight
+        - netWeight
+        - packagingType
+        - createdAt
+      additionalProperties: false
+    ProductRecordCreate:
+      type: object
+      properties:
+        code: *a321
+        name: *a322
+        categoryId: *a323
+        subcategoryId: *a324
+        hsnId: *a325
+        brand: *a326
+        productType: *a327
+        description: *a328
+        barcode: *a329
+        status: *a330
+        tileMaterial: *a331
+        tileSize: *a332
+        tileLength: *a333
+        tileWidth: *a334
+        tileThickness: *a335
+        surfaceFinish: *a336
+        design: *a337
+        colour: *a338
+        shape: *a339
+        grade: *a340
+        usage: *a341
+        edgeType: *a342
+        baseUnit: *a343
+        purchaseUnit: *a344
+        salesUnit: *a345
+        conversionFactor: *a346
+        piecesPerBox: *a347
+        sqftPerBox: *a348
+        sqmPerBox: *a349
+        boxesPerPallet: *a350
+        grossWeight: *a351
+        netWeight: *a352
+        packagingType: *a353
+        createdAt: *a354
+      required:
+        - code
+        - name
+        - categoryId
+        - subcategoryId
+        - hsnId
+        - brand
+        - productType
+        - description
+        - barcode
+        - status
+        - tileMaterial
+        - tileSize
+        - tileLength
+        - tileWidth
+        - tileThickness
+        - surfaceFinish
+        - design
+        - colour
+        - shape
+        - grade
+        - usage
+        - edgeType
+        - baseUnit
+        - purchaseUnit
+        - salesUnit
+        - conversionFactor
+        - piecesPerBox
+        - sqftPerBox
+        - sqmPerBox
+        - boxesPerPallet
+        - grossWeight
+        - netWeight
+        - packagingType
+        - createdAt
+      additionalProperties: false
+    ProductRecordPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductRecord"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    ProductRecordPatch:
+      type: object
+      properties: *a355
+      additionalProperties: false
+      description: Partial ProductRecord; omitted fields are unchanged.
     ProductStatus:
       type: string
       enum:
         - active
         - draft
         - discontinued
+    ProductSubcategory:
+      type: object
+      properties: &a361
+        id:
+          type: string
+        code: &a356
+          type: string
+        name: &a357
+          type: string
+        categoryId: &a358
+          type: string
+          description: Parent category from the Product Category master.
+        status: &a359
+          $ref: "#/components/schemas/MasterStatus"
+        createdAt: &a360
+          type: string
+      required:
+        - id
+        - code
+        - name
+        - categoryId
+        - status
+        - createdAt
+      additionalProperties: false
+    ProductSubcategoryCreate:
+      type: object
+      properties:
+        code: *a356
+        name: *a357
+        categoryId: *a358
+        status: *a359
+        createdAt: *a360
+      required:
+        - code
+        - name
+        - categoryId
+        - status
+        - createdAt
+      additionalProperties: false
+    ProductSubcategoryPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductSubcategory"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    ProductSubcategoryPatch:
+      type: object
+      properties: *a361
+      additionalProperties: false
+      description: Partial ProductSubcategory; omitted fields are unchanged.
     ProductType:
       type: string
       enum:
@@ -8577,16 +11446,16 @@ components:
         - service
     TaxRate:
       type: object
-      properties: &a212
+      properties: &a366
         id:
           type: string
-        name: &a208
+        name: &a362
           type: string
-        gstPercent: &a209
+        gstPercent: &a363
           type: number
-        cessPercent: &a210
+        cessPercent: &a364
           type: number
-        isActive: &a211
+        isActive: &a365
           type: boolean
       required:
         - id
@@ -8598,10 +11467,10 @@ components:
     TaxRateCreate:
       type: object
       properties:
-        name: *a208
-        gstPercent: *a209
-        cessPercent: *a210
-        isActive: *a211
+        name: *a362
+        gstPercent: *a363
+        cessPercent: *a364
+        isActive: *a365
       required:
         - name
         - gstPercent
@@ -8631,19 +11500,96 @@ components:
           minimum: 0
     TaxRatePatch:
       type: object
-      properties: *a212
+      properties: *a366
       additionalProperties: false
       description: Partial TaxRate; omitted fields are unchanged.
-    Unit:
+    TileSpec:
       type: object
-      properties: &a216
+      properties: &a371
         id:
           type: string
-        name: &a213
+        kind: &a367
+          $ref: "#/components/schemas/TileSpecKind"
+          description: The product field this value fills, e.g. surfaceFinish.
+        value: &a368
           type: string
-        symbol: &a214
+          description: The value the product picks, e.g. Glossy.
+        status: &a369
+          $ref: "#/components/schemas/MasterStatus"
+        createdAt: &a370
           type: string
-        type: &a215
+      required:
+        - id
+        - kind
+        - value
+        - status
+        - createdAt
+      additionalProperties: false
+    TileSpecCreate:
+      type: object
+      properties:
+        kind: *a367
+        value: *a368
+        status: *a369
+        createdAt: *a370
+      required:
+        - kind
+        - value
+        - status
+        - createdAt
+      additionalProperties: false
+    TileSpecKind:
+      type: string
+      enum:
+        - material
+        - size
+        - length
+        - width
+        - thickness
+        - surfaceFinish
+        - design
+        - colour
+        - shape
+        - grade
+        - usage
+        - edgeType
+      description: The tile fields the Product master fills from the specification master.
+    TileSpecPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/TileSpec"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    TileSpecPatch:
+      type: object
+      properties: *a371
+      additionalProperties: false
+      description: Partial TileSpec; omitted fields are unchanged.
+    Unit:
+      type: object
+      properties: &a375
+        id:
+          type: string
+        name: &a372
+          type: string
+        symbol: &a373
+          type: string
+        type: &a374
           $ref: "#/components/schemas/UnitType"
       required:
         - id
@@ -8667,9 +11613,9 @@ components:
     UnitCreate:
       type: object
       properties:
-        name: *a213
-        symbol: *a214
-        type: *a215
+        name: *a372
+        symbol: *a373
+        type: *a374
       required:
         - name
         - symbol
@@ -8709,7 +11655,7 @@ components:
           minimum: 0
     UnitPatch:
       type: object
-      properties: *a216
+      properties: *a375
       additionalProperties: false
       description: Partial Unit; omitted fields are unchanged.
     UnitType:
@@ -8721,6 +11667,84 @@ components:
         - area
         - volume
         - pack
+    UomKind:
+      type: string
+      enum:
+        - unit
+        - packaging
+      description: Units of measurement and the packaging types the product form selects.
+    UomRecord:
+      type: object
+      properties: &a382
+        id:
+          type: string
+        kind: &a376
+          $ref: "#/components/schemas/UomKind"
+        code: &a377
+          type: string
+          description: Short code, e.g. PCS.
+        name: &a378
+          type: string
+          description: Readable name, e.g. Pieces.
+        meaning: &a379
+          type: string
+          description: What the unit or pack is used for.
+        status: &a380
+          $ref: "#/components/schemas/MasterStatus"
+        createdAt: &a381
+          type: string
+      required:
+        - id
+        - kind
+        - code
+        - name
+        - meaning
+        - status
+        - createdAt
+      additionalProperties: false
+    UomRecordCreate:
+      type: object
+      properties:
+        kind: *a376
+        code: *a377
+        name: *a378
+        meaning: *a379
+        status: *a380
+        createdAt: *a381
+      required:
+        - kind
+        - code
+        - name
+        - meaning
+        - status
+        - createdAt
+      additionalProperties: false
+    UomRecordPage:
+      type: object
+      required:
+        - rows
+        - page
+        - pageSize
+        - total
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/UomRecord"
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    UomRecordPatch:
+      type: object
+      properties: *a382
+      additionalProperties: false
+      description: Partial UomRecord; omitted fields are unchanged.
     User:
       type: object
       properties:
@@ -8756,16 +11780,16 @@ components:
       additionalProperties: false
     Variant:
       type: object
-      properties: &a226
+      properties: &a392
         id:
           type: string
-        productId: &a217
+        productId: &a383
           type: string
-        sku: &a218
+        sku: &a384
           type: string
-        barcode: &a219
+        barcode: &a385
           type: string
-        attributeValues: &a220
+        attributeValues: &a386
           type: object
           additionalProperties:
             anyOf:
@@ -8774,19 +11798,19 @@ components:
               - type: array
                 items:
                   type: string
-        unitOverrides: &a221
+        unitOverrides: &a387
           type: object
           additionalProperties:
             type: string
-        images: &a222
+        images: &a388
           type: array
           items:
             $ref: "#/components/schemas/ProductMediaAsset"
-        status: &a223
+        status: &a389
           $ref: "#/components/schemas/VariantStatus"
-        costPrice: &a224
+        costPrice: &a390
           $ref: "#/components/schemas/Paise"
-        stockSettings: &a225
+        stockSettings: &a391
           type: object
           additionalProperties:
             $ref: "#/components/schemas/BranchStockSettings"
@@ -8805,15 +11829,15 @@ components:
     VariantCreate:
       type: object
       properties:
-        productId: *a217
-        sku: *a218
-        barcode: *a219
-        attributeValues: *a220
-        unitOverrides: *a221
-        images: *a222
-        status: *a223
-        costPrice: *a224
-        stockSettings: *a225
+        productId: *a383
+        sku: *a384
+        barcode: *a385
+        attributeValues: *a386
+        unitOverrides: *a387
+        images: *a388
+        status: *a389
+        costPrice: *a390
+        stockSettings: *a391
       required:
         - productId
         - sku
@@ -8848,7 +11872,7 @@ components:
           minimum: 0
     VariantPatch:
       type: object
-      properties: *a226
+      properties: *a392
       additionalProperties: false
       description: Partial Variant; omitted fields are unchanged.
     VariantStatus:

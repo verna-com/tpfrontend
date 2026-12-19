@@ -11,13 +11,16 @@ import {
   type SectionId,
 } from "@/lib/navigation";
 import { roles } from "@/lib/permissions";
-import { demoUsers } from "@/mocks/seed";
+import type { User } from "@/types/domain";
 
-const userFor = (roleId: string) => {
-  const user = demoUsers.find((item) => item.roleId === roleId);
-  if (!user) throw new Error(`No demo user for ${roleId}`);
-  return user;
-};
+const userFor = (roleId: string): User => ({
+  id: `user-${roleId}`,
+  name: roleId,
+  email: `${roleId}@tpgroup.in`,
+  roleId,
+  companyAccess: ["company-tp"],
+  branchAccess: ["branch-klp"],
+});
 
 /** docs/REDESIGN-PLAN.md §5, as approved. */
 const expectedSections: Record<string, SectionId[]> = {

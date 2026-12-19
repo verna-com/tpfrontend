@@ -8,12 +8,12 @@ import { PageHeader } from "@/components/shared/page-header";
 import { hasPermission } from "@/lib/permissions";
 import { navigation } from "@/lib/navigation";
 import { messages } from "@/lib/messages";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { useAppStore } from "@/store/use-app-store";
 
 export function ModuleRoute({ slug }: { slug: string }) {
   const router = useRouter();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const hydrated = useAppStore((state) => state.hydrated);
   const item = navigation
     .flatMap((group) => group.items)

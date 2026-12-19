@@ -27,10 +27,9 @@ export function newRequestId(): string {
   return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex.slice(6, 8).join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10).join("")}`;
 }
 
-export type ApiConfig = { baseUrl: string; mode: "mock" | "msw" | "http" };
+export type ApiConfig = { baseUrl: string };
 export const apiConfig: ApiConfig = {
   baseUrl: env.NEXT_PUBLIC_API_BASE_URL,
-  mode: env.NEXT_PUBLIC_DATA_MODE,
 };
 
 export type RequestScope = {

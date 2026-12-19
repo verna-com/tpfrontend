@@ -10,7 +10,7 @@ import type { ListOptions } from "@/hooks/use-query-scope";
 import { formatINR } from "@/lib/formatters";
 import { icons } from "@/lib/icons";
 import { messages } from "@/lib/messages";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { hasPermission } from "@/lib/permissions";
 import type { ListResult, Permission } from "@/types/domain";
 import {
@@ -74,7 +74,7 @@ export function ModuleScreen({
   /** Show the screen as a compact content panel rather than a full page. */
   small?: boolean;
 }) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const showAction = action && hasPermission(user, action.permission);
   if (small) {
     return (
@@ -225,7 +225,7 @@ export function ListScreen<T>({
   children,
   ...header
 }: ListScreenProps<T>) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const shown = useMemo(
     () =>
       columns.filter(

@@ -10,7 +10,7 @@ import { productSearchHref } from "@/features/products/product-search";
 import { navigation } from "@/lib/navigation";
 import { hasPermission } from "@/lib/permissions";
 import { useAppStore } from "@/store/use-app-store";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
 import type { Permission } from "@/types/domain";
 
@@ -52,7 +52,7 @@ function Action({
 /** The palette's searchable list; cmdk loads only when the palette opens. */
 export function CommandMenu({ onDone }: { onDone: () => void }) {
   const router = useRouter();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const openProductForm = useAppStore((state) => state.openProductForm);
   const can = (permission: Permission) => hasPermission(user, permission);
   // Pages and links ask the route guard's own question.

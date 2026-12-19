@@ -1,7 +1,7 @@
 /**
- * Every /v1 endpoint the frontend uses. The HTTP adapter, the MSW mock API and
- * the generated OpenAPI document (scripts/generate-openapi.ts) all read this
- * table, so they cannot drift apart. `schema` names a type exported from
+ * Every /v1 endpoint the frontend uses. The HTTP adapter and the generated
+ * OpenAPI document (scripts/generate-openapi.ts) both read this table, so they
+ * cannot drift apart. `schema` names a type exported from
  * src/types.
  */
 export type Operation = "list" | "get" | "create" | "update" | "delete";
@@ -204,6 +204,87 @@ export const resources = {
       path: "/v1/administration/audit-logs",
       schema: "AuditEntry",
       ops: list,
+    },
+  },
+  productTaxMaster: {
+    gstRates: {
+      path: "/v1/product-tax-master/gst-rates",
+      schema: "GstRate",
+      ops: crud,
+    },
+    categories: {
+      path: "/v1/product-tax-master/categories",
+      schema: "ProductCategory",
+      ops: crud,
+    },
+    subcategories: {
+      path: "/v1/product-tax-master/subcategories",
+      schema: "ProductSubcategory",
+      ops: crud,
+    },
+    hsnCodes: {
+      path: "/v1/product-tax-master/hsn-codes",
+      schema: "HsnCode",
+      ops: crud,
+    },
+    products: {
+      path: "/v1/product-tax-master/products",
+      schema: "ProductRecord",
+      ops: crud,
+    },
+    discounts: {
+      path: "/v1/product-tax-master/discounts",
+      schema: "DiscountRecord",
+      ops: crud,
+    },
+    tileSpecs: {
+      path: "/v1/product-tax-master/tile-specs",
+      schema: "TileSpec",
+      ops: crud,
+    },
+    uoms: {
+      path: "/v1/product-tax-master/uoms",
+      schema: "UomRecord",
+      ops: crud,
+    },
+  },
+  organisationMaster: {
+    companies: {
+      path: "/v1/organisation-master/companies",
+      schema: "OrganisationCompany",
+      ops: crud,
+    },
+    branches: {
+      path: "/v1/organisation-master/branches",
+      schema: "OrganisationBranch",
+      ops: crud,
+    },
+    departments: {
+      path: "/v1/organisation-master/departments",
+      schema: "OrganisationDepartment",
+      ops: crud,
+    },
+  },
+  employeeMaster: {
+    employees: {
+      path: "/v1/employee-master/employees",
+      schema: "EmployeeRecord",
+      ops: crud,
+    },
+    statuses: {
+      path: "/v1/employee-master/statuses",
+      schema: "MasterRecord",
+      ops: crud,
+    },
+    types: {
+      path: "/v1/employee-master/types",
+      schema: "MasterRecord",
+      ops: crud,
+    },
+    documents: {
+      path: "/v1/employee-master/documents",
+      schema: "MasterRecord",
+      ops: crud,
     },
   },
   dashboard: {

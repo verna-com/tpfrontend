@@ -1,6 +1,6 @@
 /**
  * Attendance calculations (TP One Attendance PDF §2.3, §3.3, §4.2, §7).
- * Pure functions shared by the mock server and the screens, so the live
+ * Pure functions shared by the API and the screens, so the live
  * running time and the stored daily totals follow the same rules.
  */
 import type { AttendanceDay, LeaveRequest } from "@/types/attendance";

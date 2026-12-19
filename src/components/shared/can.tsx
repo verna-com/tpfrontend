@@ -4,16 +4,16 @@ import type { ReactNode } from "react";
 import type { Permission } from "@/types/domain";
 import { canOpenRoute } from "@/lib/navigation";
 import { hasPermission } from "@/lib/permissions";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 
 export function usePermission(permission: Permission) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   return hasPermission(user, permission);
 }
 
 /** `usePermission` for a list of items, each with its own permission. */
 export function useCan() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   return (permission: Permission) => hasPermission(user, permission);
 }
 
@@ -22,7 +22,7 @@ export function useCan() {
  * inside pages, which the menus' own filtering doesn't cover.
  */
 export function useCanOpen() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   return (href: string) => canOpenRoute(user, href.split(/[?#]/)[0]!);
 }
 

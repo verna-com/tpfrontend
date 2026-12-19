@@ -9,7 +9,7 @@ import { UserMenu } from "@/components/layout/user-menu";
 import { icons } from "@/lib/icons";
 import { locate, visibleSections } from "@/lib/navigation";
 import { BrandMark } from "@/components/shared/brand-mark";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { messages } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
@@ -21,7 +21,7 @@ import { useTheme } from "next-themes";
  */
 function CurrentLocation() {
   const pathname = usePathname();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const { sectionId, pageId } = locate(pathname);
   const section = visibleSections(user).find((item) => item.id === sectionId);
   const navPage = section?.pages.find((item) => item.id === pageId);

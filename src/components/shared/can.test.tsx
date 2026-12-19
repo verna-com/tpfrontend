@@ -1,17 +1,26 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Can } from "@/components/shared/can";
-import { mockAuthService } from "@/services/mock-auth-service";
+import type { User } from "@/types/domain";
 import { useAppStore } from "@/store/use-app-store";
 
+function userForRole(roleId: string): User {
+  return {
+    id: `user-${roleId}`,
+    name: roleId,
+    email: `${roleId}@tpgroup.in`,
+    roleId,
+    companyAccess: ["company-tp"],
+    branchAccess: ["branch-klp"],
+  };
+}
+
 function signInAs(roleId: string) {
-  const user = mockAuthService.findUserForRole(roleId);
-  if (!user) throw new Error(`No demo user for ${roleId}`);
-  useAppStore.setState({ userId: user.id });
+  useAppStore.setState({ sessionUser: userForRole(roleId) });
 }
 
 describe("Can", () => {
-  beforeEach(() => useAppStore.setState({ userId: null }));
+  beforeEach(() => useAppStore.setState({ sessionUser: null }));
 
   it("shows restricted content to roles that hold the permission", () => {
     signInAs("admin");

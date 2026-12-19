@@ -1,6 +1,6 @@
 "use client";
 
-import { apiConfig, apiFetch } from "@/lib/api/client";
+import { apiFetch } from "@/lib/api/client";
 import { useAppStore } from "@/store/use-app-store";
 import type { User } from "@/types/domain";
 
@@ -57,10 +57,8 @@ export async function fetchSession(): Promise<User | null> {
 
 /** Clears the httpOnly session cookie before removing the local session. */
 export async function signOutApp(): Promise<void> {
-  if (apiConfig.mode === "http") {
-    await apiFetch<{ ok: boolean }>("/auth/logout", { method: "POST" }).catch(
-      () => undefined, // The cookie also expires on its own.
-    );
-  }
+  await apiFetch<{ ok: boolean }>("/auth/logout", { method: "POST" }).catch(
+    () => undefined, // The cookie also expires on its own.
+  );
   useAppStore.getState().signOut();
 }

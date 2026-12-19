@@ -5,10 +5,10 @@
  *   npm run lighthouse                    audits http://127.0.0.1:3000
  *   LIGHTHOUSE_BASE_URL=… npm run lighthouse
  *
- * The demo session lives in localStorage, so the script signs in through a
- * Playwright browser with a remote debugging port and lets the Lighthouse CLI
- * attach to it without clearing storage. The CLI is fetched with npx at a
- * pinned version, so it never enters the dependency tree.
+ * The script signs in through a Playwright browser with a remote debugging
+ * port and lets the Lighthouse CLI attach to it without clearing storage.
+ * The CLI is fetched with npx at a pinned version, so it never enters the
+ * dependency tree.
  */
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -52,7 +52,11 @@ const failures: string[] = [];
 try {
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto(`${baseUrl}/login`);
-  await page.getByRole("button", { name: "Sign in to demo workspace" }).click();
+  await page.getByLabel("Work email").fill("admin@tpgroup.in");
+  await page
+    .getByLabel("Password")
+    .fill(process.env.TP_DEMO_PASSWORD ?? "tpgroup123");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(/\/dashboard$/);
 
   for (const route of lighthouse.routes) {

@@ -77,13 +77,7 @@ test.describe("links inside pages", () => {
 
   // The admin can open everything, so no link can be wrong for it.
   for (const role of roles.filter((item) => item.id !== "admin")) {
-    test(`${role.name} is only offered pages it can open`, async ({
-      page,
-    }, testInfo) => {
-      test.skip(
-        testInfo.config.metadata.dataMode !== "mock",
-        "Runs once, with mock data",
-      );
+    test(`${role.name} is only offered pages it can open`, async ({ page }) => {
       test.setTimeout(180_000);
       const user = { roleId: role.id } as User;
       await signIn(page, role.name);

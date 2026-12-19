@@ -1,13 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { dataMode, signIn } from "./helpers";
+import { signIn } from "./helpers";
 
 test("the backend identity is used without falling back to a mock user", async ({
   page,
 }) => {
-  test.skip(
-    dataMode() !== "http",
-    "Real backend identity only exists in http mode",
-  );
   await page.route("**/api/auth/login", async (route) => {
     const response = await route.fetch();
     const body = (await response.json()) as {
@@ -34,13 +30,9 @@ test("a signed-in session survives refresh and logout clears it", async ({
   context,
 }) => {
   await signIn(page);
-  if (dataMode() === "http") {
-    expect(
-      (await context.cookies()).some(
-        (cookie) => cookie.name === "access_token",
-      ),
-    ).toBe(true);
-  }
+  expect(
+    (await context.cookies()).some((cookie) => cookie.name === "tp_access"),
+  ).toBe(true);
 
   await page.reload();
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -51,13 +43,9 @@ test("a signed-in session survives refresh and logout clears it", async ({
   await page.getByRole("button", { name: /Profile options/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
-  if (dataMode() === "http") {
-    expect(
-      (await context.cookies()).some(
-        (cookie) => cookie.name === "access_token",
-      ),
-    ).toBe(false);
-  }
+  expect(
+    (await context.cookies()).some((cookie) => cookie.name === "tp_access"),
+  ).toBe(false);
 
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login$/);
@@ -66,10 +54,6 @@ test("a signed-in session survives refresh and logout clears it", async ({
 test("403 problem details are visible with their correlation reference", async ({
   page,
 }) => {
-  test.skip(
-    dataMode() !== "http",
-    "Real problem responses only exist in http mode",
-  );
   await signIn(page);
   await page.route("**/api/v1/catalog/products?**", (route) =>
     route.fulfill({
@@ -103,10 +87,6 @@ test("403 problem details are visible with their correlation reference", async (
 test("a missing product surfaces the API 404 as a not-found state", async ({
   page,
 }) => {
-  test.skip(
-    dataMode() !== "http",
-    "Real problem responses only exist in http mode",
-  );
   await signIn(page);
   await page.goto("/products/backend-missing-product");
   await expect(page.getByRole("status")).toContainText("Product not found");

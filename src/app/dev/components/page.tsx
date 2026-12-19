@@ -64,7 +64,7 @@ import { useComponentShowcaseProducts } from "@/hooks/use-erp-queries";
 import {
   useBranch,
   useCompany,
-  useEffectiveDemoUser,
+  useEffectiveUser,
 } from "@/hooks/use-org-context";
 
 export default function ComponentsPage() {
@@ -72,7 +72,7 @@ export default function ComponentsPage() {
   const canViewCost = usePermission("products:viewCost");
   const { company: activeCompany, accessibleCompanies, group } = useCompany();
   const { branch: activeBranch, accessibleBranches } = useBranch();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const role = getEffectiveRole(user);
   const sampleCompany = activeCompany ?? accessibleCompanies[0];
   const sampleBranch = activeBranch ?? accessibleBranches[0];

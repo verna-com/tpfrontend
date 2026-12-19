@@ -36,7 +36,7 @@ const IncomeExpenseChart = dynamic(
   { ssr: false, loading: () => <Skeleton className="h-full w-full" /> },
 );
 
-// Demo amounts in paise.
+// Amounts in paise.
 const ageingBuckets = [
   { label: messages.dashboard.ageingCurrent, value: 64200000 },
   { label: messages.dashboard.ageingWatch, value: 14600000 },

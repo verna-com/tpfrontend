@@ -24,7 +24,7 @@ import {
 import { useProductListData } from "@/features/products/list/use-product-list-data";
 import { useProductListFilters } from "@/features/products/list/use-product-list-filters";
 import type { ImportProductDraft } from "@/features/products/product-import-dialog";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { useCreateProduct } from "@/hooks/use-product-master";
 import { hasPermission } from "@/lib/permissions";
 import { icons } from "@/lib/icons";
@@ -67,7 +67,7 @@ function ProductBulkActions({
 }
 
 export function ProductList() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const canCreate = hasPermission(user, "products:create");
   const canEdit = hasPermission(user, "products:edit");
   const canImport = hasPermission(user, "products:import");

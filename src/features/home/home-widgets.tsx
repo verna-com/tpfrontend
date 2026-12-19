@@ -16,7 +16,7 @@ import {
 import {
   useBranch,
   useCompany,
-  useEffectiveDemoUser,
+  useEffectiveUser,
 } from "@/hooks/use-org-context";
 import { icons, type IconName } from "@/lib/icons";
 import { messages } from "@/lib/messages";
@@ -36,7 +36,7 @@ export function HomeHeader({
   subtitle: string;
   actions?: ReactNode;
 }) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const { company, group, groupAllowed } = useCompany();
   const { branch } = useBranch();
   const firstName = user?.name.split(" ")[0] ?? "";

@@ -22,7 +22,7 @@ import { useBatches } from "@/hooks/use-inventory";
 import {
   useBranch,
   useCompany,
-  useEffectiveDemoUser,
+  useEffectiveUser,
 } from "@/hooks/use-org-context";
 import {
   useHsnCodes,
@@ -114,7 +114,7 @@ function Total({
 }
 
 export function CustomerOnboarding() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const { company } = useCompany();
   const { branchId, accessibleBranches } = useBranch();
   const { scope } = useQueryScope();

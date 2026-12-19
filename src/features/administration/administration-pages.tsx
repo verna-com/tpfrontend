@@ -25,7 +25,7 @@ import {
 } from "@/lib/permission-matrix";
 import { formatDate } from "@/lib/formatters";
 import { icons } from "@/lib/icons";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { useAppStore } from "@/store/use-app-store";
 import type { Permission } from "@/types/domain";
 
@@ -178,7 +178,7 @@ export function UserRolesPage() {
 
 /** Administration -> User permission: the menu (left) against View/Add/Edit/Delete. */
 export function UserPermissionsPage() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const bumpPermissions = useAppStore((state) => state.bumpPermissions);
   const editableRoles = roles.filter((role) => role.id !== "admin");
   const [roleId, setRoleId] = useState(

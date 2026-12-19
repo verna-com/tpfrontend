@@ -65,7 +65,7 @@ function Screen({
   return (
     <ModuleScreen
       title={titles[mode]}
-      description="Demo data is marked for review. Balances use integer paise and active company scope."
+      description="Balances use integer paise and active company scope."
       {...state}
     />
   );

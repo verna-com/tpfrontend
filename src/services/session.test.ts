@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessibleBranchesFor } from "@/services/demo-session";
+import { accessibleBranchesFor } from "@/services/session";
 import type { Branch, User } from "@/types/domain";
 
 const user: User = {

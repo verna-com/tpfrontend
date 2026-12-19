@@ -1,10 +1,9 @@
 /**
- * Data ports: the only contract the UI depends on. Each data mode supplies an
- * implementation (in-memory mock, or HTTP against /v1 served by MSW or a real
- * backend), chosen once in `src/services/registry.ts`.
+ * Data ports: the only contract the UI depends on. `src/services/adapters/http.ts`
+ * implements them against the REST API.
  *
- * Ports never take permission lists. The server, or the mock server via
- * `demo-session.ts`, derives permitted companies and branches from the session.
+ * Ports never take permission lists. The server derives permitted companies
+ * and branches from the session.
  *
  * Scope: the 7 TP One modules (PDF 2 §1) — Dashboard, Master Data, Inventory,
  * Purchase, Billing/POS, Payment, Reports. Group, workflow, audit and the

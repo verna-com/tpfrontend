@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { messages } from "@/lib/messages";
 import { useAppStore } from "@/store/use-app-store";
 import { Skeleton } from "@/components/ui/primitives";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -13,7 +13,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   // Http mode: wait for the session cookie check, or a refresh bounces a
   // valid session to /login before the bootstrap fetch has resolved.
   const sessionResolved = useAppStore((state) => state.sessionResolved);
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
 
   useEffect(() => {
     if (hydrated && sessionResolved && !user) router.replace("/login");

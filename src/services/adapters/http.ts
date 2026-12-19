@@ -17,6 +17,8 @@ import type {
 } from "@/services/ports";
 import type { ListResult, OrgContext } from "@/types/domain";
 import type { Employee } from "@/types/employee-management";
+import type { Location } from "@/types/inventory";
+import type { MasterRecord } from "@/types/employee-master";
 
 /** List parameters as query string. Filters travel as JSON so value types survive. */
 export function listSearchParams(query: InventoryQuery): URLSearchParams {
@@ -106,11 +108,6 @@ function crudHttp<T>(spec: ResourceSpec): CrudPort<T> {
   };
 }
 
-/** A port the hosted API does not serve yet. */
-function notOnApi(area: string): never {
-  throw new Error(`${area} is available in the demo data only.`);
-}
-
 function action<T>(
   id: ActionId,
   scope: Scope | undefined,
@@ -129,8 +126,46 @@ function action<T>(
   );
 }
 
-const { catalog, inventory, sales, purchasing, accounts, attendance } =
-  resources;
+/** Reads every row of a master list, which the master screens load without paging. */
+async function listAllRows<T>(spec: ResourceSpec): Promise<T[]> {
+  const result = await apiFetch<ListResult<T>>(
+    `${spec.path}?page=1&pageSize=1000`,
+  );
+  return result.rows;
+}
+
+/** The list/create/update/delete shape the master screens use. */
+function masterCrudHttp<
+  TOut extends { id?: string },
+  TIn extends { id?: string } = TOut,
+>(spec: ResourceSpec) {
+  return {
+    list: (): Promise<TOut[]> => listAllRows<TOut>(spec),
+    save: (input: TIn): Promise<TOut> => {
+      if (input.id) {
+        return apiFetch<TOut>(itemPath(spec, [input.id]), {
+          method: "PATCH",
+          body: body(input),
+        });
+      }
+      return apiFetch<TOut>(spec.path, { method: "POST", body: body(input) });
+    },
+    remove: (id: string): Promise<void> =>
+      apiFetch<void>(itemPath(spec, [id]), { method: "DELETE" }),
+  };
+}
+
+const {
+  catalog,
+  inventory,
+  sales,
+  purchasing,
+  accounts,
+  attendance,
+  productTaxMaster,
+  organisationMaster,
+  employeeMaster,
+} = resources;
 
 export const httpServices: Services = {
   identity: { get: (scope) => action<OrgContext>("identity.me", scope) },
@@ -478,83 +513,52 @@ export const httpServices: Services = {
   administration: {
     auditLogs: listHttp(resources.administration.auditLogs),
   },
-  // Employee management runs on the demo store; the API has no endpoints yet.
   employeeMaster: {
-    employees: {
-      list: async () => notOnApi("Employee management"),
-      save: async () => notOnApi("Employee management"),
-      remove: async () => notOnApi("Employee management"),
-    },
+    employees: masterCrudHttp(employeeMaster.employees),
     masters: {
-      list: async () => notOnApi("Employee management"),
-      save: async () => notOnApi("Employee management"),
-      remove: async () => notOnApi("Employee management"),
+      list: (kind) => masterCrudHttp<MasterRecord>(employeeMaster[kind]).list(),
+      save: (kind, input) =>
+        masterCrudHttp<
+          MasterRecord,
+          { id?: string; name: string; active: boolean }
+        >(employeeMaster[kind]).save(input),
+      remove: (kind, id) => masterCrudHttp(employeeMaster[kind]).remove(id),
     },
   },
-  // Tax, category, HSN, product and discount masters run on the demo store.
   productTaxMaster: {
-    gstRates: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
-    categories: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
-    subcategories: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
-    hsnCodes: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
-    products: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
-    discounts: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
-    tileSpecs: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
-    uoms: {
-      list: async () => notOnApi("Product and tax masters"),
-      save: async () => notOnApi("Product and tax masters"),
-      remove: async () => notOnApi("Product and tax masters"),
-    },
+    gstRates: masterCrudHttp(productTaxMaster.gstRates),
+    categories: masterCrudHttp(productTaxMaster.categories),
+    subcategories: masterCrudHttp(productTaxMaster.subcategories),
+    hsnCodes: masterCrudHttp(productTaxMaster.hsnCodes),
+    products: masterCrudHttp(productTaxMaster.products),
+    discounts: masterCrudHttp(productTaxMaster.discounts),
+    tileSpecs: masterCrudHttp(productTaxMaster.tileSpecs),
+    uoms: masterCrudHttp(productTaxMaster.uoms),
   },
-  // Organisation master runs on the demo store; the API has no endpoints yet.
   organisationMaster: {
-    companies: {
-      list: async () => notOnApi("Organisation master"),
-      save: async () => notOnApi("Organisation master"),
-      remove: async () => notOnApi("Organisation master"),
-    },
-    branches: {
-      list: async () => notOnApi("Organisation master"),
-      save: async () => notOnApi("Organisation master"),
-      remove: async () => notOnApi("Organisation master"),
-    },
-    departments: {
-      list: async () => notOnApi("Organisation master"),
-      save: async () => notOnApi("Organisation master"),
-      remove: async () => notOnApi("Organisation master"),
-    },
+    companies: masterCrudHttp(organisationMaster.companies),
+    branches: masterCrudHttp(organisationMaster.branches),
+    departments: masterCrudHttp(organisationMaster.departments),
+    // Locations are the same records the stock, sales and purchase screens use.
     locations: {
-      list: async () => notOnApi("Organisation master"),
-      save: async () => notOnApi("Organisation master"),
-      remove: async () => notOnApi("Organisation master"),
+      list: () => listAllRows<Location>(inventory.locations),
+      save: (input) => {
+        if (input.id) {
+          return apiFetch<Location>(itemPath(inventory.locations, [input.id]), {
+            method: "PATCH",
+            body: body(input),
+          });
+        }
+        return apiFetch<Location>(inventory.locations.path, {
+          method: "POST",
+          body: body(input),
+        });
+      },
+      remove: async () => {
+        throw new Error(
+          "Locations cannot be deleted. Mark the location inactive instead.",
+        );
+      },
     },
   },
   reporting: {

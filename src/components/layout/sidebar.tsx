@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/primitives";
 import { BrandMark } from "@/components/shared/brand-mark";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { icons, type IconName } from "@/lib/icons";
 import { messages } from "@/lib/messages";
 import { locate, visibleSections, type NavSection } from "@/lib/navigation";
@@ -259,7 +259,7 @@ function NavTree({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const expandedSections = useAppStore((state) => state.expandedSections);
   const toggleSectionExpanded = useAppStore(
     (state) => state.toggleSectionExpanded,

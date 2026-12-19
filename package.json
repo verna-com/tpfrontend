@@ -15,9 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:contract:http": "node scripts/test-contract-http.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:msw": "playwright test --config playwright.msw.config.ts",
     "test:e2e:http": "playwright test --config playwright.http.config.ts",
     "test:stabilize": "npm run check && npm run test:e2e",
     "format:check": "prettier --check .",
@@ -88,7 +86,6 @@
     "eslint-config-next": "16.4.6",
     "fast-check": "^4.10.2",
     "happy-dom": "^21.0.4",
-    "msw": "^2.15.0",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.7.1",
     "tailwindcss": "^4.3.3",
@@ -97,10 +94,5 @@
     "vite": "^8.3.5",
     "vitest": "^5.0.5",
     "yaml": "^2.9.1"
-  },
-  "msw": {
-    "workerDirectory": [
-      "public"
-    ]
   }
 }

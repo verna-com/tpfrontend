@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { hasPermission } from "@/lib/permissions";
 import { useAppStore } from "@/store/use-app-store";
 import type { Permission } from "@/types/domain";
@@ -15,7 +15,7 @@ export function PermissionGate({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const hydrated = useAppStore((state) => state.hydrated);
   const allowed = hasPermission(user, permission);
 

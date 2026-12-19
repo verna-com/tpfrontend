@@ -27,7 +27,7 @@ import {
   useVariants,
 } from "@/hooks/use-product-master";
 import { useProductCategories } from "@/hooks/use-product-tax-master";
-import { useEffectiveDemoUser, useDivision } from "@/hooks/use-org-context";
+import { useEffectiveUser, useDivision } from "@/hooks/use-org-context";
 import { useLocaleSettings } from "@/hooks/use-locale-settings";
 import { useStockBalances } from "@/hooks/use-inventory";
 import { formatDate, formatINR, formatQty } from "@/lib/formatters";
@@ -50,7 +50,7 @@ type ProductTab = (typeof tabs)[number];
 
 export function ProductDetail({ productId }: { productId: string }) {
   const searchParams = useSearchParams();
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   // Stock quantities belong to roles with stock access (not viewers).
   const visibleTabs = tabs.filter(
     (item) => item !== "stock" || hasPermission(user, "stock:view"),

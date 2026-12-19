@@ -4,7 +4,7 @@ import type { HsnDiscount } from "@/types/product-master";
  * TP One Sales Management PDF, Billing tab: discount is applied by HSN when
  * the bill date falls inside the from/to range. Maintained by the Product
  * module and picked up automatically at the counter. This engine is shared by
- * the mock service (posting) and the counter screen (live preview).
+ * the backend (posting) and the counter screen (live preview).
  */
 export const hsnDiscountMaster: HsnDiscount[] = [
   {

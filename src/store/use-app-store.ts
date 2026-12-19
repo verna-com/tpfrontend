@@ -10,9 +10,9 @@ import { appSettings } from "@/lib/constants";
 
 interface AppState {
   userId: string | null;
-  /** The signed-in user as returned by the backend session (http mode only). */
+  /** The signed-in user as returned by the backend session. */
   sessionUser: User | null;
-  /** Companies, branches and divisions from GET /v1/me (http mode only). */
+  /** Companies, branches and divisions from GET /v1/me. */
   organization: Organization | null;
   companyId: string | null;
   branchId: string | null;
@@ -25,8 +25,6 @@ interface AppState {
   railPinned: boolean;
   /** Sidebar sections the user has opened; the active section opens itself. */
   expandedSections: string[];
-  /** Demo sign-in remembers the last role picked on this browser. */
-  lastDemoRole: string | null;
   mobileNavOpen: boolean;
   /** The product create/edit form, shown as a dialog over the current page. */
   productFormOpen: boolean;
@@ -35,7 +33,7 @@ interface AppState {
   hydrated: boolean;
   /** Bumped when a role's grants change, so menus re-read the permission set. */
   permissionsVersion: number;
-  /** Http mode: the session cookie has been checked (false until resolved). */
+  /** The session cookie has been checked (false until resolved). */
   sessionResolved: boolean;
   signIn: (userId: string) => void;
   startSession: (user: User) => void;
@@ -72,7 +70,6 @@ export const useAppStore = create<AppState>()(
       profileImages: {},
       railPinned: true,
       expandedSections: ["home"],
-      lastDemoRole: null,
       mobileNavOpen: false,
       productFormOpen: false,
       productFormProductId: null,
@@ -148,7 +145,7 @@ export const useAppStore = create<AppState>()(
         set((state) => ({ permissionsVersion: state.permissionsVersion + 1 })),
     }),
     {
-      name: "tpgroup-erp-demo-state",
+      name: "tpgroup-erp-state",
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state) => ({
@@ -161,7 +158,6 @@ export const useAppStore = create<AppState>()(
         profileImages: state.profileImages,
         railPinned: state.railPinned,
         expandedSections: state.expandedSections,
-        lastDemoRole: state.lastDemoRole,
       }),
       version: 1,
       // The sidebar now holds sections and pages, so open it once for demo

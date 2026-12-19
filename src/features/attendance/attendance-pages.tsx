@@ -46,7 +46,7 @@ import {
   useLeaveRequests,
   usePermissionRequests,
 } from "@/hooks/use-attendance";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { workflowSelectClass } from "@/components/shared/workflow-form";
 import {
   dateKey,
@@ -105,7 +105,7 @@ export function LiveTrackPage() {
   const [punchOpen, setPunchOpen] = useState(false);
   const [viewing, setViewing] = useState<AttendanceDay | null>(null);
   const [now, setNow] = useState(() => new Date());
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const seesEveryone = useSeesEveryone();
   const punchesByEmployee = usePunchesByEmployee(today);
   useEffect(() => {
@@ -322,7 +322,7 @@ export function AttendanceDetailsPage() {
   const employees = useAttendanceEmployees({ pageSize: 200 });
   const employeeCodes = useEmployeeMap();
   const holidays = useHolidays({ pageSize: 200 });
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const seesEveryone = useSeesEveryone();
 
   const summaries = useMemo<MonthlySummary[]>(() => {
@@ -438,7 +438,7 @@ export function EmployeeDailyPage() {
   const month = search.get("month") ?? currentMonth();
   const employees = useEmployeeMap();
   const employee = employees.get(employeeId);
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const seesEveryone = useSeesEveryone();
   const allowed = seesEveryone || employeeId === user?.id;
   const query = useAttendanceDays({
@@ -613,7 +613,7 @@ export function EmployeeDailyPage() {
 
 /** Approve / reject / cancel controls shared by the request screens. */
 function useDecisionButtons() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const canApprove = usePermission("attendance:approve");
   const canManage = usePermission("attendance:manage");
   return { user, canApprove, canManage };
@@ -649,7 +649,7 @@ const statusFilter = (
  * down from it, and anything above the credit posted as loss of pay.
  */
 function LeaveBalanceTable({ month }: { month: string }) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const seesEveryone = useSeesEveryone();
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);

@@ -18,7 +18,7 @@ import {
   useApplyPermission,
   useRecordPunch,
 } from "@/hooks/use-attendance";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { formatMinutes, minutesBetween } from "@/services/attendance-engine";
 import type { LeaveDurationType, LeaveType } from "@/types/attendance";
 
@@ -30,7 +30,7 @@ export function LeaveApplyDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const [employeeId, setEmployeeId] = useState(user?.id ?? "");
   const [leaveType, setLeaveType] = useState<LeaveType>("casual");
   const [durationType, setDurationType] =
@@ -182,7 +182,7 @@ export function PermissionApplyDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const [employeeId, setEmployeeId] = useState(user?.id ?? "");
   const [date, setDate] = useState("");
   const [fromTime, setFromTime] = useState("14:00");

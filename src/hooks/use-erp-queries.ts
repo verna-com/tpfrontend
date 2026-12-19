@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { services } from "@/services/registry";
 
 export function useDashboardSnapshot(
@@ -9,7 +9,7 @@ export function useDashboardSnapshot(
   branchId: string | null,
   divisionId: string | null,
 ) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   return useQuery({
     queryKey: ["dashboard", user?.id ?? null, companyId, branchId, divisionId],
     queryFn: () =>
@@ -20,7 +20,7 @@ export function useDashboardSnapshot(
 
 /** Group-wide synthetic rows for the /dev/components table demo. */
 export function useComponentShowcaseProducts() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   return useQuery({
     queryKey: ["component-showcase-products", user?.id ?? null],
     queryFn: () =>

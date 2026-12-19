@@ -5,7 +5,7 @@ import {
   useBranch,
   useCompany,
   useDivision,
-  useEffectiveDemoUser,
+  useEffectiveUser,
 } from "@/hooks/use-org-context";
 import type { ListPort, ListQuery, Scope } from "@/services/ports";
 
@@ -15,10 +15,10 @@ export type ListOptions = Partial<
 
 /**
  * The selected organization scope for data requests, plus a cache key that
- * also carries the user, so one demo user's results are never shown to another.
+ * also carries the user, so one user's results are never shown to another.
  */
 export function useQueryScope() {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   const { companyId } = useCompany();
   const { branchId } = useBranch();
   const { divisionId } = useDivision();

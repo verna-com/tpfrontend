@@ -23,7 +23,7 @@ import {
   useStockLedger,
 } from "@/hooks/use-inventory";
 import { usePermission } from "@/components/shared/can";
-import { useEffectiveDemoUser } from "@/hooks/use-org-context";
+import { useEffectiveUser } from "@/hooks/use-org-context";
 import { countWhere, sumBy } from "@/lib/collections";
 import { formatCount, formatDate, formatINR } from "@/lib/formatters";
 import type { StockBalance, StockMovement } from "@/types/inventory";
@@ -349,7 +349,7 @@ function Reports() {
 }
 
 export function InventoryPage({ mode = "overview" }: { mode?: Mode }) {
-  const { user } = useEffectiveDemoUser();
+  const { user } = useEffectiveUser();
   if (!user) return null;
   if (mode === "overview") return <Overview />;
   if (mode === "ledger") return <Ledger />;
