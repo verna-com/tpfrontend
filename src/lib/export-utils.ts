@@ -1,5 +1,3 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import writeXlsxFile from "write-excel-file/browser";
 import { formatINR } from "@/lib/formatters";
 import type { SalesInvoice } from "@/types/sales";
 
@@ -27,6 +25,7 @@ export async function downloadGstInvoicePdf(
     customerGstin?: string;
   },
 ) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   const page = doc.addPage([595, 842]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -154,6 +153,7 @@ export async function exportReportToPdf(
   columns: { key: string; label: string }[],
   rows: Record<string, unknown>[],
 ) {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   let page = doc.addPage([595, 842]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -248,5 +248,6 @@ export async function exportReportToExcel(
     }),
   );
 
+  const { default: writeXlsxFile } = await import("write-excel-file/browser");
   await writeXlsxFile([headerRow, ...dataRows]).toFile(`${filename}.xlsx`);
 }

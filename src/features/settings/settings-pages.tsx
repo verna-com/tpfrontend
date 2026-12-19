@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useDeferredValue, useState, type ReactNode } from "react";
 import { useCanOpen } from "@/components/shared/can";
 import { ModuleScreen } from "@/components/shared/module-screen";
 import {
@@ -25,15 +25,15 @@ const settingHref = () => "/settings";
 
 export function SettingsHub() {
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const canOpen = useCanOpen();
+  const needle = deferredSearch.trim().toLowerCase();
   // Only settings whose page this role can open.
   const items = settingsRegistry.filter(
     (x) =>
       canOpen(settingHref()) &&
-      (!search ||
-        `${x.key} ${x.label} ${x.description}`
-          .toLowerCase()
-          .includes(search.toLowerCase())),
+      (!needle ||
+        `${x.key} ${x.label} ${x.description}`.toLowerCase().includes(needle)),
   );
   return (
     <Frame title="Settings hub">

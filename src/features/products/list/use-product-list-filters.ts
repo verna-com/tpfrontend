@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { SortingState } from "@tanstack/react-table";
 import type { StatusFilter } from "@/features/products/list/product-rows";
 import type { ListOptions } from "@/hooks/use-query-scope";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 /** Filters, search, sort and paging for the product list query. */
 export function useProductListFilters() {
@@ -40,7 +41,15 @@ export function useProductListFilters() {
     ],
   );
   const sort = sorting[0] ? { id: sorting[0].id, desc: sorting[0].desc } : null;
-  const query: ListOptions = { page, pageSize, search, sort, filters };
+  // Wait for typing to pause before asking the server for a new result set.
+  const settledSearch = useDebouncedValue(search.trim());
+  const query: ListOptions = {
+    page,
+    pageSize,
+    search: settledSearch,
+    sort,
+    filters,
+  };
 
   return {
     query,

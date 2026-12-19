@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -652,6 +652,7 @@ function LeaveBalanceTable({ month }: { month: string }) {
   const { user } = useEffectiveDemoUser();
   const seesEveryone = useSeesEveryone();
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const employees = useAttendanceEmployees({ pageSize: 200 });
   const leaves = useLeaveRequests({ pageSize: 2000 });
   const holidays = useHolidays({ pageSize: 200 });
@@ -662,7 +663,7 @@ function LeaveBalanceTable({ month }: { month: string }) {
         .map((holiday) => holiday.date),
     );
     const allLeaves = leaves.data?.rows ?? [];
-    const term = search.trim().toLowerCase();
+    const term = deferredSearch.trim().toLowerCase();
     // Your own balance unless you supervise the module; supervisors can
     // search every login.
     return (employees.data?.rows ?? [])
@@ -676,11 +677,11 @@ function LeaveBalanceTable({ month }: { month: string }) {
       })
       .map((employee) => leaveLedger(employee, allLeaves, month, holidayDates));
   }, [
+    deferredSearch,
     employees.data,
     holidays.data,
     leaves.data,
     month,
-    search,
     seesEveryone,
     user?.id,
   ]);

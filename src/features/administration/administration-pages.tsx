@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 
@@ -78,9 +78,10 @@ interface RoleRow {
 /** Administration -> User role: name, status, created by and created at. */
 export function UserRolesPage() {
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
 
   const rows = useMemo<RoleRow[]>(() => {
-    const term = search.trim().toLowerCase();
+    const term = deferredSearch.trim().toLowerCase();
     return roles
       .map((role) => ({
         id: role.id,
@@ -98,7 +99,7 @@ export function UserRolesPage() {
           row.name.toLowerCase().includes(term) ||
           row.createdBy.toLowerCase().includes(term),
       );
-  }, [search]);
+  }, [deferredSearch]);
 
   const columns = useMemo<ColumnDef<RoleRow>[]>(
     () => [

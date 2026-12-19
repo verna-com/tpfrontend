@@ -6,10 +6,11 @@ import { useCustomers, useInvoices } from "@/hooks/use-sales";
 import { formatINR } from "@/lib/formatters";
 
 export function LatestInvoicesList() {
-  const invoices = useInvoices({ pageSize: 20 });
+  // Same query as the dashboard, so both read one cached response.
+  const invoices = useInvoices({ pageSize: 200 });
   const customers = useCustomers({ pageSize: 500 });
   const names = useNames(customers.data?.rows);
-  const items = (invoices.data?.rows ?? []).map((row) => ({
+  const items = (invoices.data?.rows ?? []).slice(0, 20).map((row) => ({
     key: row.id,
     icon: "Receipt" as const,
     title: names.get(row.customerId) ?? row.invoiceNo,

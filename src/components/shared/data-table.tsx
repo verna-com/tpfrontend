@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useDeferredValue,
   useMemo,
   useRef,
   useState,
@@ -172,7 +173,10 @@ export function DataTable<TData, TValue>({
   const [internalGlobalFilter, setInternalGlobalFilter] = useState("");
   const sorting = controlledSorting ?? internalSorting;
   const columnFilters = controlledColumnFilters ?? internalColumnFilters;
-  const globalFilter = controlledGlobalFilter ?? internalGlobalFilter;
+  const searchInput = controlledGlobalFilter ?? internalGlobalFilter;
+  // Filtering runs at a lower priority so typing in the box stays smooth.
+  const deferredSearchInput = useDeferredValue(searchInput);
+  const globalFilter = controlledGlobalFilter ?? deferredSearchInput;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [localPagination, setLocalPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -325,7 +329,7 @@ export function DataTable<TData, TValue>({
             ref={searchInputRef}
             aria-label={searchAriaLabel}
             placeholder={searchPlaceholder}
-            value={globalFilter}
+            value={searchInput}
             onChange={(event) => {
               table.setGlobalFilter(event.target.value);
               table.setPageIndex(0);

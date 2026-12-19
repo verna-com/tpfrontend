@@ -117,7 +117,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
           },
         }),
         defaultOptions: {
-          queries: { staleTime: 30_000, retry: 0, refetchOnWindowFocus: false },
+          // Lists stay cached for two minutes; mutations invalidate their keys.
+          queries: {
+            staleTime: 2 * 60_000,
+            retry: 0,
+            refetchOnWindowFocus: false,
+          },
         },
       }),
   );

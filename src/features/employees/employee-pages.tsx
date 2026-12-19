@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import { usePermission } from "@/components/shared/can";
@@ -123,6 +123,7 @@ export function EmployeeListPage() {
   const canEdit = usePermission("employees:edit");
 
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [statusFilter, setStatusFilter] = useState("all");
   const [form, setForm] = useState<EmployeeInput | null>(null);
   const [removing, setRemoving] = useState<EmployeeRecord | null>(null);
@@ -141,7 +142,7 @@ export function EmployeeListPage() {
   );
 
   const rows = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = deferredSearch.trim().toLowerCase();
     return (employees.data ?? []).filter((row) => {
       if (statusFilter !== "all" && row.statusId !== statusFilter) return false;
       if (!term) return true;
@@ -155,7 +156,7 @@ export function EmployeeListPage() {
         row.biometricId,
       ].some((value) => value.toLowerCase().includes(term));
     });
-  }, [employees.data, search, statusFilter]);
+  }, [deferredSearch, employees.data, statusFilter]);
 
   const columns = useMemo<ColumnDef<EmployeeRecord>[]>(
     () => [
